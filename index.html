@@ -145,6 +145,13 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 .tile.flying{box-shadow:0 0 16px 4px rgba(255,214,110,.75),2px 6px 12px rgba(0,0,0,.4)}
 .tile.ghost{filter:blur(1.5px) brightness(1.25) drop-shadow(0 0 6px rgba(255,214,110,.9))}
 
+/* Update banner */
+#update{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-150%);z-index:40000;display:flex;align-items:center;gap:12px;
+  background:var(--cream);color:var(--ink);font-weight:800;font-size:17px;padding:8px 8px 8px 16px;border-radius:30px;
+  box-shadow:0 0 0 3px var(--wood),0 8px 24px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+#update.show{transform:translate(-50%,0)}
+#update .btn{padding:8px 18px;font-size:17px}
+
 /* Scenes */
 #scenery{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #scenery svg{width:100%;height:100%;display:block}
@@ -232,6 +239,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 </div>
 
 <div id="toast"></div>
+<div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
 
 <div class="overlay" id="options"><div class="panel">
   <button class="close" data-close>&times;</button>
@@ -250,7 +258,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p><b>Clear every tile from the board.</b></p>
   <p>You can only pick up a <b>free</b> tile: nothing stacked on top of it, and nothing touching it on the left <i>or</i> the right. Turn on <b>Shade locked tiles</b> in Options if you'd like the tiles you can't take yet to look a little darker.</p>
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
-  <p><b>What matches:</b> identical tiles match. Any <b>Flower</b> matches any other Flower. A <b>Joker</b> matches anything (you can turn that off in Options).</p>
+  <p><b>What matches:</b> identical tiles match. Any <b>Flower</b> matches any other Flower.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
 </div></div>
@@ -312,6 +320,11 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 
 <script>
 "use strict";
+/* ---------- version ----------
+   Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
+   the server and offers a Refresh button when a newer one is out. */
+const APP_VERSION = '2026.11.28.1';
+
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 // RNG is swapped for a seeded one while dealing the Daily Challenge, so everyone gets the same puzzle each day.
@@ -327,7 +340,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, jokersWild:true, scene:null},
+  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, scene:null},
   store.get('mfb.settings', {})
 );
 // Shading locked tiles is now off by default, including for anyone who already had it saved as on.
@@ -446,7 +459,6 @@ const TROPHIES = [
   {id:'streak7',  icon:'🗓️', name:'Week Streak',      desc:'Play the Daily Challenge 7 days in a row',  goal:s=>[s.bestStreak,7]},
   {id:'streak30', icon:'🏆', name:'Month of Mahjong', desc:'Play the Daily Challenge 30 days in a row', goal:s=>[s.bestStreak,30]},
   {id:'jackpot',  icon:'🎰', name:'Jackpot!',         desc:'Hit the jackpot on the Prize Wheel',        goal:s=>[s.jackpots,1]},
-  {id:'joker',    icon:'🃏', name:'Joker Magic',      desc:'Make the Joker magic happen',               goal:s=>[s.jokerMagic,1]},
   {id:'night',    icon:'🦉', name:'Night Owl',        desc:'Win a game after 10 PM',                    goal:s=>[s.night,1]},
   {id:'early',    icon:'🌅', name:'Early Bird',       desc:'Win a game before 7 AM',                    goal:s=>[s.early,1]},
   {id:'scenes5',  icon:'🗺️', name:'World Traveler',   desc:'Unlock 5 scenes',                           goal:s=>[unlockedScenes().length,5]},
@@ -596,7 +608,7 @@ function faceSVG(f){
 const keyOf = f => f[0]==='F' ? 'F' : f;
 function matches(a,b){
   if(keyOf(a)===keyOf(b)) return true;
-  return settings.jokersWild && (a==='J' || b==='J');
+  return false;
 }
 function pairPool(){
   const pairs=[];
@@ -605,7 +617,6 @@ function pairPool(){
   for(const d of ['RD','GD','WD']) pairs.push([d,d],[d,d]);
   const fl = shuffle([1,2,3,4,5,6,7,8].map(i=>'F'+i));
   for(let i=0;i<8;i+=2) pairs.push([fl[i],fl[i+1]]);
-  for(let i=0;i<4;i++) pairs.push(['J','J']);
   return shuffle(pairs);
 }
 
@@ -860,8 +871,8 @@ function classicTap(t){
   }
   selected=t.id; sfx.tap(); render();
 }
-// When a Joker is matched with a regular tile, that tile's twin would be left with
-// no partner. The other Joker takes its place so the board can still be cleared.
+// Jokers are no longer dealt. Old saved games may still hold some; they only match each other now,
+// but this stays so any game saved mid-way from the wild-Joker days can still be cleared.
 function resolveWild(pair){
   const j=pair.find(p=>p.face==='J'), other=pair.find(p=>p.face!=='J');
   if(!j || !other) return null;
@@ -1218,7 +1229,7 @@ function award(p){
 
 /* ---------- Trophy Room ---------- */
 function openTrophies(){
-  const n=Object.keys(stats.trophies).length, r=RANKS[rankIdx(stats.stars)];
+  const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
   const played=LAYOUTS.filter(L=>stats.bests[L.name]!=null);
   const gs=stats.games, avg=gs.length ? gs.reduce((a,g)=>a+g.s/g.t,0)/gs.length : 0;
@@ -1297,8 +1308,7 @@ const OPTS = [
   ['sound','Sound'], ['vibrate','Vibration'],
   ['tray','Use the tray','Tiles go to a tray first. Turn off to match two tiles directly.'],
   ['autoComplete','Auto complete','Finishes the board for you at the end'],
-  ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free'],
-  ['jokersWild','Jokers are wild','A Joker matches any tile']
+  ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free']
 ];
 function buildOptions(){
   $('#optRows').innerHTML = OPTS.map(([k,label,sub])=>
@@ -1347,12 +1357,30 @@ setInterval(()=>{
   G.elapsed++; if(G.elapsed%5===0) save();
 }, 1000);
 
+/* ---------- update check ---------- */
+async function checkForUpdate(){
+  try{
+    const res=await fetch(location.pathname+'?check='+Date.now(), {cache:'no-store'});
+    if(!res.ok) return;
+    const m=(await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    if(m && m[1]!==APP_VERSION){ $('#update').classList.add('show'); $('#updateBtn').dataset.v=m[1] }
+  }catch(e){}
+}
+$('#updateBtn').addEventListener('click', ()=>{
+  try{ if(G) save(); saveStats(); saveSettings() }catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent($('#updateBtn').dataset.v||Date.now()));
+});
+setTimeout(checkForUpdate, 4000);
+setInterval(checkForUpdate, 5*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate() });
+
 /* ---------- start ---------- */
 applyScene();
 (function start(){
   const saved=store.get('mfb.game', null);
   // ?level=1500 in the link jumps straight to that level.
   const jump=parseInt(new URLSearchParams(location.search).get('level'), 10);
+  if(!jump && location.search) window.history.replaceState(null, '', location.pathname);
   const savedLevel = saved && saved.tiles ? (saved.won ? saved.level+1 : saved.level) : store.get('mfb.level', 1);
   if(jump>0 || savedLevel<START_LEVEL){
     if(jump>0) window.history.replaceState(null, '', location.pathname);
