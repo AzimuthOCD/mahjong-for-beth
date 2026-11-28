@@ -143,12 +143,14 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 
 /* Tile flying to the tray */
 .tile.flying{box-shadow:0 0 16px 4px rgba(255,214,110,.75),2px 6px 12px rgba(0,0,0,.4)}
-.tile.ghost{filter:blur(1.5px) brightness(1.25) drop-shadow(0 0 6px rgba(255,214,110,.9))}
+
 
 /* Match explosion */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15000}
-.tile.burst{animation:burst .16s ease-out forwards}
-@keyframes burst{0%{transform:scale(1)}55%{transform:scale(1.2);filter:brightness(2.4)}100%{transform:scale(1.3);filter:brightness(3);opacity:0}}
+.tile.burst{animation:burst .12s ease-out forwards}
+@keyframes burst{0%{transform:scale(1)}60%{transform:scale(1.06);filter:brightness(1.8)}100%{transform:scale(1.08);filter:brightness(2.4);opacity:0}}
+.slot.landed{animation:landed .5s ease-out}
+@keyframes landed{0%{box-shadow:0 0 0 0 rgba(255,170,60,0)}30%{box-shadow:0 0 0 3px rgba(255,170,60,.95),0 0 14px rgba(255,170,60,.7)}100%{box-shadow:0 0 0 0 rgba(255,170,60,0)}}
 #tray.jolt{animation:jolt .22s ease-out}
 @keyframes jolt{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,1px)}}
 
@@ -330,7 +332,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.2';
+const APP_VERSION = '2026.11.28.3';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -837,27 +839,27 @@ function render(){
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
 const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
 const anyEl = id => boardEl(id) || trayEl(id);
-const FLY_MS=440;
+const FLY_MS=460;
+// The tile flies to the tray along a gentle curve, trailing a tapered beam of light (drawn on the effects canvas).
 function flip(el, from){
   if(!el || !from) return;
-  const to=el.getBoundingClientRect(), ease='cubic-bezier(.3,.75,.25,1)';
-  const start=`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width})`;
-  // A few fading copies follow the tile, leaving a glowing streak behind it.
-  for(let i=1;i<=5;i++){
-    const g=el.cloneNode(true); g.classList.add('ghost'); g.removeAttribute('data-id');
-    Object.assign(g.style,{position:'fixed',left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',
-      transformOrigin:'0 0',transform:start,opacity:String(.5-i*.08),transition:'none',zIndex:String(9000-i),pointerEvents:'none'});
-    document.body.appendChild(g); g.getBoundingClientRect();
-    g.style.transition=`transform ${FLY_MS}ms ${ease} ${i*32}ms, opacity ${FLY_MS}ms ease-in ${i*32}ms`;
-    g.style.transform=''; g.style.opacity='0';
-    setTimeout(()=>g.remove(), FLY_MS+i*32+60);
-  }
-  el.classList.add('flying'); el.style.zIndex='9999';
-  el.style.transformOrigin='0 0'; el.style.transition='none'; el.style.transform=start;
-  el.getBoundingClientRect();
-  el.style.transition=`transform ${FLY_MS}ms ${ease}`;
-  el.style.transform='';
-  setTimeout(()=>{ el.classList.remove('flying'); el.style.zIndex='' }, FLY_MS);
+  const to=el.getBoundingClientRect();
+  const sx=from.left, sy=from.top, ex=to.left, ey=to.top, s0=from.width/to.width;
+  const dx=ex-sx, dy=ey-sy, dist=Math.hypot(dx,dy)||1;
+  const bend=Math.min(140, dist*0.22) * (sx+from.width/2 < innerWidth/2 ? -1 : 1);
+  const cx=(sx+ex)/2 + (-dy/dist)*bend, cy=(sy+ey)/2 + (dx/dist)*bend;
+  const trail=fxTrail(to.width*0.62);
+  el.classList.add('flying'); el.style.zIndex='9999'; el.style.transformOrigin='0 0'; el.style.transition='none';
+  const t0=performance.now();
+  const step=now=>{
+    const f=Math.min(1,(now-t0)/FLY_MS), e=1-Math.pow(1-f,3), u=1-e;
+    const x=u*u*sx+2*u*e*cx+e*e*ex, y=u*u*sy+2*u*e*cy+e*e*ey, sc=s0+(1-s0)*e;
+    el.style.transform=`translate(${x-ex}px,${y-ey}px) scale(${sc})`;
+    trail.pts.push({x:x+to.width*sc/2, y:y+to.height*sc/2});
+    if(f<1 && el.isConnected) requestAnimationFrame(step);
+    else { el.style.transform=''; el.classList.remove('flying'); el.style.zIndex=''; trail.done=true; landSparkle(to); const sl=el.parentNode; if(sl){ sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed') } }
+  };
+  step(t0);
 }
 
 /* ---------- play ---------- */
@@ -1088,63 +1090,89 @@ function praise(txt){
   tone(880,0.12,'sine',0.1); tone(1320,0.18,'sine',0.08,0.08);
 }
 /* ---------- match explosion: white rubble that bounces off the bottom of the screen ---------- */
-const FX={cv:null, ctx:null, parts:[], rings:[], running:false, last:0};
+const FX={cv:null, ctx:null, parts:[], rings:[], trails:[], sparks:[], running:false, last:0};
 function fxResize(){
   const d=window.devicePixelRatio||1;
   FX.cv.width=innerWidth*d; FX.cv.height=innerHeight*d;
   FX.cv.style.width=innerWidth+'px'; FX.cv.style.height=innerHeight+'px';
   FX.ctx.setTransform(d,0,0,d,0,0);
 }
-function explode(rect){
+function fxKick(){
   if(!FX.cv){ FX.cv=document.createElement('canvas'); FX.cv.id='fx'; document.body.appendChild(FX.cv); FX.ctx=FX.cv.getContext('2d'); fxResize(); window.addEventListener('resize', fxResize) }
-  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2, k=Math.max(.8, rect.width/56);
-  FX.rings.push({x:cx, y:cy, r:rect.width*.35, t:0});
-  const cols=['#ffffff','#ffffff','#fdfaf1','#f6f1e4','#ebe4d1'];
-  for(let i=0;i<30;i++){
-    const a=Math.random()*Math.PI*2, sp=(3+Math.random()*7)*k;
-    FX.parts.push({x:cx+(Math.random()-.5)*rect.width*.6, y:cy+(Math.random()-.5)*rect.height*.6,
-      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-(4+Math.random()*6), r:Math.random()*6, vr:(Math.random()-.5)*.5,
-      w:(6+Math.random()*12)*k, h:(5+Math.random()*9)*k, shape:Math.random()<.5?0:1, c:pick(cols), life:0, max:170+Math.random()*70});
-  }
-  for(let i=0;i<14;i++){
-    const a=Math.random()*Math.PI*2, sp=1+Math.random()*4;
-    FX.parts.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-2, r:0, vr:0, w:1.5+Math.random()*2.5, h:0, shape:2, c:'#fff', life:0, max:45+Math.random()*30, dust:1});
-  }
-  if(FX.parts.length>600) FX.parts.splice(0, FX.parts.length-600);
   if(!FX.running){ FX.running=true; FX.last=performance.now(); requestAnimationFrame(fxStep) }
+}
+function fxTrail(w){ const t={pts:[], w, done:false, fade:1}; FX.trails.push(t); fxKick(); return t }
+function landSparkle(r){
+  for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, sp=1+Math.random()*2.5;
+    FX.sparks.push({x:r.left+r.width/2+(Math.random()-.5)*r.width, y:r.top+r.height/2+(Math.random()-.5)*r.height*.6, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-1, life:0, max:24+Math.random()*16}) }
+  fxKick();
+}
+// A rock: an irregular 5 to 7 sided chunk. Drawn twice, a grey "side" offset down-right and a white top, so it reads as 3D.
+function rockShape(){ const n=5+Math.floor(Math.random()*3), v=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+Math.random()*.5, r=.7+Math.random()*.3; v.push([Math.cos(a)*r, Math.sin(a)*r]) } return v }
+function explode(rect){
+  fxKick();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2, k=Math.max(.8, rect.width/56);
+  FX.rings.push({x:cx, y:cy, r:rect.width*.3, t:0});
+  // Rocks start packed inside the tile, then erupt upward in a fountain.
+  for(let i=0;i<60;i++){
+    const ox=(Math.random()-.5)*rect.width*.9, oy=(Math.random()-.5)*rect.height*.9;
+    FX.parts.push({x:cx+ox, y:cy+oy, vx:ox*.07*k+(Math.random()-.4)*4.5*k, vy:-(4+Math.random()*8.5)*k+oy*.05,
+      r:Math.random()*6, vr:(Math.random()-.5)*.3, size:(3.5+Math.random()*5.5)*k, v:rockShape(),
+      shade:Math.random()<.25?'#e9e9e6':'#ffffff', life:0, max:200+Math.random()*80, delay:Math.random()*4});
+  }
+  for(let i=0;i<14;i++) FX.sparks.push({x:cx+(Math.random()-.5)*rect.width, y:cy+(Math.random()-.5)*rect.height, vx:(Math.random()-.5)*3, vy:-1-Math.random()*3, life:0, max:30+Math.random()*25});
+  if(FX.parts.length>700) FX.parts.splice(0, FX.parts.length-700);
 }
 function fxStep(now){
   const dt=Math.min(2.5,(now-FX.last)/16.67); FX.last=now;
   const c=FX.ctx, W=innerWidth, H=innerHeight, floor=H-4;
   c.clearRect(0,0,W,H);
+  // light beams behind flying tiles
+  FX.trails=FX.trails.filter(t=>{
+    if(t.done) t.fade-=0.07*dt;
+    if(t.fade<=0) return false;
+    if(t.pts.length>16) t.pts.splice(0, t.pts.length-16);
+    const n=t.pts.length;
+    c.lineCap='round';
+    for(let i=1;i<n;i++){
+      const f=i/n;
+      c.beginPath(); c.moveTo(t.pts[i-1].x,t.pts[i-1].y); c.lineTo(t.pts[i].x,t.pts[i].y);
+      c.strokeStyle=`rgba(232,255,222,${.6*f*f*t.fade})`; c.lineWidth=t.w*(.3+.8*f); c.stroke();
+    }
+    return true;
+  });
   FX.rings=FX.rings.filter(g=>{
-    g.t+=dt; const f=g.t/20; if(f>=1) return false;
-    if(g.t<7){ c.beginPath(); c.arc(g.x,g.y,24+g.t*7,0,Math.PI*2); c.fillStyle=`rgba(255,255,245,${.75*(1-g.t/7)})`; c.fill() }
-    c.beginPath(); c.arc(g.x,g.y,g.r+f*85,0,Math.PI*2); c.strokeStyle=`rgba(255,255,255,${.85*(1-f)})`; c.lineWidth=7*(1-f)+1; c.stroke();
+    g.t+=dt; const f=g.t/18; if(f>=1) return false;
+    if(g.t<6){ c.beginPath(); c.arc(g.x,g.y,20+g.t*6,0,Math.PI*2); c.fillStyle=`rgba(255,255,240,${.7*(1-g.t/6)})`; c.fill() }
+    c.beginPath(); c.arc(g.x,g.y,g.r+f*70,0,Math.PI*2); c.strokeStyle=`rgba(255,255,255,${.6*(1-f)})`; c.lineWidth=5*(1-f)+1; c.stroke();
+    return true;
+  });
+  FX.sparks=FX.sparks.filter(p=>{
+    p.life+=dt; if(p.life>p.max) return false;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.04*dt;
+    const a=Math.sin(p.life/p.max*Math.PI);
+    c.beginPath(); c.arc(p.x,p.y,1.2+a*1.6,0,Math.PI*2); c.fillStyle=`rgba(255,214,110,${a})`; c.fill();
     return true;
   });
   FX.parts=FX.parts.filter(p=>{
-    p.life+=dt; if(p.life>p.max) return false;
-    p.vy+=(p.dust?.1:.55)*dt; p.vx*=p.dust?.95:.996;
-    p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt;
-    if(!p.dust){
-      const half=Math.max(p.w,p.h)/2;
-      if(p.y>floor-half){ p.y=floor-half;
-        if(Math.abs(p.vy)>1.5){ p.vy=-p.vy*.5; p.vx*=.78; p.vr=(Math.random()-.5)*.4 }
-        else { p.vy=0; p.vx*=.82; p.vr*=.75 } }
-      if(p.x<half||p.x>W-half){ p.vx=-p.vx*.6; p.x=Math.max(half,Math.min(W-half,p.x)) }
+    if(p.delay>0){ p.delay-=dt } else {
+      p.life+=dt; p.vy+=.5*dt; p.vx*=.995; p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt;
+      if(p.y>floor-p.size){ p.y=floor-p.size;
+        if(Math.abs(p.vy)>1.6){ p.vy=-p.vy*.42; p.vx*=.75; p.vr=(Math.random()-.5)*.35 } else { p.vy=0; p.vx*=.8; p.vr*=.7 } }
+      if(p.y<p.size && p.vy<0){ p.y=p.size; p.vy=-p.vy*.35 }
+      if(p.x<p.size||p.x>W-p.size){ p.vx=-p.vx*.5; p.x=Math.max(p.size,Math.min(W-p.size,p.x)) }
     }
-    c.save(); c.globalAlpha=Math.min(1,(p.max-p.life)/35)*(p.dust?.55:1); c.translate(p.x,p.y); c.rotate(p.r);
-    c.beginPath();
-    if(p.shape===2) c.arc(0,0,p.w,0,Math.PI*2);
-    else if(p.shape===0) c.rect(-p.w/2,-p.h/2,p.w,p.h);
-    else { c.moveTo(-p.w/2,p.h/2); c.lineTo(p.w/2,p.h*.3); c.lineTo(-p.w*.1,-p.h/2); c.closePath() }
-    c.fillStyle=p.c; c.fill();
-    if(!p.dust){ c.strokeStyle='rgba(110,95,70,.35)'; c.lineWidth=1; c.stroke() }
+    if(p.life>p.max) return false;
+    const s=p.size, al=Math.min(1,(p.max-p.life)/35);
+    c.save(); c.globalAlpha=al; c.translate(p.x,p.y); c.rotate(p.r);
+    const path=(ox,oy,sc)=>{ c.beginPath(); p.v.forEach(([vx,vy],i)=>{ const X=vx*s*sc+ox, Y=vy*s*sc+oy; i?c.lineTo(X,Y):c.moveTo(X,Y) }); c.closePath() };
+    path(s*.16,s*.22,1); c.fillStyle='#b9bcbf'; c.fill();
+    path(0,0,1); c.fillStyle=p.shade; c.fill();
+    path(-s*.12,-s*.14,.55); c.fillStyle='rgba(255,255,255,.9)'; c.fill();
     c.restore();
     return true;
   });
-  if(FX.parts.length || FX.rings.length) requestAnimationFrame(fxStep);
+  if(FX.parts.length || FX.rings.length || FX.trails.length || FX.sparks.length) requestAnimationFrame(fxStep);
   else { FX.running=false; c.clearRect(0,0,W,H) }
 }
 
