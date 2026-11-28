@@ -149,6 +149,8 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15000}
 .tile.burst{animation:burst .12s ease-out forwards}
 @keyframes burst{0%{transform:scale(1)}60%{transform:scale(1.06);filter:brightness(1.8)}100%{transform:scale(1.08);filter:brightness(2.4);opacity:0}}
+.tile.pending{visibility:hidden}
+#board{-webkit-touch-callout:none}
 .slot.landed{animation:landed .5s ease-out}
 @keyframes landed{0%{box-shadow:0 0 0 0 rgba(255,170,60,0)}30%{box-shadow:0 0 0 3px rgba(255,170,60,.95),0 0 14px rgba(255,170,60,.7)}100%{box-shadow:0 0 0 0 rgba(255,170,60,0)}}
 #tray.jolt{animation:jolt .22s ease-out}
@@ -332,7 +334,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.4';
+const APP_VERSION = '2026.11.28.5';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -760,7 +762,7 @@ function makeGame(L, extra){
   assign.forEach((f,t)=>{ t.face=f });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false}, extra);
-  history=[]; selected=null; applyScene();
+  history=[]; selected=null; cancelFlights(); applyScene();
 }
 function newGame(level){
   const L = layoutFor(level);
@@ -774,7 +776,7 @@ function newGame(level){
 function startDaily(fresh){
   if(G && !G.daily) save();
   const d=today(), saved=store.get('mfb.dailyGame', null), level=G ? G.level : START_LEVEL;
-  if(!fresh && saved && saved.daily===d && !saved.won){ G=saved; history=[]; selected=null }
+  if(!fresh && saved && saved.daily===d && !saved.won){ G=saved; history=[]; selected=null; cancelFlights() }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
     const L=BIG[rand(BIG.length)];
@@ -785,7 +787,7 @@ function startDaily(fresh){
 }
 function resumeRegular(){
   const saved=store.get('mfb.game', null);
-  if(saved && saved.tiles && !saved.won){ G=saved; history=[]; selected=null; measure(); render(); toast(`Back to Level ${num(G.level)}`) }
+  if(saved && saved.tiles && !saved.won){ G=saved; history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
   else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
 }
 function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
@@ -794,6 +796,7 @@ function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
   const o=JSON.parse(s);
+  cancelFlights();
   o.w.forEach(([w,f,x,y,z],i)=>{ const t=G.tiles[i]; t.where=w; t.face=f; t.x=x; t.y=y; t.z=z });
   measure();
   G.tray=o.tray; G.matches=o.m; G.combo=o.c;
@@ -820,32 +823,23 @@ function tileHTML(t, k=1){
 }
 function render(){
   document.body.classList.toggle('nodim', !settings.dimLocked);
-  const board=$('#board'); board.innerHTML='';
   const live=boardTiles();
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
   const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
+  // The whole board is built as one string and set at once, which is much faster than adding tiles one by one.
+  let html='';
   live.slice().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x).forEach((t,i)=>{
-    const el=document.createElement('div');
-    el.className='tile '+(free.has(t.id)?'free':'locked')+(selected===t.id?' sel':'');
-    el.dataset.id=t.id;
-    el.style.cssText=`left:${(t.x-minX)*U+(maxZ-t.z)*0.1*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}`;
-    el.innerHTML=tileHTML(t);
-    board.appendChild(el);
+    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*0.1*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}">${tileHTML(t)}</div>`;
   });
+  $('#board').innerHTML=html;
   const tray=$('#tray');
   tray.classList.toggle('hidden', !settings.tray);
-  tray.innerHTML='';
+  let th='';
   for(let i=0;i<4;i++){
-    const slot=document.createElement('div'); slot.className='slot';
-    slot.style.cssText=`width:${tw}px;height:${tht}px`;
     const id=G.tray[i];
-    if(id!=null){
-      const el=document.createElement('div'); el.className='tile free'; el.dataset.id=id;
-      el.style.cssText=`left:0;top:0;width:${tw}px;height:${tht}px`;
-      el.innerHTML=tileHTML(byId(id), TRAY); slot.appendChild(el);
-    }
-    tray.appendChild(slot);
+    th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}</div>`:''}</div>`;
   }
+  tray.innerHTML=th;
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
   $('#tilesLeft').textContent=`⭐ ${num(stats.stars)} · ${left} tiles left`;
@@ -854,33 +848,56 @@ function render(){
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
 const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
 const anyEl = id => boardEl(id) || trayEl(id);
+
+/* ---------- flying tiles ----------
+   The game itself updates the instant she taps. Flights and explosions are only the picture catching up,
+   drawn as copies on top of everything, so a fast tap is never blocked or dropped. */
 const FLY_MS=460;
-// The tile flies to the tray along a gentle curve, trailing a tapered beam of light (drawn on the effects canvas).
-function flip(el, from){
-  if(!el || !from) return;
-  const to=el.getBoundingClientRect();
-  const sx=from.left, sy=from.top, ex=to.left, ey=to.top, s0=from.width/to.width;
-  const dx=ex-sx, dy=ey-sy, dist=Math.hypot(dx,dy)||1;
-  const bend=Math.min(140, dist*0.22) * (sx+from.width/2 < innerWidth/2 ? -1 : 1);
-  const cx=(sx+ex)/2 + (-dy/dist)*bend, cy=(sy+ey)/2 + (dx/dist)*bend;
-  const trail=fxTrail(to.width*0.62);
-  el.classList.add('flying'); el.style.zIndex='9999'; el.style.transformOrigin='0 0'; el.style.transition='none';
-  const t0=performance.now();
+const flights=new Map();   // tile id -> {clone, hold}
+function cancelFlights(){ flights.clear(); document.querySelectorAll('.flyclone').forEach(e=>e.remove()) }
+function fly(id, srcEl, from, target, onLand){
+  const c=srcEl.cloneNode(true); c.className='tile free flyclone flying'; c.removeAttribute('data-id');
+  Object.assign(c.style,{position:'fixed',left:'0px',top:'0px',width:from.width+'px',height:from.height+'px',zIndex:'14000',transformOrigin:'0 0',pointerEvents:'none',transform:`translate(${from.left}px,${from.top}px)`});
+  document.body.appendChild(c);
+  const f={clone:c, hold:false}; flights.set(id, f);
+  const sx=from.left, sy=from.top, t0=performance.now();
+  let to=target();
+  const dx0=to.left-sx, dy0=to.top-sy, dist=Math.hypot(dx0,dy0)||1;
+  const bend=Math.min(140,dist*.22)*(sx+from.width/2<innerWidth/2?-1:1), nx=-dy0/dist, ny=dx0/dist;
+  const trail=fxTrail(to.width*.62);
   const step=now=>{
-    const f=Math.min(1,(now-t0)/FLY_MS), e=1-Math.pow(1-f,3), u=1-e;
-    const x=u*u*sx+2*u*e*cx+e*e*ex, y=u*u*sy+2*u*e*cy+e*e*ey, sc=s0+(1-s0)*e;
-    el.style.transform=`translate(${x-ex}px,${y-ey}px) scale(${sc})`;
-    trail.pts.push({x:x+to.width*sc/2, y:y+to.height*sc/2});
-    if(f<1 && el.isConnected) requestAnimationFrame(step);
-    else { el.style.transform=''; el.classList.remove('flying'); el.style.zIndex=''; trail.done=true; landSparkle(to); const sl=el.parentNode; if(sl){ sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed') } }
+    if(flights.get(id)!==f){ c.remove(); trail.done=true; return }
+    to=target()||to;
+    const p=Math.min(1,(now-t0)/FLY_MS), e=1-Math.pow(1-p,3), u=1-e;
+    const cx=(sx+to.left)/2+nx*bend, cy=(sy+to.top)/2+ny*bend;
+    const x=u*u*sx+2*u*e*cx+e*e*to.left, y=u*u*sy+2*u*e*cy+e*e*to.top, sc=1+(to.width/from.width-1)*e;
+    c.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+    trail.pts.push({x:x+from.width*sc/2, y:y+from.height*sc/2});
+    if(p<1){ requestAnimationFrame(step); return }
+    trail.done=true; landSparkle(to);
+    if(!f.hold){ c.remove(); flights.delete(id) }
+    onLand && onLand(to);
   };
-  step(t0);
+  requestAnimationFrame(step);
+}
+// Keep a picture of a tray tile where it sits (or let its flight finish there) until its partner arrives.
+function holdInPlace(id){
+  const f=flights.get(id);
+  if(f && f.clone){ f.hold=true; return ()=>{ const r=f.clone.getBoundingClientRect(); f.clone.remove(); flights.delete(id); return r } }
+  const e=trayEl(id); if(!e) return ()=>null;
+  const r=e.getBoundingClientRect(), c=e.cloneNode(true);
+  c.className='tile free flyclone'; c.removeAttribute('data-id');
+  Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',zIndex:'13999',pointerEvents:'none'});
+  document.body.appendChild(c);
+  return ()=>{ c.remove(); return r };
 }
 
 /* ---------- play ---------- */
 function onTap(e){
+  if(e.button>0) return;
   const el=e.target.closest('#board .tile'); if(!el || busy || autoRunning || G.won) return;
   const t=byId(+el.dataset.id);
+  if(!t || t.where!=='board') return;
   if(!isFree(t, boardTiles())){
     G.lockedTaps++; sfx.bad();
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -897,16 +914,29 @@ function toTray(t, el){
   pushHistory();
   const from=el.getBoundingClientRect();
   t.where='tray'; G.tray.push(t.id);
-  sfx.tap(); render(); flip(trayEl(t.id), from);
+  sfx.tap();
   const mate=findMate(t, G.tray);
-  if(mate){ busy=true; setTimeout(()=>doMatch([mate,t]), FLY_MS+30) }
-  else if(G.tray.length>=4){ busy=true; save(); setTimeout(()=>{ busy=false; sfx.bad(); buzz(60); open('#full') }, FLY_MS+80) }
-  else { save(); afterMove() }
+  flights.set(t.id, {clone:null, hold:false});   // so the tray draws its spot as "on the way"
+  render();
+  const slotEl=trayEl(t.id), slot=slotEl.getBoundingClientRect();
+  if(mate){
+    const release=holdInPlace(mate.id);
+    const fx=commitMatch([mate,t]);
+    fly(t.id, el, from, ()=>slot, to=>fx([release(), to]));
+  } else {
+    fly(t.id, el, from, ()=>{ const e=trayEl(t.id); return e ? e.getBoundingClientRect() : null }, ()=>{
+      const e=trayEl(t.id); if(!e) return;
+      e.classList.remove('pending');
+      const sl=e.parentNode; sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed');
+    });
+    if(G.tray.length>=4){ busy=true; save(); setTimeout(()=>{ busy=false; sfx.bad(); buzz(60); open('#full') }, FLY_MS+80) }
+    else { save(); afterMove() }
+  }
 }
 function classicTap(t){
   if(selected===t.id){ selected=null; render(); return }
   if(selected!=null && matches(byId(selected).face, t.face)){
-    const a=byId(selected); selected=null; pushHistory(); busy=true; doMatch([a,t]); return;
+    const a=byId(selected); selected=null; pushHistory(); doMatch([a,t]); return;
   }
   selected=t.id; sfx.tap(); render();
 }
@@ -920,32 +950,40 @@ function resolveWild(pair){
   return j2;
 }
 let lastClap=-9;
+// Match two tiles that are both visible (board or tray): the game updates and the explosion plays right away.
 function doMatch(pair){
+  const rects=pair.map(p=>{ const e=anyEl(p.id); return e ? e.getBoundingClientRect() : null });
+  commitMatch(pair)(rects);
+}
+// Updates the game immediately and returns the effects (explosion, sounds, praise) to play when the tiles get there.
+function commitMatch(pair){
   // A clever move frees up 4+ tiles at once, or makes a match with the tray completely full.
   const liveB=boardTiles(), freeB=new Set(liveB.filter(t=>isFree(t,liveB)).map(t=>t.id));
   const liveA=liveB.filter(t=>!pair.includes(t));
   const freed=liveA.filter(t=>!freeB.has(t.id) && isFree(t,liveA)).length;
   const save4=settings.tray && G.tray.length>=4;
-  const clapEl=anyEl(pair[1].id), clapRect=clapEl && clapEl.getBoundingClientRect();
-  pair.forEach(p=>{ const el=anyEl(p.id); if(el){ explode(el.getBoundingClientRect()); el.classList.add('burst') } });
-  const tr=$('#tray'); tr.classList.remove('jolt'); void tr.offsetWidth; tr.classList.add('jolt');
-  sfx.crunch();
-  if(resolveWild(pair)){ stats.jokerMagic++; saveStats(); setTimeout(()=>toast('Joker magic! The other Joker became a match.'), 250) }
-  sfx.match(); buzz(15);
+  if(resolveWild(pair)){ stats.jokerMagic++; saveStats() }
   const now=Date.now();
   G.combo = now-G.lastMatchAt < 6000 ? G.combo+1 : 1;
   G.lastMatchAt=now; G.bestCombo=Math.max(G.bestCombo,G.combo); G.matches++;
-  if(!autoRunning && (save4 || freed>=4) && G.matches-lastClap>=3 && !PRAISE[G.combo]){
-    lastClap=G.matches; clap(save4 ? 'Great save!' : pick(['Clever!','Smart move!','Nicely done!','Brilliant!']), clapRect);
-  }
-  if(PRAISE[G.combo]) praise(PRAISE[G.combo]);
-  else if(G.combo>=3){ const el=anyEl(pair[1].id); if(el) floatText(`Combo ×${G.combo}`, el) }
+  const combo=G.combo;
+  const clever=!autoRunning && (save4 || freed>=4) && G.matches-lastClap>=3 && !PRAISE[combo];
+  if(clever) lastClap=G.matches;
   const left=G.tiles.filter(t=>t.where!=='gone').length-2;
-  if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; setTimeout(()=>toast(pick(['Halfway! Ahead of most Vita players','Halfway there! You\'re beating the Vita scores','Halfway! Most Vita players aren\'t this quick'])), 300) }
-  setTimeout(()=>{
-    pair.forEach(p=>{ p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
-    busy=false; render(); save(); afterMove();
-  }, 220);
+  let half=false;
+  if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; half=true }
+  pair.forEach(p=>{ p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
+  if(pair.some(p=>p.id===selected)) selected=null;
+  render(); save(); afterMove();
+  return rects=>{
+    rects.forEach(r=>{ if(r) explode(r) });
+    const tr=$('#tray'); tr.classList.remove('jolt'); void tr.offsetWidth; tr.classList.add('jolt');
+    sfx.crunch(); sfx.match(); buzz(15);
+    if(clever) clap(save4 ? 'Great save!' : pick(['Clever!','Smart move!','Nicely done!','Brilliant!']), rects[1]);
+    if(PRAISE[combo]) praise(PRAISE[combo]);
+    else if(combo>=3 && rects[1]) floatText(`Combo ×${combo}`, rects[1]);
+    if(half) setTimeout(()=>toast(pick(['Halfway! Ahead of most Vita players','Halfway there! You\'re beating the Vita scores','Halfway! Most Vita players aren\'t this quick'])), 300);
+  };
 }
 function findPair(){
   const live=boardTiles(), free=live.filter(t=>isFree(t,live));
@@ -971,11 +1009,14 @@ function afterMove(){
 function runAuto(){
   autoRunning=true;
   const step=()=>{
+    if(!G || G.won){ autoRunning=false; return }
     const p=findPair();
     if(!p){ autoRunning=false; afterMove(); return }
-    busy=true; doMatch(p); setTimeout(step, 300);
+    doMatch(p);
+    if(G.won){ autoRunning=false; return }
+    setTimeout(step, 300);
   };
-  setTimeout(step, 250);
+  setTimeout(step, FLY_MS+60);
 }
 const PRAISE = {3:'Nice!',5:'Great!',8:'Amazing!',12:'Incredible!',16:'On fire! 🔥',20:'Unstoppable!',25:'Legendary!',30:'Mahjong Queen! 👑',40:'Untouchable!'};
 const WIN_TITLES = ['Wonderful!','Brilliant!','Beautiful!','Spectacular!','Magnificent!','Outstanding!','Well done, Beth!','Superb!','Flawless!','Incredible!'];
@@ -1040,7 +1081,7 @@ function win(){
   if(spinNow){ $('#nextBtn').textContent='Spin the Prize Wheel! 🎡'; winNext=()=>openSpin() }
   else if(G.daily){ $('#nextBtn').textContent=`Back to Level ${num(G.level)}`; winNext=()=>showNotices(resumeRegular) }
   else { $('#nextBtn').textContent=`Level ${num(G.level+1)}`; winNext=()=>showNotices(()=>newGame(G.level+1)) }
-  setTimeout(()=>{ playWinEntrance(earned); open('#win') }, 400);
+  setTimeout(()=>{ playWinEntrance(earned); open('#win') }, FLY_MS+350);
 }
 function playWinEntrance(earned){
   const panel=$('#win .panel');
@@ -1423,7 +1464,7 @@ let toastTimer=null;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2200) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
-  const r=el.getBoundingClientRect(), d=document.createElement('div');
+  const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
   d.className='float'; d.textContent=txt; d.style.left=(r.left)+'px'; d.style.top=(r.top-10)+'px';
   document.body.appendChild(d); setTimeout(()=>d.remove(), 1000);
 }
@@ -1463,7 +1504,7 @@ $('#swatches').addEventListener('click', e=>{
 });
 
 /* ---------- wiring ---------- */
-$('#board').addEventListener('click', onTap);
+$('#board').addEventListener('pointerdown', onTap);
 $('#undoBtn').addEventListener('click', undo);
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
