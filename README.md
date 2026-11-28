@@ -15,7 +15,7 @@ Every board is dealt so it can always be cleared.
 ## Features
 
 - American mahjong tile set: Dots, Bams, Craks, Winds, Dragons, Flowers, and Jokers
-- 7 layouts, from a 32-tile Little Garden up to the 130-tile Great Pyramid
+- 13 layouts, from a 32-tile Little Garden up to the 130-tile Great Pyramid (Heart, Bridge, Butterfly, Fortress, Lantern, Stairway, and more)
 - Big, high-contrast tiles with corner numbers
 - Options: sound, vibration, tray on or off, auto complete, shade locked tiles, jokers wild, and three table colors
 - Remembers her game and level between visits
