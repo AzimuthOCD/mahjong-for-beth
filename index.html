@@ -376,8 +376,12 @@ const LAYOUTS = [
   {name:'Jewel Box',     pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,3,3,3,5))},
   {name:'Great Pyramid', pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,2,2,4,6), R(3,3,3,3,5), R(4,4,4,2,4))}
 ];
+// Beth was on Level 1476 in the game she played before, so she picks up from there.
+const START_LEVEL = 1476;
+// Past the first 13 levels, cycle through the bigger boards (Butterfly up to Great Pyramid).
+const CYCLE_FROM = 6;
 function layoutFor(level){
-  const i = level<=LAYOUTS.length ? level-1 : 3 + ((level-1-LAYOUTS.length) % (LAYOUTS.length-3));
+  const i = level<=LAYOUTS.length ? level-1 : CYCLE_FROM + ((level-1-LAYOUTS.length) % (LAYOUTS.length-CYCLE_FROM));
   return LAYOUTS[i];
 }
 
@@ -717,7 +721,13 @@ setInterval(()=>{
 document.body.dataset.theme = settings.theme;
 (function start(){
   const saved=store.get('mfb.game', null);
-  if(saved && saved.tiles && !saved.won){
+  // ?level=1500 in the link jumps straight to that level.
+  const jump=parseInt(new URLSearchParams(location.search).get('level'), 10);
+  const savedLevel = saved && saved.tiles ? (saved.won ? saved.level+1 : saved.level) : store.get('mfb.level', 1);
+  if(jump>0 || savedLevel<START_LEVEL){
+    if(jump>0) window.history.replaceState(null, '', location.pathname);
+    newGame(jump>0 ? jump : START_LEVEL);
+  } else if(saved && saved.tiles && !saved.won){
     G=saved; measure(); render();
     if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) open('#full');
     toast(`Welcome back! Level ${G.level}`);

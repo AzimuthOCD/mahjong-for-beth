@@ -23,4 +23,4 @@ Every board is dealt so it can always be cleared.
 
 ## Running it
 
-Open `index.html` in a browser. To host it, turn on GitHub Pages (Settings > Pages > Deploy from branch > `main`, folder `/`).
+Open `index.html` in a browser. New players start at Level 1476 (where Beth was in the game she played before). Add `?level=N` to the link to jump to any level. To host it, turn on GitHub Pages (Settings > Pages > Deploy from branch > `main`, folder `/`).
