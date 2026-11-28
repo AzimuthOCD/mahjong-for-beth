@@ -41,14 +41,16 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 #stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 #board{position:relative}
 
-.tile{position:absolute;border-radius:8px;background:var(--tile-edge);cursor:pointer;
-  box-shadow:0 5px 8px -2px rgba(0,0,0,.32),0 2px 3px rgba(0,0,0,.18)}
+.tile{position:absolute;border-radius:8px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(0,0,0,.05) 45%,rgba(0,0,0,.38)),var(--tile-edge);
+  box-shadow:var(--sh,0 5px 8px -2px rgba(0,0,0,.32),0 2px 3px rgba(0,0,0,.18))}
 .tile .base{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-base)}
 .tile .face{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(165deg,#fffefa 0%,#fbf7ec 55%,#f1ead8 100%);
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff,inset 1px 0 0 rgba(255,255,255,.8);display:flex}
 .tile .face svg{width:100%;height:100%;display:block}
-.tile.locked .face{filter:brightness(.8) saturate(.85)}
-body.nodim .tile.locked .face{filter:none}
+.tile .face{filter:var(--df,none)}
+body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
+.tile .base{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
 .tile.hint{animation:hint 0.8s ease-in-out infinite alternate;z-index:9999 !important}
 @keyframes hint{from{filter:drop-shadow(0 0 0 var(--gold))}to{filter:drop-shadow(0 0 10px var(--gold)) brightness(1.08)}}
@@ -335,7 +337,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.7';
+const APP_VERSION = '2026.11.28.9';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -772,7 +774,7 @@ const BIG = [
   {name:'Lotus',        pos:build(grid(0,0,0,['.XXX.','XXXXX','XXXXX','XXXXX','.XXX.']), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,2,2,['XXX','X.X','XXX']), grid(3,3,3,['XX','XX']))},
   {name:'Tower',        pos:build(grid(0,0,0,FIVE), grid(1,0,1,['XXXXX','XXXXX','XXXXX','XXXXX']), grid(2,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(3,2,2,['XXX','XXX','XXX']))},
   {name:'Stepping Stones', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['XXXXX','XXXXX','XXXXX']), grid(3,1,3,['XXXX','XXXX']))},
-  {name:'Castle',       pos:build(grid(0,0,0,FIVE), grid(1,0,0,['XX.XX','XX.XX','.....','XX.XX','XX.XX']), grid(1,3,3,['XX','XX']), grid(2,1,1,['X..X','....','....','X..X']), [[4,4,2]])},
+  {name:'Castle',       pos:build(grid(0,0,0,FIVE), grid(1,0,0,['XX.XX','XX.XX','.....','XX.XX','XX.XX']), grid(1,3,4,['XX']), grid(2,1,1,['X..X','....','....','X..X']), [[4,4,2]])},
   {name:'Crown',        pos:build(grid(0,0,0,['X.X.X','XXXXX','XXXXX','XXXXX','XXXXX']), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['X.X.X','X.X.X']), grid(3,2,3,['X.X','...','X.X']))},
   {name:'Little Butterfly', pos:build(grid(0,0,0,['XX.XX','XXXXX','.XXX.','XXXXX','XX.XX']), grid(1,1,1,['X..X','XXXX','XXXX','X..X']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,4,['XX']))},
   {name:'Deep Diamond', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['.XX.','XXXX','XXXX','.XX.']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,3,['XX','XX']), [[4,4,4]])}
@@ -864,7 +866,18 @@ function resumeRegular(){
   else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
 }
 function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
-function adopt(g){ if(!g.v) g.flowerAny=true; return g }
+function adopt(g){
+  if(!g.v) g.flowerAny=true;
+  // Repair saved boards where two tiles overlapped within one layer (an early Castle layout did this):
+  // lift the one drawn on top up a layer so every tile you can see can be tapped.
+  for(let pass=0; pass<6; pass++){
+    const live=g.tiles.filter(t=>t.where!=='gone'); let moved=false;
+    for(const a of live) for(const b of live)
+      if(a!==b && a.z===b.z && Math.abs(a.x-b.x)<2 && Math.abs(a.y-b.y)<2 && (b.y>a.y || (b.y===a.y && b.x>a.x))){ b.z++; moved=true }
+    if(!moved) break;
+  }
+  return g;
+}
 function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
 function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
@@ -879,6 +892,12 @@ function restore(s){
 /* ---------- sizing & rendering ---------- */
 // Tile shape (height = width x AR) and tray tiles at 78% of board size, like Vita.
 const AR=1.24, TRAY=0.78;
+// Depth: tile edge thickness, and how far each layer steps up (LY) and left (LX), in half-tile units.
+const EDGE=0.3, LX=0.07, LY=0.22;
+// Higher tiles cast bigger, softer, darker shadows; lower layers are shaded a little, as if by the tiles above.
+function tileShadow(z){ const k=U/39;
+  return `${(-.6-z*.5)*k}px ${(3+z*1.8)*k}px ${(5+z*2.6)*k}px rgba(0,0,0,${(.3+z*.05).toFixed(2)}),0 ${1.5*k}px ${2.5*k}px rgba(0,0,0,.22)` }
+const depthShade = d => d<=0 ? 'none' : `brightness(${Math.max(.9, 1-d*.035).toFixed(3)})`;
 function measure(){
   const ts=G.tiles;
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
@@ -886,12 +905,12 @@ function measure(){
   const W=window.innerWidth-8;
   const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26;
   const trayExtra = settings.tray ? 2*AR*TRAY + 0.1 : 0;
-  U = Math.min(W/(spanX+maxZ*0.05+0.24), (H-(settings.tray?16:0))/(spanY*AR+maxZ*0.15+0.24+trayExtra), 56);
-  $('#board').style.width = (spanX*U + maxZ*0.05*U + 0.24*U)+'px';
-  $('#board').style.height = (spanY*AR*U + maxZ*0.15*U + 0.24*U)+'px';
+  U = Math.min(W/(spanX+maxZ*LX+EDGE), (H-(settings.tray?16:0))/(spanY*AR+maxZ*LY+EDGE+trayExtra), 56);
+  $('#board').style.width = (spanX*U + maxZ*LX*U + EDGE*U)+'px';
+  $('#board').style.height = (spanY*AR*U + maxZ*LY*U + EDGE*U)+'px';
 }
 function tileHTML(t, k=1){
-  const w=2*U*k, h=2*AR*U*k, th=0.24*U*k;
+  const w=2*U*k, h=2*AR*U*k, th=EDGE*U*k;
   return `<div class="base" style="width:${w-th/2}px;height:${h-th/2}px"></div>`+
     `<div class="face" style="width:${w-th}px;height:${h-th}px">${faceSVG(t.face)}</div>`;
 }
@@ -900,10 +919,11 @@ function render(){
   const live=boardTiles();
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
   const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
+  const topZ=live.reduce((m,t)=>Math.max(m,t.z),0);
   // The whole board is built as one string and set at once, which is much faster than adding tiles one by one.
   let html='';
   live.slice().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x).forEach((t,i)=>{
-    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*0.05*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}">${tileHTML(t)}</div>`;
+    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}</div>`;
   });
   $('#board').innerHTML=html;
   const tray=$('#tray');
