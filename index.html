@@ -493,7 +493,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.23';
+const APP_VERSION = '2026.11.28.24';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2062,7 +2062,7 @@ const ITEMS=[
   {id:'party', slot:'hat', name:'Party Hat', price:800, svg:`<path d="M76 74 L100 12 L124 74Z" fill="#7e57c2"/><path d="M84 54 L116 54 M90 38 L110 38" stroke="#ffd54f" stroke-width="4"/><circle cx="100" cy="12" r="7" fill="#ff7043"/>`},
   {id:'sunhat', slot:'hat', name:'Sun Hat', price:1200, svg:`<ellipse cx="100" cy="72" rx="66" ry="13" fill="#e8c77a"/><path d="M70 72 Q70 40 100 40 Q130 40 130 72Z" fill="#f0d48f"/><rect x="70" y="60" width="60" height="9" fill="#e57373"/>`+flowerDot(124,64,7,'#fff')},
   {id:'chef', slot:'hat', name:'Chef Hat', price:1500, svg:`<rect x="72" y="52" width="56" height="24" rx="3" fill="#fff" stroke="#ddd"/><circle cx="80" cy="44" r="15" fill="#fff" stroke="#ddd"/><circle cx="100" cy="34" r="18" fill="#fff" stroke="#ddd"/><circle cx="120" cy="44" r="15" fill="#fff" stroke="#ddd"/><rect x="73" y="50" width="54" height="12" fill="#fff"/>`},
-  {id:'santa', slot:'hat', name:'Santa Hat', price:2000, svg:`<path d="M60 80 Q66 34 108 32 Q140 34 152 64 L140 72 Q124 54 104 56 Q92 64 94 80Z" fill="#d32f2f"/><rect x="54" y="72" width="94" height="16" rx="8" fill="#fff"/><circle cx="150" cy="68" r="9" fill="#fff"/>`},
+  {id:'santa', slot:'hat', name:'Santa Hat', price:2000, svg:`<path d="M58 82 Q60 40 100 36 Q138 38 142 82Z" fill="#d32f2f"/><path d="M112 40 Q148 38 160 76 L148 80 Q142 60 124 56Z" fill="#c62828"/><path d="M84 46 Q100 40 118 44" stroke="#ef5350" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><rect x="54" y="72" width="94" height="17" rx="8.5" fill="#fff" stroke="#e3e3e3"/><circle cx="156" cy="82" r="10" fill="#fff" stroke="#e3e3e3"/>`},
   {id:'flowers', slot:'hat', name:'Flower Crown', price:3000, svg:[[62,76,'#f06292'],[74,66,'#ffb300'],[87,60,'#ab47bc'],[100,58,'#e91e63'],[113,60,'#42a5f5'],[126,66,'#ffb300'],[138,76,'#f06292']].map(([x,y,c],i)=>`<ellipse cx="${x+6}" cy="${y+4}" rx="7" ry="3" fill="#4caf50" transform="rotate(${i*25-70} ${x+6} ${y+4})"/>`+flowerDot(x,y,8,c)).join('')},
   {id:'crown', slot:'hat', name:'Royal Crown', price:12000, svg:`<path d="M64 76 L64 42 L80 58 L100 30 L120 58 L136 42 L136 76Z" fill="#f6c445" stroke="#c9971c" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="64" r="6" fill="#e53935"/><circle cx="80" cy="68" r="4" fill="#42a5f5"/><circle cx="120" cy="68" r="4" fill="#43a047"/><circle cx="100" cy="30" r="4" fill="#fff"/>`},
   // glasses
