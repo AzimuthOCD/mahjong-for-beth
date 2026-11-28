@@ -337,7 +337,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.13';
+const APP_VERSION = '2026.11.28.15';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -844,6 +844,8 @@ const BIG = [
   {name:'Castle',       pos:build(grid(0,0,0,FIVE), grid(1,0,0,['XX.XX','XX.XX','.....','XX.XX','XX.XX']), grid(1,3,4,['XX']), grid(2,1,1,['X..X','....','....','X..X']), [[4,4,2]])},
   {name:'Crown',        pos:build(grid(0,0,0,['X.X.X','XXXXX','XXXXX','XXXXX','XXXXX']), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['X.X.X','X.X.X']), grid(3,2,3,['X.X','...','X.X']))},
   {name:'Little Butterfly', pos:build(grid(0,0,0,['XX.XX','XXXXX','.XXX.','XXXXX','XX.XX']), grid(1,1,1,['X..X','XXXX','XXXX','X..X']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,4,['XX']))},
+  {name:'Mountain',     pos:build(grid(0,0,0,FIVE), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['XXXXX','XXXXX','XXXXX']), grid(3,1,3,['XXXX','XXXX']), grid(4,2,4,['XXX']))},
+  {name:'Grand Tower',  pos:build(grid(0,0,0,FIVE), grid(1,0,1,['XXXXX','XXXXX','XXXXX','XXXXX']), grid(2,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(3,1,2,['XXXX','XXXX','XXXX']), grid(4,2,3,['XXX','XXX']), [[4,4,5]])},
   {name:'Deep Diamond', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['.XX.','XXXX','XXXX','.XX.']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,3,['XX','XX']), [[4,4,4]])}
 ];
 const ALL_LAYOUTS=[...LAYOUTS, ...BIG];
@@ -897,18 +899,71 @@ let U=20, minX=0, minY=0, maxZ=0, hintTimer=null;
 const byId = id => G.tiles[id];
 const boardTiles = () => G.tiles.filter(t=>t.where==='board');
 
-function makeGame(L, extra){
+// How generous a deal is: play it out a few times, taking random open matches, and average how many
+// matching pairs are open at each step (capped at 5). Lower means fewer easy matches, so a harder board.
+function dealEase(tiles){
+  let total=0, steps=0;
+  for(let r=0;r<3;r++){
+    let live=tiles.slice();
+    while(live.length){
+      const free=live.filter(t=>isFree(t,live)), pairs=[];
+      for(let i=0;i<free.length;i++) for(let j=i+1;j<free.length;j++) if(free[i].face===free[j].face) pairs.push([free[i],free[j]]);
+      if(!pairs.length) break;
+      total+=Math.min(pairs.length,5); steps++;
+      const [a,b]=pick(pairs); live=live.filter(t=>t!==a && t!==b);
+    }
+  }
+  return steps ? total/steps : 99;
+}
+const HARD_TRIES=16;
+// A tray-style deal: tiles come off the board one at a time in a valid order, and pairs are chosen so
+// some partners are still buried when the first tile comes free. You have to park tiles in the tray and
+// plan. It is always winnable: following the order never needs more than MAX_OPEN (2) tiles waiting,
+// which leaves a spare slot in the 4-slot tray for a wrong guess.
+let MAX_OPEN=2, P_OPEN=0.55;
+function dealTray(tiles, pairs){
+  for(let attempt=0; attempt<200; attempt++){
+    let live=tiles.slice(); const order=[];
+    while(live.length){ const free=live.filter(t=>isFree(t,live)); if(!free.length) break; const t=pick(free); order.push(t); live=live.filter(x=>x!==t) }
+    if(order.length!==tiles.length) continue;
+    const open=[], couples=[];
+    for(let i=0;i<order.length;i++){
+      const t=order[i], left=order.length-i-1;
+      let doOpen;
+      if(!open.length) doOpen=true;
+      else if(open.length>=MAX_OPEN || open.length+1>left) doOpen=false;
+      else doOpen = RNG()<P_OPEN;
+      if(doOpen) open.push(t);
+      else couples.push([open.splice(rand(open.length),1)[0], t]);
+    }
+    if(open.length) continue;
+    const faces=shuffle(pairs.slice()), assign=new Map();
+    couples.forEach(([a,b],k)=>{ assign.set(a,faces[k][0]); assign.set(b,faces[k][1]) });
+    return assign;
+  }
+  return null;
+}
+function makeGame(L, extra, hard){
   const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
   G = {v:2};   // so dealing uses the current flower rule
-  const assign = solveAssign(tiles, [], pairPool().slice(0, tiles.length/2));
-  assign.forEach((f,t)=>{ t.face=f });
+  // Every deal is winnable by construction. For her levels, deal several and keep the hardest one.
+  let best=null, bestEase=Infinity;
+  for(let k=0; k<(hard?HARD_TRIES:1); k++){
+    const pool=pairPool().slice(0, tiles.length/2);
+    const assign = (hard && settings.tray) ? (dealTray(tiles, pool) || solveAssign(tiles, [], pool)) : solveAssign(tiles, [], pool);
+    if(!assign) continue;
+    assign.forEach((f,t)=>{ t.face=f });
+    const e = hard ? dealEase(tiles) : 0;
+    if(e<bestEase){ bestEase=e; best=new Map(assign) }
+  }
+  best.forEach((f,t)=>{ t.face=f });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2}, extra);
   history=[]; selected=null; cancelFlights(); applyScene();
 }
 function newGame(level){
   const L = layoutFor(level);
-  makeGame(L, {level});
+  makeGame(L, {level}, level>LAYOUTS.length);
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   save(); measure(); render();
@@ -922,7 +977,7 @@ function startDaily(fresh){
   else {
     RNG=mulberry32(hashStr('beth-'+d));
     const L=BIG[rand(BIG.length)];
-    makeGame(L, {level, daily:d});
+    makeGame(L, {level, daily:d}, true);
     RNG=Math.random;
   }
   save(); measure(); render(); toast(`Daily Challenge · ${G.layout}`);
@@ -1593,11 +1648,57 @@ function undo(){
 function hint(){
   if(busy || autoRunning) return;
   clearHint();
-  const p=findPair();
+  let p=findPair();
   G.hints=(G.hints||0)+1;
-  if(!p){ toast('No matches showing. Try Shuffle!'); pulse('#shuffleBtn'); return }
+  // On tray boards, check the obvious pair is actually safe; if the look-ahead finds a different winning
+  // move, point at that instead.
+  if(settings.tray){ const mv=solveFrom(); if(mv && (!p || !p.includes(mv))){ const el=boardEl(mv.id); if(el){ el.classList.add('hint'); toast(p?'Careful! This one is the smarter move.':'No pairs open yet. This one is a good tile to put in the tray.'); hintTimer=setTimeout(clearHint,3000); return } } }
+  if(!p){
+    const best = settings.tray ? (solveFrom() || (G.tray.length<3 ? bestToPark() : null)) : null;
+    if(best){ const el=boardEl(best.id); if(el) el.classList.add('hint'); toast('No pairs open yet. This one is a good tile to put in the tray.'); hintTimer=setTimeout(clearHint, 3000); return }
+    toast('No matches showing. Try Shuffle!'); pulse('#shuffleBtn'); return;
+  }
   p.forEach(t=>{ const el=anyEl(t.id); if(el) el.classList.add('hint') });
   hintTimer=setTimeout(clearHint, 3000);
+}
+// Look-ahead for Hint: depth-first search from the current position (board + tray), matches first,
+// remembering dead ends. Returns the first move of a winning line, or null if none was found in time.
+function solveFrom(maxNodes=40000){
+  const tiles=G.tiles, ids=tiles.filter(t=>t.where==='board').map(t=>t.id);
+  const key=(onB,tray)=>onB.slice().sort((a,b)=>a-b).join(',')+'|'+tray.map(i=>tiles[i].face).sort().join(',');
+  const dead=new Set(); let nodes=0;
+  const freeOf=onB=>{ const live=onB.map(i=>tiles[i]); return live.filter(t=>isFree(t,live)) };
+  const rec=(onB,tray)=>{
+    if(!onB.length && !tray.length) return [];
+    if(++nodes>maxNodes) return null;
+    const k=key(onB,tray); if(dead.has(k)) return null;
+    const free=freeOf(onB);
+    // order candidate taps: ones that match the tray, then ones that have a free partner, then the rest
+    const score=t=>tray.some(i=>keyOf(tiles[i].face)===keyOf(t.face)) ? 0 : free.some(o=>o!==t && keyOf(o.face)===keyOf(t.face)) ? 1 : 2;
+    const cands=free.slice().sort((a,b)=>score(a)-score(b));
+    for(const t of cands){
+      const nb=onB.filter(i=>i!==t.id), m=tray.findIndex(i=>keyOf(tiles[i].face)===keyOf(t.face));
+      let nt;
+      if(m>=0){ nt=tray.slice(); nt.splice(m,1) } else { if(tray.length>=3 && score(t)!==0) continue; nt=[...tray, t.id]; if(nt.length>=4) continue }
+      const r=rec(nb,nt); if(r){ r.unshift(t.id); return r }
+    }
+    dead.add(k); return null;
+  };
+  const line=rec(ids, G.tray.slice());
+  return line && line.length ? tiles[line[0]] : null;
+}
+// The free tile whose partner is closest to coming free (fewest tiles on top of or beside it).
+function bestToPark(){
+  const live=boardTiles(), free=live.filter(t=>isFree(t,live));
+  const blockers=m=>live.filter(o=>o!==m && ((o.z>m.z && Math.abs(o.x-m.x)<2 && Math.abs(o.y-m.y)<2))).length + (isFree(m,live)?0:1);
+  let best=null, bestScore=Infinity;
+  for(const t of free){
+    const mates=live.filter(o=>o!==t && keyOf(o.face)===keyOf(t.face));
+    if(!mates.length) continue;
+    const sc=Math.min(...mates.map(blockers));
+    if(sc<bestScore){ bestScore=sc; best=t }
+  }
+  return best;
 }
 function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.tile.hint').forEach(e=>e.classList.remove('hint')) }
 function reshuffle(){

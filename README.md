@@ -10,7 +10,7 @@ A solitaire mahjong game made for Beth. It runs in any web browser, on a phone, 
 - Identical tiles match. Each picture tile only matches the same picture (like the flowers in Vita Mahjong).
 - **Hint**, **Shuffle**, and **Undo** are free and unlimited.
 
-Every board is dealt so it can always be cleared.
+Every board is dealt so it can always be cleared. From Level 14 on, deals are built around the tray: some partners start buried, so you have to park tiles and plan ahead. The solution never needs more than 2 tiles waiting, and Hint looks ahead to point at a winning move.
 
 ## Features
 
