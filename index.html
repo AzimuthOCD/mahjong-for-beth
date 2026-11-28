@@ -436,11 +436,12 @@ function newGame(level){
   toast(`Level ${level} · ${L.name}`);
 }
 function save(){ store.set('mfb.game', G) }
-function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
+function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
   const o=JSON.parse(s);
-  o.w.forEach(([w,f],i)=>{ G.tiles[i].where=w; G.tiles[i].face=f });
+  o.w.forEach(([w,f,x,y,z],i)=>{ const t=G.tiles[i]; t.where=w; t.face=f; t.x=x; t.y=y; t.z=z });
+  measure();
   G.tray=o.tray; G.matches=o.m; G.combo=o.c;
 }
 
@@ -540,8 +541,18 @@ function classicTap(t){
   }
   selected=t.id; sfx.tap(); render();
 }
+// When a Joker is matched with a regular tile, that tile's twin would be left with
+// no partner. The other Joker takes its place so the board can still be cleared.
+function resolveWild(pair){
+  const j=pair.find(p=>p.face==='J'), other=pair.find(p=>p.face!=='J');
+  if(!j || !other) return null;
+  const j2=G.tiles.find(t=>t.where!=='gone' && t.face==='J' && !pair.includes(t));
+  if(j2) j2.face=other.face;
+  return j2;
+}
 function doMatch(pair){
   pair.forEach(p=>{ const el=anyEl(p.id); if(el) el.classList.add('vanish') });
+  if(resolveWild(pair)) setTimeout(()=>toast('Joker magic! The other Joker became a match.'), 250);
   sfx.match(); buzz(15);
   const now=Date.now();
   G.combo = now-G.lastMatchAt < 6000 ? G.combo+1 : 1;
@@ -622,7 +633,16 @@ function reshuffle(){
   G.tray.map(byId).forEach(tt=>{ const i=left.findIndex(f=>keyOf(f)===keyOf(tt.face)); const j=i>=0?i:left.findIndex(f=>matches(f,tt.face)); if(j>=0) singles.push(left.splice(j,1)[0]) });
   while(left.length>=2){ const a=left.pop(); const j=left.findIndex(f=>matches(a,f)); if(j<0){ singles.push(a); continue } pairs.push([a,left.splice(j,1)[0]]) }
   singles.push(...left);
-  const assign=solveAssign(board, singles, pairs);
+  let assign=solveAssign(board, singles, pairs);
+  if(!assign){
+    // The stacking left no way out, so lay the remaining tiles out flat. A flat board can always be cleared.
+    const cols=Math.min(6, board.length), nrows=Math.ceil(board.length/cols);
+    board.forEach((t,i)=>{ const r=Math.floor(i/cols), inRow=Math.min(cols, board.length-r*cols);
+      t.x=(cols-inRow)+2*(i%cols); t.y=2*r+Math.max(0,6-nrows); t.z=0 });
+    assign=solveAssign(board, singles, pairs);
+    measure();
+    setTimeout(()=>toast('Tiles spread out so you can finish!'), 300);
+  }
   if(assign) assign.forEach((f,t)=>{ t.face=f });
   else { const faces=shuffle(board.map(t=>t.face)); board.forEach((t,i)=>{ t.face=faces[i] }) }
   render(); save();
