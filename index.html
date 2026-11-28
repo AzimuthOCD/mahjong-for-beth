@@ -337,7 +337,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.10';
+const APP_VERSION = '2026.11.28.11';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1018,14 +1018,22 @@ function holdInPlace(id){
 }
 
 /* ---------- play ---------- */
+let lastLockMsg=0;
 function onTap(e){
   if(e.button>0) return;
   const el=e.target.closest('#board .tile'); if(!el || busy || autoRunning || G.won) return;
   const t=byId(+el.dataset.id);
   if(!t || t.where!=='board') return;
-  if(!isFree(t, boardTiles())){
+  const live=boardTiles();
+  if(!isFree(t, live)){
     G.lockedTaps++; sfx.bad();
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    // Say why, so a blocked tile never feels like a glitch.
+    if(Date.now()-lastLockMsg>3000){
+      lastLockMsg=Date.now();
+      const covered=live.some(o=>o.z>t.z && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2);
+      toast(covered ? 'That tile is under another tile' : 'That tile is blocked on both sides. Take one from the end of its row first.');
+    }
     return;
   }
   clearHint();
