@@ -7,14 +7,14 @@ A solitaire mahjong game made for Beth. It runs in any web browser, on a phone, 
 - Tap a **free** tile: nothing stacked on top of it, and open on its left or right side. Tiles you can't take yet are shaded.
 - The tile drops into the **tray**. When two matching tiles are in the tray, they disappear.
 - The tray holds 4 tiles, so try not to fill it with tiles that don't match.
-- Identical tiles match. Any Flower matches any Flower.
+- Identical tiles match. Each flower only matches the same flower (like Vita Mahjong).
 - **Hint**, **Shuffle**, and **Undo** are free and unlimited.
 
 Every board is dealt so it can always be cleared.
 
 ## Features
 
-- Classic tile set: Dots, Bams, Craks, Winds, Dragons, and Flowers (no Jokers)
+- Classic tile set: Dots, Bams, Craks, Winds, Dragons, and 8 detailed flowers (rose, sunflower, tulip, bluebells, aster, lotus, cherry blossom, hyacinth), each dealt in matching pairs. No Jokers
 - Big, easy-to-see tiles: from Level 14 on (where Beth plays), boards are only 5 tiles wide and about 5 rows tall and stack deeper instead, so tiles draw about 15% larger than Vita Mahjong's. 9 big-tile boards (Jade Pyramid, Twin Peaks, Lotus, Tower, Stepping Stones, Castle, Crown, Little Butterfly, Deep Diamond)
 - 13 beginner layouts for levels 1 to 13, from a 32-tile Little Garden up to the 130-tile Great Pyramid
 - Big, high-contrast tiles with corner numbers

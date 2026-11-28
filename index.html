@@ -42,10 +42,10 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 #board{position:relative}
 
 .tile{position:absolute;border-radius:8px;background:var(--tile-edge);cursor:pointer;
-  box-shadow:2px 4px 7px rgba(0,0,0,.35)}
+  box-shadow:0 5px 8px -2px rgba(0,0,0,.32),0 2px 3px rgba(0,0,0,.18)}
 .tile .base{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-base)}
-.tile .face{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-face);
-  box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff;display:flex}
+.tile .face{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(165deg,#fffefa 0%,#fbf7ec 55%,#f1ead8 100%);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff,inset 1px 0 0 rgba(255,255,255,.8);display:flex}
 .tile .face svg{width:100%;height:100%;display:block}
 .tile.locked .face{filter:brightness(.8) saturate(.85)}
 body.nodim .tile.locked .face{filter:none}
@@ -250,6 +250,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 </div>
 
 <div id="toast"></div>
+<div id="tileDefs"></div>
 <div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
 
 <div class="overlay" id="options"><div class="panel">
@@ -269,7 +270,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p><b>Clear every tile from the board.</b></p>
   <p>You can only pick up a <b>free</b> tile: nothing stacked on top of it, and nothing touching it on the left <i>or</i> the right. Turn on <b>Shade locked tiles</b> in Options if you'd like the tiles you can't take yet to look a little darker.</p>
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
-  <p><b>What matches:</b> identical tiles match. Any <b>Flower</b> matches any other Flower.</p>
+  <p><b>What matches:</b> identical tiles match. Each <b>Flower</b> only matches the very same flower.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
 </div></div>
@@ -334,7 +335,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.5';
+const APP_VERSION = '2026.11.28.6';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -535,9 +536,27 @@ const sfx = {
 };
 function buzz(ms){ if(settings.vibrate && navigator.vibrate){ try{ navigator.vibrate(ms) }catch(e){} } }
 
-/* ---------- tile faces (American set) ---------- */
+/* ---------- tile faces ----------
+   Drawn as vectors (sharp at any size), with gradients and highlights for a polished, detailed look.
+   Shared gradients live once in a hidden <svg> (TILE_DEFS) and every tile refers to them. */
 const NAVY='#1f3a7a', GREEN='#1d7a48', RED='#c0392b';
 const NUMS = ['','一','二','三','四','五','六','七','八','九'];
+const TILE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="dN" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4f6fc0"/><stop offset="1" stop-color="#16285c"/></radialGradient>
+  <radialGradient id="dG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3fae72"/><stop offset="1" stop-color="#0f5530"/></radialGradient>
+  <radialGradient id="dR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ec5a48"/><stop offset="1" stop-color="#8e1f14"/></radialGradient>
+  <linearGradient id="bG" x1="0" x2="1"><stop offset="0" stop-color="#0f5a32"/><stop offset=".35" stop-color="#3cb070"/><stop offset=".6" stop-color="#22864f"/><stop offset="1" stop-color="#0c4a29"/></linearGradient>
+  <linearGradient id="bR" x1="0" x2="1"><stop offset="0" stop-color="#8e1f14"/><stop offset=".35" stop-color="#ec5a48"/><stop offset=".6" stop-color="#c0392b"/><stop offset="1" stop-color="#7a1a10"/></linearGradient>
+  <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cbb7a"/><stop offset="1" stop-color="#17663a"/></linearGradient>
+  <radialGradient id="fRose" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ff7a86"/><stop offset="1" stop-color="#b3162b"/></radialGradient>
+  <linearGradient id="fSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f29d12"/></linearGradient>
+  <linearGradient id="fTulip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ab8"/><stop offset="1" stop-color="#d81b60"/></linearGradient>
+  <linearGradient id="fBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9dff"/><stop offset="1" stop-color="#2741a8"/></linearGradient>
+  <linearGradient id="fAster" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4b4ff"/><stop offset="1" stop-color="#7b3fc4"/></linearGradient>
+  <linearGradient id="fLotus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1ec"/><stop offset=".6" stop-color="#ff8fb4"/><stop offset="1" stop-color="#e25588"/></linearGradient>
+  <radialGradient id="fBlossom" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff0f5"/><stop offset="1" stop-color="#f48fb1"/></radialGradient>
+  <radialGradient id="fHya" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b7a6ff"/><stop offset="1" stop-color="#5b3fc0"/></radialGradient>
+</defs></svg>`;
 const DOTS = {
   1:[[30,40]], 2:[[30,22],[30,58]], 3:[[16,18],[30,40],[44,62]],
   4:[[18,24],[42,24],[18,56],[42,56]], 5:[[17,20],[43,20],[30,40],[17,60],[43,60]],
@@ -546,9 +565,9 @@ const DOTS = {
   8:[[18,12],[42,12],[18,30],[42,30],[18,50],[42,50],[18,68],[42,68]],
   9:[[14,16],[30,16],[46,16],[14,40],[30,40],[46,40],[14,64],[30,64],[46,64]]
 };
-const DOT_R = {1:15,2:10,3:9,4:9,5:8,6:8,7:7,8:7,9:7};
-const DOT_C = {1:[RED],2:[GREEN,NAVY],3:[NAVY,RED,GREEN],4:[NAVY,GREEN,GREEN,NAVY],5:[NAVY,GREEN,RED,GREEN,NAVY],
-  6:[GREEN,GREEN,RED,RED,RED,RED],7:[GREEN,GREEN,GREEN,RED,RED,RED,RED],8:[NAVY],9:[NAVY,NAVY,NAVY,RED,RED,RED,GREEN,GREEN,GREEN]};
+const DOT_R = {1:15,2:10.5,3:9.5,4:9.5,5:8.5,6:8.5,7:7.5,8:7.5,9:7.5};
+const DOT_C = {1:['R'],2:['G','N'],3:['N','R','G'],4:['N','G','G','N'],5:['N','G','R','G','N'],
+  6:['G','G','R','R','R','R'],7:['G','G','G','R','R','R','R'],8:['N'],9:['N','N','N','R','R','R','G','G','G']};
 const BAMS = {
   2:[[30,22],[30,58]], 3:[[30,22],[18,58],[42,58]], 4:[[18,22],[42,22],[18,58],[42,58]],
   5:[[16,22],[44,22],[30,40],[16,58],[44,58]], 6:[[14,24],[30,24],[46,24],[14,58],[30,58],[46,58]],
@@ -556,57 +575,78 @@ const BAMS = {
   8:[[12,24],[24,24],[36,24],[48,24],[12,58],[24,58],[36,58],[48,58]],
   9:[[14,16],[30,16],[46,16],[14,40],[30,40],[46,40],[14,64],[30,64],[46,64]]
 };
+const SOLID={N:NAVY,G:GREEN,R:RED};
+// A shiny coin: gradient ring, white gap, colored center, and a small highlight.
 function ring(cx,cy,r,c){
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${(r*0.45).toFixed(1)}"/><circle cx="${cx}" cy="${cy}" r="${(r*0.3).toFixed(1)}" fill="${c}"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#d${c})"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="${(r*.64).toFixed(2)}" fill="#fffdf6"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="${(r*.4).toFixed(2)}" fill="url(#d${c})"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="${(r*.14).toFixed(2)}" fill="#fffdf6" opacity=".85"/>`+
+    `<ellipse cx="${(cx-r*.38).toFixed(2)}" cy="${(cy-r*.45).toFixed(2)}" rx="${(r*.28).toFixed(2)}" ry="${(r*.16).toFixed(2)}" fill="#fff" opacity=".45" transform="rotate(-35 ${cx-r*.38} ${cy-r*.45})"/>`;
 }
-function stick(cx,cy,h,c){
-  const w = h*0.36;
-  return `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${w/2}" fill="${c}"/>`+
-    `<rect x="${cx-w/2-1.2}" y="${cy-1.3}" width="${w+2.4}" height="2.6" rx="1.3" fill="${c}"/>`+
-    `<line x1="${cx}" y1="${cy-h/2+3}" x2="${cx}" y2="${cy+h/2-3}" stroke="#fff" stroke-opacity=".4" stroke-width="1.3"/>`;
+// A rounded bamboo stalk with shading, two joints, and a highlight.
+function stick(cx,cy,h,red){
+  const w=h*0.36, g=red?'bR':'bG', dark=red?'#6e140b':'#0b4022';
+  return `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${w/2}" fill="url(#${g})"/>`+
+    [-h/6,h/6].map(o=>`<rect x="${cx-w/2-1}" y="${cy+o-1}" width="${w+2}" height="2" rx="1" fill="${dark}"/>`).join('')+
+    `<rect x="${cx-w*.18}" y="${cy-h/2+2.5}" width="${w*.16}" height="${h-5}" rx="${w*.08}" fill="#fff" opacity=".35"/>`;
 }
-function corner(txt,c){ return `<text x="4" y="12" font-size="11" font-weight="700" fill="${c}" font-family="Arial,sans-serif">${txt}</text>` }
+function corner(txt,c){ return `<text x="4" y="12" font-size="11" font-weight="800" fill="${c}" font-family="Arial,sans-serif">${txt}</text>` }
+const leaf=(x,y,a,l)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0 Q${l*.5} ${-l*.32} ${l} 0 Q${l*.5} ${l*.32} 0 0Z" fill="url(#lf)"/><path d="M1 0 L${l*.85} 0" stroke="#0f4f2b" stroke-width=".7" opacity=".6"/></g>`;
+const stem=d=>`<path d="${d}" stroke="#1f7a46" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
 const FLOWERS = [
-  {n:5, c:'#d63c4a', m:'#f6c445', s:'round'},
-  {n:9, c:'#f2b632', m:'#8a5a12', s:'long'},
-  {n:6, c:'#3555b8', m:'#f4d35e', s:'point'},
-  {n:5, c:'#e8739c', m:'#fff1a8', s:'round'},
-  {n:12,c:'#8e5bc4', m:'#f4d35e', s:'long'},
-  {n:6, c:'#f08a3c', m:'#b83224', s:'point'},
-  {n:4, c:'#2f9fb3', m:'#ffe08a', s:'round'},
-  {n:8, c:'#c0392b', m:'#6d1a12', s:'point'}
+  // Rose
+  ()=>stem('M30 38 Q31 56 30 74')+leaf(30,56,200,13)+leaf(30,62,-20,13)+
+    [0,72,144,216,288].map(a=>{const r=a*Math.PI/180; return `<ellipse cx="${30+Math.cos(r)*7}" cy="${28+Math.sin(r)*7}" rx="9" ry="7.5" fill="url(#fRose)" transform="rotate(${a} ${30+Math.cos(r)*7} ${28+Math.sin(r)*7})"/>`}).join('')+
+    `<circle cx="30" cy="28" r="8.5" fill="#c81d34"/><path d="M30 22 a6 6 0 1 1 -5.6 8 a4 4 0 1 1 4.2 -4.6 a2.2 2.2 0 1 1 -.8 3" stroke="#7d0f1e" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+  // Sunflower
+  ()=>stem('M30 42 Q29 58 30 74')+leaf(30,58,195,15)+leaf(30,64,-15,15)+
+    Array.from({length:16},(_,k)=>`<ellipse cx="30" cy="15" rx="3.2" ry="8.5" fill="url(#fSun)" transform="rotate(${k*22.5} 30 28)"/>`).join('')+
+    `<circle cx="30" cy="28" r="8" fill="#6b3b12"/><circle cx="30" cy="28" r="6" fill="#4a280b"/>`+
+    Array.from({length:12},(_,k)=>{const a=k*2.4,r=1.2+k*.38; return `<circle cx="${(30+Math.cos(a)*r).toFixed(2)}" cy="${(28+Math.sin(a)*r).toFixed(2)}" r=".7" fill="#c98a3a"/>`}).join(''),
+  // Tulip
+  ()=>stem('M30 36 Q30 56 30 74')+`<path d="M30 74 Q16 60 18 42 Q26 54 30 66Z" fill="url(#lf)"/><path d="M30 74 Q44 58 42 46 Q34 56 30 64Z" fill="url(#lf)"/>`+
+    `<path d="M21 36 C17 26 20 16 26 14 C27 22 28 30 30 37 Z" fill="url(#fTulip)"/><path d="M39 36 C43 26 40 16 34 14 C33 22 32 30 30 37 Z" fill="url(#fTulip)"/>`+
+    `<path d="M30 12 C37 17 38 28 34 37 L26 37 C22 28 23 17 30 12Z" fill="url(#fTulip)"/><path d="M30 15 C33 20 33 28 31 34" stroke="#fff" stroke-width="1.2" opacity=".45" fill="none"/>`,
+  // Bluebells
+  ()=>`<path d="M22 74 C20 50 28 26 44 16" stroke="#1f7a46" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+leaf(22,66,215,14)+
+    [[44,16,1],[37,25,1.1],[30,38,1.2]].map(([x,y,k])=>`<path d="M${x} ${y} l0 4" stroke="#1f7a46" stroke-width="1.4"/><g transform="translate(${x} ${y+4}) scale(${k})"><path d="M0 0 C-5 1 -6 7 -6 11 L-7.5 13.5 L-3.5 12 L0 14.5 L3.5 12 L7.5 13.5 L6 11 C6 7 5 1 0 0Z" fill="url(#fBell)"/><path d="M-2 3 C-3 6 -3 9 -3 11" stroke="#fff" stroke-width="1" opacity=".5" fill="none"/></g>`).join(''),
+  // Purple aster
+  ()=>stem('M30 40 Q31 58 30 74')+leaf(30,58,200,13)+leaf(30,63,-20,13)+
+    Array.from({length:18},(_,k)=>`<ellipse cx="30" cy="16.5" rx="2.4" ry="9" fill="url(#fAster)" transform="rotate(${k*20} 30 28)"/>`).join('')+
+    `<circle cx="30" cy="28" r="5.5" fill="#f6b81e"/><circle cx="28.5" cy="26.5" r="2" fill="#ffe27a"/>`,
+  // Lotus
+  ()=>`<ellipse cx="30" cy="62" rx="22" ry="7" fill="url(#lf)"/><path d="M30 62 L52 60" stroke="#e8f5ec" stroke-width="1" opacity=".6"/>`+
+    [-62,62,-34,34,0].map(a=>`<path d="M30 52 C23 43 23 30 30 18 C37 30 37 43 30 52Z" fill="url(#fLotus)" stroke="#d9487a" stroke-width=".5" transform="rotate(${a} 30 52)"/>`).join('')+
+    `<path d="M30 20 C33 28 33 40 30 48" stroke="#fff" stroke-width="1" opacity=".55" fill="none"/>`,
+  // Cherry blossom
+  ()=>`<path d="M8 74 C20 60 26 52 34 40 S46 22 52 12" stroke="#6b3f26" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M30 46 L20 38" stroke="#6b3f26" stroke-width="2" stroke-linecap="round"/>`+
+    [[40,26,1],[22,36,.85],[30,56,.8]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">${[0,72,144,216,288].map(a=>`<path d="M0 0 C-5 -4 -5 -11 -1.2 -12.5 L0 -10.5 L1.2 -12.5 C5 -11 5 -4 0 0Z" fill="url(#fBlossom)" stroke="#e57399" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#d81b60"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*3.6).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*3.6).toFixed(2)}" r=".7" fill="#ffd54f"/>`).join('')}</g>`).join(''),
+  // Hyacinth
+  ()=>stem('M30 46 L30 74')+`<path d="M30 74 Q18 62 20 48 Q27 58 30 68Z" fill="url(#lf)"/><path d="M30 74 Q42 62 40 50 Q33 60 30 68Z" fill="url(#lf)"/>`+
+    [[30,13,1],[26,18,2],[34,18,2],[23,24,3],[30,24,3],[37,24,3],[22,31,4],[30,31,4],[38,31,4],[24,38,5],[30,38,5],[36,38,5],[27,44,6],[33,44,6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="url(#fHya)"/><circle cx="${x-1}" cy="${y-1}" r="1" fill="#fff" opacity=".55"/>`).join('')
 ];
-function flower(i){
-  const f = FLOWERS[i], cx=30, cy=32;
-  let p = `<path d="M30 40 C30 54 31 62 30 74" stroke="${GREEN}" stroke-width="3" fill="none" stroke-linecap="round"/>`+
-    `<ellipse cx="22" cy="60" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(-30 22 60)"/>`+
-    `<ellipse cx="38" cy="54" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(30 38 54)"/>`;
-  for(let k=0;k<f.n;k++){
-    const a = 360*k/f.n;
-    const [rx,ry,d] = f.s==='round' ? [7.5,8.5,8.5] : f.s==='long' ? [3.4,10,10] : [4.6,11.5,9.5];
-    p += `<ellipse cx="${cx}" cy="${cy-d}" rx="${rx}" ry="${ry}" fill="${f.c}" transform="rotate(${a} ${cx} ${cy})"/>`;
-  }
-  p += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${f.m}"/>`;
-  return p;
-}
+const flower = i => FLOWERS[i]();
 function joker(){
   const cols=[RED,NAVY,GREEN,'#e08a00','#8e5bc4'];
   const letters=[...'JOKER'].map((ch,i)=>`<tspan fill="${cols[i]}">${ch}</tspan>`).join('');
   return `<text x="30" y="20" font-size="13" font-weight="900" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" letter-spacing="0.5">${letters}</text>`+
-    `<polygon points="30,30 35.3,42.7 49,43.8 38.6,52.8 41.8,66.2 30,59 18.2,66.2 21.4,52.8 11,43.8 24.7,42.7" fill="#ffc83d" stroke="${RED}" stroke-width="2" stroke-linejoin="round"/>`+
-    `<circle cx="30" cy="50" r="4" fill="${RED}"/>`;
+    `<polygon points="30,30 35.3,42.7 49,43.8 38.6,52.8 41.8,66.2 30,59 18.2,66.2 21.4,52.8 11,43.8 24.7,42.7" fill="#ffc83d" stroke="${RED}" stroke-width="2" stroke-linejoin="round"/>`;
 }
 const SERIF = `font-family="'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif"`;
+// Characters get a thin outline in their own color so the strokes read bolder.
+const glyph=(ch,y,size,c)=>`<text x="30" y="${y}" font-size="${size}" font-weight="900" fill="${c}" stroke="${c}" stroke-width=".9" paint-order="stroke" text-anchor="middle" ${SERIF}>${ch}</text>`;
 function faceBody(f){
   const s=f[0], n=+f.slice(1);
   if(f==='J') return joker();
   if(s==='F') return flower(n-1);
-  if(f==='RD') return `<text x="30" y="56" font-size="44" font-weight="700" fill="${RED}" text-anchor="middle" ${SERIF}>中</text>`;
-  if(f==='GD') return `<text x="30" y="56" font-size="40" font-weight="700" fill="${GREEN}" text-anchor="middle" ${SERIF}>發</text>`;
-  if(f==='WD') return `<rect x="11" y="13" width="38" height="54" rx="3" fill="none" stroke="${NAVY}" stroke-width="4"/><rect x="17" y="19" width="26" height="42" rx="2" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+  if(f==='RD') return glyph('中',57,46,RED);
+  if(f==='GD') return glyph('發',56,42,GREEN);
+  if(f==='WD') return `<rect x="10" y="12" width="40" height="56" rx="4" fill="none" stroke="url(#dN)" stroke-width="4.5"/><rect x="16.5" y="18.5" width="27" height="43" rx="2" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`+
+    [[10,12],[50,12],[10,68],[50,68]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${NAVY}"/>`).join('');
   if(s==='W'){
     const ch={N:'北',E:'東',S:'南',W:'西'}[f[1]];
-    return corner(f[1],NAVY)+`<text x="30" y="56" font-size="38" font-weight="700" fill="${NAVY}" text-anchor="middle" ${SERIF}>${ch}</text>`;
+    return corner(f[1],NAVY)+glyph(ch,57,40,NAVY);
   }
   let body='';
   if(s==='D'){
@@ -614,16 +654,15 @@ function faceBody(f){
     DOTS[n].forEach(([x,y],i)=>{ body+=ring(x,y,DOT_R[n],cs[i%cs.length]) });
   } else if(s==='B'){
     if(n===1){
-      body = stick(30,40,46,GREEN)+`<ellipse cx="20" cy="30" rx="9" ry="3.5" fill="${GREEN}" transform="rotate(-35 20 30)"/><ellipse cx="40" cy="48" rx="9" ry="3.5" fill="${GREEN}" transform="rotate(35 40 48)"/><circle cx="30" cy="15" r="4" fill="${RED}"/>`;
+      body = stick(30,42,46,false)+leaf(30,30,205,16)+leaf(30,46,-25,16)+`<circle cx="30" cy="16" r="4.5" fill="url(#dR)"/>`;
     } else {
       const h = n>=7 ? 18 : 24;
-      BAMS[n].forEach(([x,y],i)=>{ const red = (n===5&&i===2)||(n===7&&i===0)||(n===9&&(i%3===1)); body+=stick(x,y,h,red?RED:GREEN) });
+      BAMS[n].forEach(([x,y],i)=>{ const red=(n===5&&i===2)||(n===7&&i===0)||(n===9&&(i%3===1)); body+=stick(x,y,h,red) });
     }
   } else if(s==='C'){
-    return corner(n,NAVY)+`<text x="30" y="34" font-size="25" font-weight="700" fill="${NAVY}" text-anchor="middle" ${SERIF}>${NUMS[n]}</text>`+
-      `<text x="30" y="70" font-size="29" font-weight="700" fill="${RED}" text-anchor="middle" ${SERIF}>萬</text>`;
+    return corner(n,NAVY)+glyph(NUMS[n],35,26,NAVY)+glyph('萬',71,30,RED);
   }
-  return corner(n,NAVY)+`<g transform="translate(6.5,7) scale(0.78)">${body}</g>`;
+  return corner(n,NAVY)+`<g transform="translate(6,9.5) scale(0.8)">${body}</g>`;
 }
 const svgCache = {};
 function faceSVG(f){
@@ -631,7 +670,9 @@ function faceSVG(f){
 }
 
 /* ---------- matching ---------- */
-const keyOf = f => f[0]==='F' ? 'F' : f;
+// Each flower matches only the same flower, like Vita. Games saved before this change (no G.v) keep
+// the old rule where any flower matched any flower, so they stay winnable.
+const keyOf = f => (f[0]==='F' && G && G.flowerAny) ? 'F' : f;
 function matches(a,b){
   if(keyOf(a)===keyOf(b)) return true;
   return false;
@@ -641,8 +682,7 @@ function pairPool(){
   for(const s of 'DBC') for(let n=1;n<=9;n++){ pairs.push([s+n,s+n],[s+n,s+n]) }
   for(const w of 'NESW') pairs.push(['W'+w,'W'+w],['W'+w,'W'+w]);
   for(const d of ['RD','GD','WD']) pairs.push([d,d],[d,d]);
-  const fl = shuffle([1,2,3,4,5,6,7,8].map(i=>'F'+i));
-  for(let i=0;i<8;i+=2) pairs.push([fl[i],fl[i+1]]);
+  for(let i=1;i<=8;i++) pairs.push(['F'+i,'F'+i],['F'+i,'F'+i]);
   return shuffle(pairs);
 }
 
@@ -758,10 +798,11 @@ const boardTiles = () => G.tiles.filter(t=>t.where==='board');
 
 function makeGame(L, extra){
   const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
+  G = {v:2};   // so dealing uses the current flower rule
   const assign = solveAssign(tiles, [], pairPool().slice(0, tiles.length/2));
   assign.forEach((f,t)=>{ t.face=f });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
-    combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false}, extra);
+    combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2}, extra);
   history=[]; selected=null; cancelFlights(); applyScene();
 }
 function newGame(level){
@@ -776,7 +817,7 @@ function newGame(level){
 function startDaily(fresh){
   if(G && !G.daily) save();
   const d=today(), saved=store.get('mfb.dailyGame', null), level=G ? G.level : START_LEVEL;
-  if(!fresh && saved && saved.daily===d && !saved.won){ G=saved; history=[]; selected=null; cancelFlights() }
+  if(!fresh && saved && saved.daily===d && !saved.won){ G=adopt(saved); history=[]; selected=null; cancelFlights() }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
     const L=BIG[rand(BIG.length)];
@@ -787,10 +828,11 @@ function startDaily(fresh){
 }
 function resumeRegular(){
   const saved=store.get('mfb.game', null);
-  if(saved && saved.tiles && !saved.won){ G=saved; history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
+  if(saved && saved.tiles && !saved.won){ G=adopt(saved); history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
   else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
 }
 function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
+function adopt(g){ if(!g.v) g.flowerAny=true; return g }
 function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
 function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
@@ -809,11 +851,11 @@ function measure(){
   const ts=G.tiles;
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
   const spanX=Math.max(...ts.map(t=>t.x))+2-minX, spanY=Math.max(...ts.map(t=>t.y))+2-minY;
-  const W=window.innerWidth-20;
+  const W=window.innerWidth-8;
   const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26;
   const trayExtra = settings.tray ? 2*AR*TRAY + 0.1 : 0;
-  U = Math.min(W/(spanX+maxZ*0.1+0.24), (H-(settings.tray?16:0))/(spanY*AR+maxZ*0.15+0.24+trayExtra), 50);
-  $('#board').style.width = (spanX*U + maxZ*0.1*U + 0.24*U)+'px';
+  U = Math.min(W/(spanX+maxZ*0.05+0.24), (H-(settings.tray?16:0))/(spanY*AR+maxZ*0.15+0.24+trayExtra), 56);
+  $('#board').style.width = (spanX*U + maxZ*0.05*U + 0.24*U)+'px';
   $('#board').style.height = (spanY*AR*U + maxZ*0.15*U + 0.24*U)+'px';
 }
 function tileHTML(t, k=1){
@@ -829,7 +871,7 @@ function render(){
   // The whole board is built as one string and set at once, which is much faster than adding tiles one by one.
   let html='';
   live.slice().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x).forEach((t,i)=>{
-    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*0.1*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}">${tileHTML(t)}</div>`;
+    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*0.05*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}">${tileHTML(t)}</div>`;
   });
   $('#board').innerHTML=html;
   const tray=$('#tray');
@@ -1544,6 +1586,7 @@ setInterval(checkForUpdate, 5*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate() });
 
 /* ---------- start ---------- */
+$('#tileDefs').innerHTML=TILE_DEFS;
 applyScene();
 (function start(){
   const saved=store.get('mfb.game', null);
@@ -1555,7 +1598,7 @@ applyScene();
     if(jump>0) window.history.replaceState(null, '', location.pathname);
     newGame(jump>0 ? jump : START_LEVEL);
   } else if(saved && saved.tiles && !saved.won){
-    G=saved; measure(); render();
+    G=adopt(saved); measure(); render();
     if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) open('#full');
     toast(`Welcome back! Level ${G.level}`);
   } else {
