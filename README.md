@@ -21,6 +21,7 @@ Every board is dealt so it can always be cleared.
 - **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
 - **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
+- **Personal records:** every win is saved on her phone, and the win screen shows a real comparison with her own history (new personal bests per board, top-3 times, faster than X% of her games, best combo ever). The Trophy Room lists her best time on each board.
 - **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels
 - Remembers her game, level, and progress between visits
 - No ads, no timers, no clutter
