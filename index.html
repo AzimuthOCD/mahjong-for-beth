@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mahjong">
+<meta name="theme-color" content="#0e4a37">
+<title>Mahjong for Beth</title>
+<style>
+:root{
+  --felt1:#1b7a55; --felt2:#0b3d2c;
+  --wood:#7a3f1d; --wood2:#5a2c12; --wood-hi:#a35a2a;
+  --cream:#fbedd2; --cream2:#f3dcb4; --ink:#5a2c12;
+  --gold:#ffd166; --go:#2e8b3e; --go2:#1f6b2c;
+  --tile-face:#fdfaf1; --tile-base:#e2d9c0; --tile-edge:#2f8a57;
+}
+body[data-theme="sapphire"]{ --felt1:#2a5a9a; --felt2:#0f2547; --tile-edge:#2f5fa8; }
+body[data-theme="plum"]{ --felt1:#8a3a5c; --felt2:#3a1426; --tile-edge:#9a3a5c; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(ellipse at 30% 0%,var(--felt1),var(--felt2) 75%);
+  background-color:var(--felt2);
+  color:#fff; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px}
+.title{font-weight:800;font-size:22px;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.35);text-align:center}
+.title small{display:block;font-size:13px;font-weight:600;color:#e9f3ec;opacity:.85}
+.round{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--wood-hi),var(--wood) 60%,var(--wood2));
+  box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);color:var(--cream)}
+.round svg{width:26px;height:26px}
+.spacer{width:48px}
+
+#tray{display:flex;gap:6px;padding:7px;border-radius:12px;margin:4px 0 6px;
+  background:linear-gradient(var(--wood2),#3a1a08);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 0 3px var(--wood),0 4px 0 3px rgba(0,0,0,.3)}
+#tray.hidden{display:none}
+.slot{position:relative;border-radius:6px;background:rgba(0,0,0,.25)}
+#stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#board{position:relative}
+
+.tile{position:absolute;border-radius:8px;background:var(--tile-edge);cursor:pointer;
+  box-shadow:2px 4px 7px rgba(0,0,0,.35)}
+.tile .base{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-base)}
+.tile .face{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-face);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff;display:flex}
+.tile .face svg{width:100%;height:100%;display:block}
+.tile.locked .face{filter:brightness(.8) saturate(.85)}
+body.nodim .tile.locked .face{filter:none}
+.tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
+.tile.hint{animation:hint 0.8s ease-in-out infinite alternate;z-index:9999 !important}
+@keyframes hint{from{filter:drop-shadow(0 0 0 var(--gold))}to{filter:drop-shadow(0 0 10px var(--gold)) brightness(1.08)}}
+.tile.shake{animation:shake .3s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
+.tile.vanish{animation:vanish .22s ease-in forwards}
+@keyframes vanish{to{transform:scale(1.25);opacity:0}}
+#board.shuffling .tile{animation:spin .4s ease-out}
+@keyframes spin{from{transform:scale(.6) rotate(-12deg);opacity:.2}}
+
+footer{display:flex;gap:28px;padding:8px 0 14px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--cream);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.tool .round{width:64px;height:64px}
+.tool .round svg{width:32px;height:32px}
+.tool.pulse .round{animation:pulse .7s ease-in-out 4 alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px var(--gold),0 3px 0 rgba(0,0,0,.35)}}
+
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);background:rgba(20,10,4,.85);color:#fff;
+  padding:12px 20px;border-radius:24px;font-size:18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20000;text-align:center;max-width:86vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:fixed;font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;z-index:20000;animation:floatup 1s ease-out forwards}
+@keyframes floatup{to{transform:translateY(-50px);opacity:0}}
+
+/* Panels */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:30000;padding:16px}
+.overlay.open{display:flex}
+.panel{width:100%;max-width:420px;max-height:92vh;overflow:auto;background:var(--cream);color:var(--ink);border-radius:18px;
+  box-shadow:0 0 0 5px var(--wood),0 0 0 8px var(--wood2),0 12px 30px rgba(0,0,0,.5);padding:18px 18px 20px;position:relative}
+.panel h2{margin:0 0 14px;text-align:center;font-size:26px}
+.close{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:none;background:#d9533b;color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #8e2a18}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#fff6e6;margin-bottom:8px;font-size:19px;font-weight:700}
+.row .sub{display:block;font-size:13px;font-weight:500;opacity:.75}
+.switch{position:relative;width:74px;height:38px;border-radius:20px;border:none;cursor:pointer;background:#b9a990;color:#fff;font-weight:800;font-size:14px;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:.2s}
+.switch::before{content:"OFF";position:absolute;right:10px;top:11px}
+.switch.on{background:var(--go)}
+.switch.on::after{left:40px}
+.switch.on::before{content:"ON";left:11px;right:auto}
+.swatches{display:flex;gap:10px}
+.swatch{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatch.on{border-color:var(--ink)}
+.btn{border:none;border-radius:30px;padding:12px 22px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;color:#fff;
+  background:linear-gradient(#4cae4f,var(--go));box-shadow:0 4px 0 var(--go2)}
+.btn.wood{background:linear-gradient(var(--wood-hi),var(--wood));box-shadow:0 4px 0 var(--wood2)}
+.btn.big{display:block;width:100%;font-size:26px;padding:16px}
+.howto p{font-size:18px;line-height:1.45;margin:0 0 12px}
+.howto .love{text-align:center;font-style:italic;opacity:.8;margin-top:16px}
+
+#win .panel{background:linear-gradient(#2a1a0c,#160c05);color:#fbe7c0;box-shadow:0 0 0 3px #a3743a,0 12px 30px rgba(0,0,0,.6);text-align:center}
+#win h2{font-size:44px;color:var(--gold);text-shadow:0 0 18px rgba(255,190,80,.6);margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{border:1px solid #6b4a24;border-radius:10px;background:rgba(255,255,255,.04);padding:8px 4px}
+.stat b{display:block;font-size:28px;color:#fff4d8}
+.stat span{font-size:15px}
+#winMsg{font-size:18px;margin:0 0 20px;line-height:1.4}
+.bloom{width:110px;height:80px;margin:0 auto}
+</style>
+</head>
+<body data-theme="jade">
+<div id="app">
+  <header>
+    <div class="spacer"></div>
+    <div class="title"><span id="levelLabel">Level 1</span><small id="tilesLeft">&nbsp;</small></div>
+    <button class="round" id="menuBtn" aria-label="Options">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
+    </button>
+  </header>
+  <div id="tray"></div>
+  <div id="stage"><div id="board"></div></div>
+  <footer>
+    <button class="tool" id="shuffleBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
+    <button class="tool" id="hintBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
+    <button class="tool" id="undoBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<div class="overlay" id="options"><div class="panel">
+  <button class="close" data-close>&times;</button>
+  <h2>Options</h2>
+  <div id="optRows"></div>
+  <div class="row">Color<div class="swatches" id="swatches"></div></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">
+    <button class="btn wood" id="howBtn">How to Play</button>
+    <button class="btn" id="restartBtn">Restart Level</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="how"><div class="panel howto">
+  <button class="close" data-close>&times;</button>
+  <h2>How to Play</h2>
+  <p><b>Clear every tile from the board.</b></p>
+  <p>You can only pick up a <b>free</b> tile: nothing stacked on top of it, and nothing touching it on the left <i>or</i> the right. Free tiles look bright. Tiles you can't take yet are a little shaded.</p>
+  <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
+  <p><b>What matches:</b> identical tiles match. Any <b>Flower</b> matches any other Flower. A <b>Joker</b> matches anything (you can turn that off in Options).</p>
+  <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
+  <p class="love">Made with love for Beth</p>
+</div></div>
+
+<div class="overlay" id="full"><div class="panel" style="text-align:center">
+  <h2>The tray is full</h2>
+  <p style="font-size:19px;margin:0 0 18px">None of the tiles in the tray match. Tap <b>Undo</b> to take back your last move.</p>
+  <div style="display:flex;gap:10px;justify-content:center">
+    <button class="btn" id="fullUndo">Undo</button>
+    <button class="btn wood" id="fullRestart">Restart</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="win"><div class="panel">
+  <svg class="bloom" viewBox="0 0 110 80"><g transform="translate(55,52)">
+    <ellipse rx="10" ry="26" fill="#ffe2a8" transform="rotate(0) translate(0,-14)"/>
+    <ellipse rx="10" ry="24" fill="#ffd27a" transform="rotate(-35) translate(0,-14)"/>
+    <ellipse rx="10" ry="24" fill="#ffd27a" transform="rotate(35) translate(0,-14)"/>
+    <ellipse rx="9" ry="20" fill="#f7b955" transform="rotate(-70) translate(0,-14)"/>
+    <ellipse rx="9" ry="20" fill="#f7b955" transform="rotate(70) translate(0,-14)"/>
+  </g></svg>
+  <h2 id="winTitle">Wonderful!</h2>
+  <div class="stats">
+    <div class="stat"><span>Time</span><b id="stTime">0:00</b></div>
+    <div class="stat"><span>Matches</span><b id="stMatches">0</b></div>
+    <div class="stat"><span>Best Combo</span><b id="stCombo">0</b></div>
+  </div>
+  <p id="winMsg"></p>
+  <button class="btn big" id="nextBtn">Level 2</button>
+</div></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const rand = n => Math.floor(Math.random() * n);
+const pick = a => a[rand(a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]} return a }
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v) }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+};
+
+const settings = Object.assign(
+  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:true, jokersWild:true, theme:'jade'},
+  store.get('mfb.settings', {})
+);
+function saveSettings(){ store.set('mfb.settings', settings) }
+
+/* ---------- sound ---------- */
+let actx = null;
+function tone(freq, dur=0.12, type='sine', vol=0.15, when=0){
+  if(!settings.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+  }catch(e){}
+}
+const sfx = {
+  tap(){ tone(620,0.07,'triangle',0.12) },
+  match(){ tone(784,0.16,'sine',0.16); tone(1175,0.24,'sine',0.13,0.08) },
+  bad(){ tone(190,0.12,'square',0.04) },
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.35,'sine',0.15,i*0.12)) }
+};
+function buzz(ms){ if(settings.vibrate && navigator.vibrate){ try{ navigator.vibrate(ms) }catch(e){} } }
+
+/* ---------- tile faces (American set) ---------- */
+const NAVY='#1f3a7a', GREEN='#1d7a48', RED='#c0392b';
+const NUMS = ['','一','二','三','四','五','六','七','八','九'];
+const DOTS = {
+  1:[[30,40]], 2:[[30,22],[30,58]], 3:[[16,18],[30,40],[44,62]],
+  4:[[18,24],[42,24],[18,56],[42,56]], 5:[[17,20],[43,20],[30,40],[17,60],[43,60]],
+  6:[[18,18],[42,18],[18,40],[42,40],[18,62],[42,62]],
+  7:[[14,12],[30,20],[46,28],[18,48],[42,48],[18,66],[42,66]],
+  8:[[18,12],[42,12],[18,30],[42,30],[18,50],[42,50],[18,68],[42,68]],
+  9:[[14,16],[30,16],[46,16],[14,40],[30,40],[46,40],[14,64],[30,64],[46,64]]
+};
+const DOT_R = {1:15,2:10,3:9,4:9,5:8,6:8,7:7,8:7,9:7};
+const DOT_C = {1:[RED],2:[GREEN,NAVY],3:[NAVY,RED,GREEN],4:[NAVY,GREEN,GREEN,NAVY],5:[NAVY,GREEN,RED,GREEN,NAVY],
+  6:[GREEN,GREEN,RED,RED,RED,RED],7:[GREEN,GREEN,GREEN,RED,RED,RED,RED],8:[NAVY],9:[NAVY,NAVY,NAVY,RED,RED,RED,GREEN,GREEN,GREEN]};
+const BAMS = {
+  2:[[30,22],[30,58]], 3:[[30,22],[18,58],[42,58]], 4:[[18,22],[42,22],[18,58],[42,58]],
+  5:[[16,22],[44,22],[30,40],[16,58],[44,58]], 6:[[14,24],[30,24],[46,24],[14,58],[30,58],[46,58]],
+  7:[[30,14],[14,42],[30,42],[46,42],[14,66],[30,66],[46,66]],
+  8:[[12,24],[24,24],[36,24],[48,24],[12,58],[24,58],[36,58],[48,58]],
+  9:[[14,16],[30,16],[46,16],[14,40],[30,40],[46,40],[14,64],[30,64],[46,64]]
+};
+function ring(cx,cy,r,c){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${(r*0.45).toFixed(1)}"/><circle cx="${cx}" cy="${cy}" r="${(r*0.3).toFixed(1)}" fill="${c}"/>`;
+}
+function stick(cx,cy,h,c){
+  const w = h*0.36;
+  return `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${w/2}" fill="${c}"/>`+
+    `<rect x="${cx-w/2-1.2}" y="${cy-1.3}" width="${w+2.4}" height="2.6" rx="1.3" fill="${c}"/>`+
+    `<line x1="${cx}" y1="${cy-h/2+3}" x2="${cx}" y2="${cy+h/2-3}" stroke="#fff" stroke-opacity=".4" stroke-width="1.3"/>`;
+}
+function corner(txt,c){ return `<text x="4" y="12" font-size="11" font-weight="700" fill="${c}" font-family="Arial,sans-serif">${txt}</text>` }
+const FLOWERS = [
+  {n:5, c:'#d63c4a', m:'#f6c445', s:'round'},
+  {n:9, c:'#f2b632', m:'#8a5a12', s:'long'},
+  {n:6, c:'#3555b8', m:'#f4d35e', s:'point'},
+  {n:5, c:'#e8739c', m:'#fff1a8', s:'round'},
+  {n:12,c:'#8e5bc4', m:'#f4d35e', s:'long'},
+  {n:6, c:'#f08a3c', m:'#b83224', s:'point'},
+  {n:4, c:'#2f9fb3', m:'#ffe08a', s:'round'},
+  {n:8, c:'#c0392b', m:'#6d1a12', s:'point'}
+];
+function flower(i){
+  const f = FLOWERS[i], cx=30, cy=32;
+  let p = `<path d="M30 40 C30 54 31 62 30 74" stroke="${GREEN}" stroke-width="3" fill="none" stroke-linecap="round"/>`+
+    `<ellipse cx="22" cy="60" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(-30 22 60)"/>`+
+    `<ellipse cx="38" cy="54" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(30 38 54)"/>`;
+  for(let k=0;k<f.n;k++){
+    const a = 360*k/f.n;
+    const [rx,ry,d] = f.s==='round' ? [7.5,8.5,8.5] : f.s==='long' ? [3.4,10,10] : [4.6,11.5,9.5];
+    p += `<ellipse cx="${cx}" cy="${cy-d}" rx="${rx}" ry="${ry}" fill="${f.c}" transform="rotate(${a} ${cx} ${cy})"/>`;
+  }
+  p += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${f.m}"/>`;
+  return p;
+}
+function joker(){
+  const cols=[RED,NAVY,GREEN,'#e08a00','#8e5bc4'];
+  const letters=[...'JOKER'].map((ch,i)=>`<tspan fill="${cols[i]}">${ch}</tspan>`).join('');
+  return `<text x="30" y="20" font-size="13" font-weight="900" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" letter-spacing="0.5">${letters}</text>`+
+    `<polygon points="30,30 35.3,42.7 49,43.8 38.6,52.8 41.8,66.2 30,59 18.2,66.2 21.4,52.8 11,43.8 24.7,42.7" fill="#ffc83d" stroke="${RED}" stroke-width="2" stroke-linejoin="round"/>`+
+    `<circle cx="30" cy="50" r="4" fill="${RED}"/>`;
+}
+const SERIF = `font-family="'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif"`;
+function faceBody(f){
+  const s=f[0], n=+f.slice(1);
+  if(f==='J') return joker();
+  if(s==='F') return flower(n-1);
+  if(f==='RD') return `<text x="30" y="56" font-size="44" font-weight="700" fill="${RED}" text-anchor="middle" ${SERIF}>中</text>`;
+  if(f==='GD') return `<text x="30" y="56" font-size="40" font-weight="700" fill="${GREEN}" text-anchor="middle" ${SERIF}>發</text>`;
+  if(f==='WD') return `<rect x="11" y="13" width="38" height="54" rx="3" fill="none" stroke="${NAVY}" stroke-width="4"/><rect x="17" y="19" width="26" height="42" rx="2" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+  if(s==='W'){
+    const ch={N:'北',E:'東',S:'南',W:'西'}[f[1]];
+    return corner(f[1],NAVY)+`<text x="30" y="56" font-size="38" font-weight="700" fill="${NAVY}" text-anchor="middle" ${SERIF}>${ch}</text>`;
+  }
+  let body='';
+  if(s==='D'){
+    const cs=DOT_C[n];
+    DOTS[n].forEach(([x,y],i)=>{ body+=ring(x,y,DOT_R[n],cs[i%cs.length]) });
+  } else if(s==='B'){
+    if(n===1){
+      body = stick(30,40,46,GREEN)+`<ellipse cx="20" cy="30" rx="9" ry="3.5" fill="${GREEN}" transform="rotate(-35 20 30)"/><ellipse cx="40" cy="48" rx="9" ry="3.5" fill="${GREEN}" transform="rotate(35 40 48)"/><circle cx="30" cy="15" r="4" fill="${RED}"/>`;
+    } else {
+      const h = n>=7 ? 18 : 24;
+      BAMS[n].forEach(([x,y],i)=>{ const red = (n===5&&i===2)||(n===7&&i===0)||(n===9&&(i%3===1)); body+=stick(x,y,h,red?RED:GREEN) });
+    }
+  } else if(s==='C'){
+    return corner(n,NAVY)+`<text x="30" y="34" font-size="25" font-weight="700" fill="${NAVY}" text-anchor="middle" ${SERIF}>${NUMS[n]}</text>`+
+      `<text x="30" y="70" font-size="29" font-weight="700" fill="${RED}" text-anchor="middle" ${SERIF}>萬</text>`;
+  }
+  return corner(n,NAVY)+`<g transform="translate(6.5,7) scale(0.78)">${body}</g>`;
+}
+const svgCache = {};
+function faceSVG(f){
+  return svgCache[f] || (svgCache[f] = `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid meet">${faceBody(f)}</svg>`);
+}
+
+/* ---------- matching ---------- */
+const keyOf = f => f[0]==='F' ? 'F' : f;
+function matches(a,b){
+  if(keyOf(a)===keyOf(b)) return true;
+  return settings.jokersWild && (a==='J' || b==='J');
+}
+function pairPool(){
+  const pairs=[];
+  for(const s of 'DBC') for(let n=1;n<=9;n++){ pairs.push([s+n,s+n],[s+n,s+n]) }
+  for(const w of 'NESW') pairs.push(['W'+w,'W'+w],['W'+w,'W'+w]);
+  for(const d of ['RD','GD','WD']) pairs.push([d,d],[d,d]);
+  const fl = shuffle([1,2,3,4,5,6,7,8].map(i=>'F'+i));
+  for(let i=0;i<8;i+=2) pairs.push([fl[i],fl[i+1]]);
+  for(let i=0;i<4;i++) pairs.push(['J','J']);
+  return shuffle(pairs);
+}
+
+/* ---------- layouts (x,y in half-tile units, z = layer) ---------- */
+function R(z,x,y,c,r){ const a=[]; for(let j=0;j<r;j++) for(let i=0;i<c;i++) a.push([x+2*i,y+2*j,z]); return a }
+function rows(z,y0,widths,center){ const a=[]; widths.forEach((w,j)=>{ for(let i=0;i<w;i++) a.push([center-w+2*i,y0+2*j,z]) }); return a }
+function build(...parts){
+  const seen=new Set(), out=[];
+  parts.flat().forEach(p=>{ const k=p.join(','); if(!seen.has(k)){ seen.add(k); out.push(p) } });
+  if(out.length%2){ let idx=0; out.forEach((p,i)=>{ if(p[2]>=out[idx][2]) idx=i }); out.splice(idx,1) }
+  return out;
+}
+const LAYOUTS = [
+  {name:'Little Garden', pos:build(R(0,0,0,4,5), R(1,1,1,3,4))},
+  {name:'Crossroads',    pos:build(R(0,4,0,2,8), R(0,0,6,6,2), R(1,5,1,1,7), R(1,1,7,5,1), [[5,7,2]])},
+  {name:'Pyramid',       pos:build(R(0,0,0,5,5), R(1,1,1,4,4), R(2,2,2,3,3))},
+  {name:'Diamond',       pos:build(rows(0,0,[2,4,6,6,6,4,2],6), rows(1,1,[1,3,5,5,3,1],6), rows(2,4,[2,4,2],6), rows(3,5,[1,1],6))},
+  {name:'Twin Towers',   pos:build(R(0,0,0,6,7), R(1,1,1,2,6), R(1,7,1,2,6), R(2,2,2,1,5), R(2,8,2,1,5))},
+  {name:'Jewel Box',     pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,3,3,3,5))},
+  {name:'Great Pyramid', pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,2,2,4,6), R(3,3,3,3,5), R(4,4,4,2,4))}
+];
+function layoutFor(level){
+  const i = level<=LAYOUTS.length ? level-1 : 3 + ((level-1-LAYOUTS.length) % (LAYOUTS.length-3));
+  return LAYOUTS[i];
+}
+
+/* ---------- rules ---------- */
+function isFree(t, live){
+  let L=false, Rt=false;
+  for(const o of live){
+    if(o===t) continue;
+    if(o.z>t.z && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2) return false;
+    if(o.z===t.z && Math.abs(o.y-t.y)<2){
+      const dx=o.x-t.x;
+      if(dx<0 && dx>=-2) L=true;
+      if(dx>0 && dx<=2) Rt=true;
+    }
+  }
+  return !(L && Rt);
+}
+// Assign faces so the board can always be cleared: we "play backwards" by
+// removing free tiles from the full board and giving each removed pair a face.
+function solveAssign(tiles, singles, pairs){
+  for(let attempt=0; attempt<400; attempt++){
+    let live=tiles.slice(), ok=true; const assign=new Map();
+    for(const f of shuffle(singles.slice())){
+      const free=live.filter(t=>isFree(t,live));
+      if(!free.length){ ok=false; break }
+      const t=pick(free); assign.set(t,f); live=live.filter(x=>x!==t);
+    }
+    if(!ok) continue;
+    for(const [f1,f2] of shuffle(pairs.slice())){
+      const free=live.filter(t=>isFree(t,live));
+      if(free.length<2){ ok=false; break }
+      const t1=free.splice(rand(free.length),1)[0], t2=pick(free);
+      assign.set(t1,f1); assign.set(t2,f2);
+      live=live.filter(x=>x!==t1 && x!==t2);
+    }
+    if(ok && !live.length) return assign;
+  }
+  return null;
+}
+
+/* ---------- game state ---------- */
+let G=null, history=[], selected=null, busy=false, autoRunning=false;
+let U=20, minX=0, minY=0, maxZ=0, hintTimer=null;
+const byId = id => G.tiles[id];
+const boardTiles = () => G.tiles.filter(t=>t.where==='board');
+
+function newGame(level){
+  const L = layoutFor(level);
+  const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
+  const assign = solveAssign(tiles, [], pairPool().slice(0, tiles.length/2));
+  assign.forEach((f,t)=>{ t.face=f });
+  G = {level, layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, combo:0, bestCombo:0, lastMatchAt:0, matches:0, won:false};
+  history=[]; selected=null;
+  store.set('mfb.level', level);
+  save(); measure(); render();
+  toast(`Level ${level} · ${L.name}`);
+}
+function save(){ store.set('mfb.game', G) }
+function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
+function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
+function restore(s){
+  const o=JSON.parse(s);
+  o.w.forEach(([w,f],i)=>{ G.tiles[i].where=w; G.tiles[i].face=f });
+  G.tray=o.tray; G.matches=o.m; G.combo=o.c;
+}
+
+/* ---------- sizing & rendering ---------- */
+function measure(){
+  const ts=G.tiles;
+  minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
+  const spanX=Math.max(...ts.map(t=>t.x))+2-minX, spanY=Math.max(...ts.map(t=>t.y))+2-minY;
+  const W=window.innerWidth-20;
+  const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26;
+  const trayExtra = settings.tray ? 2.6 : 0;
+  U = Math.min(W/(spanX+maxZ*0.12+0.24), H/(spanY*1.3+maxZ*0.18+0.24+trayExtra), 44);
+  $('#board').style.width = (spanX*U + maxZ*0.12*U + 0.24*U)+'px';
+  $('#board').style.height = (spanY*1.3*U + maxZ*0.18*U + 0.24*U)+'px';
+}
+function tileHTML(t){
+  const w=2*U, h=2.6*U, th=0.24*U;
+  return `<div class="base" style="width:${w-th/2}px;height:${h-th/2}px"></div>`+
+    `<div class="face" style="width:${w-th}px;height:${h-th}px">${faceSVG(t.face)}</div>`;
+}
+function render(){
+  document.body.classList.toggle('nodim', !settings.dimLocked);
+  const board=$('#board'); board.innerHTML='';
+  const live=boardTiles();
+  const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
+  const w=2*U, h=2.6*U;
+  live.slice().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x).forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='tile '+(free.has(t.id)?'free':'locked')+(selected===t.id?' sel':'');
+    el.dataset.id=t.id;
+    el.style.cssText=`left:${(t.x-minX)*U+(maxZ-t.z)*0.12*U}px;top:${(t.y-minY)*1.3*U+(maxZ-t.z)*0.18*U}px;width:${w}px;height:${h}px;z-index:${i+1}`;
+    el.innerHTML=tileHTML(t);
+    board.appendChild(el);
+  });
+  const tray=$('#tray');
+  tray.classList.toggle('hidden', !settings.tray);
+  tray.innerHTML='';
+  for(let i=0;i<4;i++){
+    const slot=document.createElement('div'); slot.className='slot';
+    slot.style.cssText=`width:${w}px;height:${h}px`;
+    const id=G.tray[i];
+    if(id!=null){
+      const el=document.createElement('div'); el.className='tile free'; el.dataset.id=id;
+      el.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;
+      el.innerHTML=tileHTML(byId(id)); slot.appendChild(el);
+    }
+    tray.appendChild(slot);
+  }
+  $('#levelLabel').textContent=`Level ${G.level}`;
+  const left=G.tiles.filter(t=>t.where!=='gone').length;
+  $('#tilesLeft').textContent=`${left} tiles left`;
+}
+const boardEl = id => $(`#board .tile[data-id="${id}"]`);
+const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
+const anyEl = id => boardEl(id) || trayEl(id);
+function flip(el, from){
+  if(!el || !from) return;
+  const to=el.getBoundingClientRect();
+  el.style.transformOrigin='0 0';
+  el.style.transition='none';
+  el.style.transform=`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width})`;
+  el.getBoundingClientRect();
+  el.style.transition='transform .22s ease-out';
+  el.style.transform='';
+}
+
+/* ---------- play ---------- */
+function onTap(e){
+  const el=e.target.closest('#board .tile'); if(!el || busy || autoRunning || G.won) return;
+  const t=byId(+el.dataset.id);
+  if(!isFree(t, boardTiles())){
+    G.lockedTaps++; sfx.bad();
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    return;
+  }
+  clearHint();
+  if(settings.tray) toTray(t, el); else classicTap(t);
+}
+function findMate(t, ids){
+  const cands=ids.map(byId).filter(o=>o!==t);
+  return cands.find(o=>keyOf(o.face)===keyOf(t.face)) || cands.find(o=>matches(o.face,t.face));
+}
+function toTray(t, el){
+  pushHistory();
+  const from=el.getBoundingClientRect();
+  t.where='tray'; G.tray.push(t.id);
+  sfx.tap(); render(); flip(trayEl(t.id), from);
+  const mate=findMate(t, G.tray);
+  if(mate){ busy=true; setTimeout(()=>doMatch([mate,t]), 230) }
+  else if(G.tray.length>=4){ busy=true; save(); setTimeout(()=>{ busy=false; sfx.bad(); buzz(60); open('#full') }, 300) }
+  else { save(); afterMove() }
+}
+function classicTap(t){
+  if(selected===t.id){ selected=null; render(); return }
+  if(selected!=null && matches(byId(selected).face, t.face)){
+    const a=byId(selected); selected=null; pushHistory(); busy=true; doMatch([a,t]); return;
+  }
+  selected=t.id; sfx.tap(); render();
+}
+function doMatch(pair){
+  pair.forEach(p=>{ const el=anyEl(p.id); if(el) el.classList.add('vanish') });
+  sfx.match(); buzz(15);
+  const now=Date.now();
+  G.combo = now-G.lastMatchAt < 6000 ? G.combo+1 : 1;
+  G.lastMatchAt=now; G.bestCombo=Math.max(G.bestCombo,G.combo); G.matches++;
+  if(G.combo>=3){ const el=anyEl(pair[1].id); if(el) floatText(`Combo ×${G.combo}`, el) }
+  setTimeout(()=>{
+    pair.forEach(p=>{ p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
+    busy=false; render(); save(); afterMove();
+  }, 220);
+}
+function findPair(){
+  const live=boardTiles(), free=live.filter(t=>isFree(t,live));
+  for(const id of G.tray){ const m=findMate(byId(id), free.map(t=>t.id)); if(m) return [byId(id), m] }
+  if(settings.tray && G.tray.length>2) return null;
+  for(const exact of [true,false]){
+    for(let i=0;i<free.length;i++) for(let j=i+1;j<free.length;j++){
+      const a=free[i].face, b=free[j].face;
+      if(exact ? keyOf(a)===keyOf(b) : matches(a,b)) return [free[i], free[j]];
+    }
+  }
+  return null;
+}
+function afterMove(){
+  if(G.won) return;
+  if(G.tiles.every(t=>t.where==='gone')){ return win() }
+  if(autoRunning) return;
+  const live=boardTiles();
+  if(settings.autoComplete && live.length && live.every(t=>isFree(t,live)) && findPair()) return runAuto();
+  // In classic mode, let her know when nothing on the board can be matched.
+  if(!settings.tray && !findPair()){ toast('No matches left. Try Shuffle!'); pulse('#shuffleBtn') }
+}
+function runAuto(){
+  autoRunning=true;
+  const step=()=>{
+    const p=findPair();
+    if(!p){ autoRunning=false; afterMove(); return }
+    busy=true; doMatch(p); setTimeout(step, 300);
+  };
+  setTimeout(step, 250);
+}
+function win(){
+  G.won=true; save(); sfx.win(); buzz([30,60,30]);
+  const titles=['Wonderful!','Beautiful!','Brilliant!','Well done, Beth!','Splendid!','Lovely!'];
+  $('#winTitle').textContent=pick(titles);
+  $('#stTime').textContent=fmt(G.elapsed);
+  $('#stMatches').textContent=G.matches;
+  $('#stCombo').textContent=G.bestCombo;
+  $('#winMsg').textContent = G.lockedTaps===0 && G.undos===0
+    ? 'You never tapped a locked tile, and every move counted!'
+    : `You cleared all the tiles on ${G.layout}.`;
+  $('#nextBtn').textContent=`Level ${G.level+1}`;
+  setTimeout(()=>open('#win'), 400);
+}
+
+/* ---------- tools ---------- */
+function undo(){
+  if(busy || autoRunning || !history.length){ if(!history.length) toast('Nothing to undo'); return }
+  restore(history.pop()); G.undos++; selected=null; clearHint(); render(); save();
+}
+function hint(){
+  if(busy || autoRunning) return;
+  clearHint();
+  const p=findPair();
+  if(!p){ toast('No matches showing. Try Shuffle!'); pulse('#shuffleBtn'); return }
+  p.forEach(t=>{ const el=anyEl(t.id); if(el) el.classList.add('hint') });
+  hintTimer=setTimeout(clearHint, 3000);
+}
+function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.tile.hint').forEach(e=>e.classList.remove('hint')) }
+function reshuffle(){
+  if(busy || autoRunning) return;
+  const board=boardTiles(); if(board.length<2) return;
+  pushHistory(); clearHint(); selected=null;
+  // Pair up the tiles left on the board; any tile whose partner sits in the tray goes first.
+  const groups={}; board.forEach(t=>{ (groups[keyOf(t.face)]=groups[keyOf(t.face)]||[]).push(t.face) });
+  const pairs=[], left=[];
+  Object.values(groups).forEach(arr=>{ while(arr.length>=2) pairs.push([arr.pop(),arr.pop()]); if(arr.length) left.push(arr.pop()) });
+  const singles=[];
+  G.tray.map(byId).forEach(tt=>{ const i=left.findIndex(f=>keyOf(f)===keyOf(tt.face)); const j=i>=0?i:left.findIndex(f=>matches(f,tt.face)); if(j>=0) singles.push(left.splice(j,1)[0]) });
+  while(left.length>=2){ const a=left.pop(); const j=left.findIndex(f=>matches(a,f)); if(j<0){ singles.push(a); continue } pairs.push([a,left.splice(j,1)[0]]) }
+  singles.push(...left);
+  const assign=solveAssign(board, singles, pairs);
+  if(assign) assign.forEach((f,t)=>{ t.face=f });
+  else { const faces=shuffle(board.map(t=>t.face)); board.forEach((t,i)=>{ t.face=faces[i] }) }
+  render(); save();
+  const b=$('#board'); b.classList.remove('shuffling'); void b.offsetWidth; b.classList.add('shuffling');
+  tone(500,0.1,'triangle',0.1); tone(700,0.1,'triangle',0.1,0.08);
+}
+
+/* ---------- ui bits ---------- */
+let toastTimer=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2200) }
+function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
+function floatText(txt, el){
+  const r=el.getBoundingClientRect(), d=document.createElement('div');
+  d.className='float'; d.textContent=txt; d.style.left=(r.left)+'px'; d.style.top=(r.top-10)+'px';
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 1000);
+}
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` }
+function open(sel){ $(sel).classList.add('open') }
+function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')) }
+const isOpen = () => !!document.querySelector('.overlay.open');
+
+const OPTS = [
+  ['sound','Sound'], ['vibrate','Vibration'],
+  ['tray','Use the tray','Tiles go to a tray first. Turn off to match two tiles directly.'],
+  ['autoComplete','Auto complete','Finishes the board for you at the end'],
+  ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free'],
+  ['jokersWild','Jokers are wild','A Joker matches any tile']
+];
+function buildOptions(){
+  $('#optRows').innerHTML = OPTS.map(([k,label,sub])=>
+    `<div class="row"><span>${label}${sub?`<span class="sub">${sub}</span>`:''}</span><button class="switch ${settings[k]?'on':''}" data-k="${k}" aria-label="${label}"></button></div>`).join('');
+  const themes={jade:'#1b7a55',sapphire:'#2a5a9a',plum:'#8a3a5c'};
+  $('#swatches').innerHTML = Object.entries(themes).map(([k,c])=>
+    `<button class="swatch ${settings.theme===k?'on':''}" data-theme="${k}" style="background:${c}" aria-label="${k}"></button>`).join('');
+  $('#howTray').style.display = settings.tray ? '' : 'none';
+}
+$('#optRows').addEventListener('click', e=>{
+  const b=e.target.closest('.switch'); if(!b) return;
+  const k=b.dataset.k; settings[k]=!settings[k]; saveSettings(); buildOptions();
+  if(k==='tray'){
+    if(!settings.tray && G.tray.length){ G.tray.forEach(id=>{ byId(id).where='board' }); G.tray=[]; history=[] }
+    selected=null; measure();
+  }
+  render(); save();
+});
+$('#swatches').addEventListener('click', e=>{
+  const b=e.target.closest('.swatch'); if(!b) return;
+  settings.theme=b.dataset.theme; document.body.dataset.theme=settings.theme; saveSettings(); buildOptions();
+});
+
+/* ---------- wiring ---------- */
+$('#board').addEventListener('click', onTap);
+$('#undoBtn').addEventListener('click', undo);
+$('#hintBtn').addEventListener('click', hint);
+$('#shuffleBtn').addEventListener('click', reshuffle);
+$('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
+$('#howBtn').addEventListener('click', ()=>{ closeAll(); open('#how') });
+$('#restartBtn').addEventListener('click', ()=>{ closeAll(); newGame(G.level) });
+$('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo() });
+$('#fullRestart').addEventListener('click', ()=>{ closeAll(); newGame(G.level) });
+$('#nextBtn').addEventListener('click', ()=>{ closeAll(); newGame(G.level+1) });
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && o.id!=='win' && o.id!=='full') closeAll() }));
+let resizeT=null;
+window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ measure(); render() }, 120) });
+setInterval(()=>{
+  if(!G || G.won || isOpen() || document.hidden) return;
+  G.elapsed++; if(G.elapsed%5===0) save();
+}, 1000);
+
+/* ---------- start ---------- */
+document.body.dataset.theme = settings.theme;
+(function start(){
+  const saved=store.get('mfb.game', null);
+  if(saved && saved.tiles && !saved.won){
+    G=saved; measure(); render();
+    if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) open('#full');
+    toast(`Welcome back! Level ${G.level}`);
+  } else {
+    newGame(saved && saved.won ? saved.level+1 : store.get('mfb.level', 1));
+  }
+  if(!store.get('mfb.seenHowTo', false)){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
+})();
+</script>
+</body>
+</html>
