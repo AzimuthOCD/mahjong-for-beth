@@ -24,6 +24,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Gravity levels (`isGravityLevel`, `GRAVITY` boards): one layer in columns; `settle` drops tiles after every removal,
   and dealing (`dealTray` with `grav`), Shuffle (`gravityAssign`), and Hint (`solveFrom`) all simulate the falls.
 - Each level has a look from `lookFor` (edge color, table shade, decoration seed, mirrored or not).
+- Hot tile (`setupHot`, `hotAfterMove`): a pair near the top glows; a move countdown starts once it's reachable.
+- Call it (`betAllows`, `closeEntry`): a star bet on finishing with no Hint/Shuffle/Undo; those need a second tap
+  while a bet is live. Bump `APP_VERSION` with every change.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

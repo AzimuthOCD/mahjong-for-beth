@@ -172,8 +172,25 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 .eChal{display:none;margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px;line-height:1.35}
 .eChal b{color:#ffe08a}
 
+/* Hot tile and Call it */
+.tile.hot{animation:hotGlow .9s ease-in-out infinite alternate}
+@keyframes hotGlow{from{filter:drop-shadow(0 0 3px #ff8a1a)}to{filter:drop-shadow(0 0 11px #ff5a00) brightness(1.05)}}
+.tile.hot .face{box-shadow:inset 0 0 0 3px #ff7a1a,inset 0 0 14px rgba(255,120,30,.35)}
+.hotBadge{position:absolute;top:-9px;right:-7px;z-index:3;background:linear-gradient(#ffa24a,#e8430c);color:#fff;font-weight:900;font-size:13px;
+  line-height:1;padding:3px 6px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.4);white-space:nowrap}
+.hotBadge.urgent{background:linear-gradient(#ff6a5a,#c0170c);animation:urgent .5s ease-in-out infinite alternate}
+@keyframes urgent{to{transform:scale(1.18)}}
+.eBet{margin:0 0 14px;padding:10px 10px 12px;border-radius:14px;background:rgba(106,27,154,.25);border:1px solid rgba(206,147,216,.35);font-size:15px;line-height:1.35}
+.eBetTitle{margin-bottom:8px}
+.eBetBtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.betBtn{border:none;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);cursor:pointer}
+.betBtn.on{background:#8e24aa;box-shadow:0 0 0 2px #ce93d8}
+.betBtn:disabled{opacity:.35}
+.overlay.entry.play .eBet{animation:fadeUp .5s ease-out 1.45s both}
+
 /* Level entry screen */
-.tierTag{display:inline-block;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.title,.title small{white-space:nowrap}
+.tierTag{display:inline-block;color:#fff;font-size:.92em;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .overlay.entry{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tc) 45%,transparent),rgba(0,0,0,.82) 70%);flex-direction:column;overflow:hidden}
 .entryCard{width:100%;max-width:380px;text-align:center;color:#fff;padding:26px 20px 22px;border-radius:24px;position:relative;
   background:linear-gradient(#2b1a0e,#160c05);box-shadow:0 0 0 3px var(--tc),0 0 40px var(--tc),0 16px 40px rgba(0,0,0,.6)}
@@ -324,6 +341,8 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
   <p><b>What matches:</b> identical tiles match. Each <b>picture tile</b> (the tulips, bluebonnets, daisies, bicycle, kangaroos, rose, Greek ship, and butterflies) only matches the very same picture.</p>
   <p><b>Special Challenges:</b> some tiles are face-down. Tap a free one to peek at it. Only 2 stay face-up at a time, so remember what you saw! Bamboo <b>steamers</b> cover tiles; clear the tiles sitting on a steamer's lid to lift it off.</p>
+  <p><b>🌶️ Hot tiles</b> glow orange. Once you can reach one, a countdown starts: clear both hot tiles before it hits zero for bonus stars.</p>
+  <p><b>🎲 Call it:</b> before a level, bet stars that you'll finish with no Hint, Shuffle, or Undo. Harder levels pay more. Using one of those asks you to tap twice, so you never lose a bet by accident.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
@@ -387,6 +406,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <div class="eLine" id="eLine"></div>
   <div class="eBoard" id="eBoard"></div>
   <div class="eChal" id="eChal"><b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.</div>
+  <div class="eBet" id="eBet"><div class="eBetTitle">🎲 <b>Call it?</b> Finish with no Hint, Shuffle, or Undo. Pays <b id="eBetPays">×3</b></div><div class="eBetBtns" id="eBetBtns"></div></div>
   <button class="btn big eGo" id="entryGo">Let's go!</button>
 </div><div class="flash"></div></div>
 
@@ -400,7 +420,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.18';
+const APP_VERSION = '2026.11.28.20';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -428,12 +448,14 @@ function saveSettings(){ store.set('mfb.settings', settings) }
 const stats = Object.assign({
   wins:0, dailyWins:0, streak:0, bestStreak:0, lastDaily:'', stars:0, bestCombo:0, perfect:0, noHelp:0,
   tilesCleared:0, jokerMagic:0, spins:0, jackpots:0, sceneBoost:0, golden:0, night:0, early:0, pyramid:0,
-  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}
+  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0
 }, store.get('mfb.stats', {}));
 function saveStats(){ store.set('mfb.stats', stats) }
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
 const dayDiff = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const num = n => Math.round(n).toLocaleString();
+// Compact numbers for the header: 9,876 stays as is; 12,345 becomes 12.3k; 123,456 becomes 123k.
+const shortNum = n => n<10000 ? num(n) : n<100000 ? (n/1000).toFixed(1).replace(/\.0$/,'')+'k' : n<1e6 ? Math.round(n/1000)+'k' : (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
 
 /* ---------- notes from Lukas (one after each win) ---------- */
 const NOTES = [
@@ -543,7 +565,9 @@ const TROPHIES = [
   {id:'stars25k', icon:'⭐', name:'Star Collector',   desc:'Collect 25,000 stars',                      goal:s=>[s.stars,25000]},
   {id:'tiles10k', icon:'🀄', name:'Tile Titan',       desc:'Clear 10,000 tiles',                        goal:s=>[s.tilesCleared,10000]},
   {id:'lv1500',   icon:'🎯', name:'Level 1500',       desc:'Reach Level 1500',                          goal:s=>[s.maxLevel,1500]},
-  {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]}
+  {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]},
+  {id:'callit',   icon:'🎲', name:'Called It',        desc:'Win a Call It bet',                         goal:s=>[s.betsWon||0,1]},
+  {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]}
 ];
 function checkTrophies(){
   const fresh=[];
@@ -1129,6 +1153,7 @@ function newGame(level){
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   save(); measure(); render();
+  setupHot(level);
   showEntry();
 }
 // Daily Challenge: the same board all day, dealt from the date.
@@ -1141,6 +1166,7 @@ function startDaily(fresh){
     const tier=2+rand(3), L=CHALLENGE[rand(CHALLENGE.length)];
     makeGame(L, {level, daily:d, tier, challenge:true, look:lookFor('daily-'+d)}, TIERS[tier].deal);
     RNG=Math.random;
+    setupHot('daily-'+d);
   }
   save(); measure(); render(); showEntry();
 }
@@ -1163,14 +1189,14 @@ function adopt(g){
   return g;
 }
 function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
-function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
+function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo, h:G.hot||null}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
   const o=JSON.parse(s);
   cancelFlights();
   o.w.forEach(([w,f,x,y,z],i)=>{ const t=G.tiles[i]; t.where=w; t.face=f; t.x=x; t.y=y; t.z=z });
   measure();
-  G.tray=o.tray; G.matches=o.m; G.combo=o.c;
+  G.tray=o.tray; G.matches=o.m; G.combo=o.c; if(o.h) G.hot=o.h;
 }
 
 /* ---------- sizing & rendering ---------- */
@@ -1214,6 +1240,19 @@ const STEAMER_SVG = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs
   `<ellipse cx="50" cy="50" rx="7" ry="6.5" fill="#8d5a22"/><ellipse cx="49" cy="48.5" rx="4" ry="3.6" fill="#d9a65e"/>`+
   `<g class="steam" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6"><path d="M38 34 q-4 -6 0 -12 t0 -12"/><path d="M60 30 q-4 -6 0 -12 t0 -10"/></g></svg>`;
 let lastSteamers=null;
+const isHot = id => !!(G.hot && !G.hot.done && G.hot.ids.includes(id));
+const hotBadge = id => isHot(id) ? `<span class="hotBadge${G.hot.started && G.hot.left<=3?' urgent':''}">${G.hot.started ? '🔥'+G.hot.left : '🌶️'}</span>` : '';
+// Shrink the header's two lines just enough to fit between the buttons, instead of wrapping.
+function fitTitle(){
+  const hd=$('header'), room=hd.clientWidth-$('.hleft').offsetWidth-$('#menuBtn').offsetWidth-28;
+  [[$('#levelLabel'),22,15],[$('#tilesLeft'),13,9.5]].forEach(([el,max,min])=>{
+    // measure the text itself (the line's box stretches to match the wider line above or below)
+    const width=()=>{ const r=document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width };
+    let fs=max; el.style.fontSize=fs+'px';
+    while(width()>room && fs>min){ fs-=.5; el.style.fontSize=fs+'px' }
+  });
+}
+window.addEventListener('resize', ()=>{ if(G) fitTitle() });
 let lastPos=null;
 function render(){
   document.body.classList.toggle('nodim', !settings.dimLocked);
@@ -1234,7 +1273,7 @@ function render(){
       html+=`<div class="steamer" data-sid="${b.id}" style="left:${(b.x-minX)*U+(maxZ-b.z)*LX*U}px;top:${(b.y-minY)*AR*U+(maxZ-b.z)*LY*U}px;width:${b.w*U}px;height:${b.h*AR*U}px;z-index:${i+1}">${STEAMER_SVG}</div>`;
       return; }
     const t=it.t;
-    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}</div>`;
+    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}${hotBadge(t.id)}</div>`;
   });
   $('#board').innerHTML=html;
   // Tiles whose spot changed since the last draw (gravity) drop into place with a little bounce.
@@ -1253,13 +1292,17 @@ function render(){
   let th='';
   for(let i=0;i<4;i++){
     const id=G.tray[i];
-    th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}</div>`:''}</div>`;
+    th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}${isHot(id)?' hot':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}${hotBadge(id)}</div>`:''}</div>`;
   }
   tray.innerHTML=th;
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
   const tr=G.tier!=null ? TIERS[G.tier] : null;
-  $('#tilesLeft').innerHTML=(tr?`<b class="tierTag" style="background:${tr.color}">${tr.icon} ${tr.name}</b> `:'')+`⭐ ${num(stats.stars)} · ${left} left`;
+  const bet = G.bet && !G.bet.lost ? `<b class="tierTag" style="background:#6a1b9a;vertical-align:4px">🎲 ${num(G.bet.amount)}</b>` : '';
+  $('#tilesLeft').innerHTML=(tr?`<b class="tierTag" style="background:${tr.color}">${tr.icon} ${tr.name}</b> `:'')+`⭐ ${shortNum(stats.stars)} · ${left} left`;
+  // An active bet sits next to the level number, where there's room.
+  if(bet) $('#levelLabel').insertAdjacentHTML('beforeend', ' '+bet);
+  fitTitle();
   $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
@@ -1349,6 +1392,39 @@ function peekTile(t){
   if(!store.get('mfb.peekTip',false)){ store.set('mfb.peekTip',true); toast(`Peeking! Only ${PEEK_MAX} hidden tiles stay face-up at once.`) }
 }
 function revealTile(t){ t.hidden=false; t.peek=false; if(G.peeks) G.peeks=G.peeks.filter(i=>i!==t.id) }
+/* ---------- Hot tile ----------
+   On about half the levels from CHILL up, one pair is hot. Once either hot tile can be reached, a move
+   countdown starts; clear both before it runs out for bonus stars. If it runs out, it just cools off. */
+const HOT_MOVES=[12,12,10,9,8];
+function setupHot(level){
+  G.hot=null;
+  if(G.tier==null || G.tier<1 || hashStr('hot-'+level)%2) return;
+  const all=G.tiles, top=t=>!all.some(o=>o!==t && o.z>t.z && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2) && t.ub==null;
+  const cands=all.filter(t=>!t.hidden && top(t)), byFace={};
+  cands.forEach(t=>{ (byFace[t.face]=byFace[t.face]||[]).push(t) });
+  const faces=Object.keys(byFace).filter(f=>byFace[f].length>=2);
+  if(!faces.length) return;
+  const only2=faces.filter(f=>all.filter(t=>t.face===f).length===2);
+  const f=(only2.length?only2:faces)[hashStr('hotf-'+level)%(only2.length||faces.length)];
+  G.hot={ids:byFace[f].slice(0,2).map(t=>t.id), left:HOT_MOVES[G.tier], started:false, done:false, won:false};
+  save(); render();
+}
+function hotAfterMove(){
+  const H=G.hot; if(!H || H.done) return;
+  const [a,b]=H.ids.map(byId);
+  if(a.where==='gone' && b.where==='gone'){
+    H.done=true; H.won=true; stats.hotWon=(stats.hotWon||0)+1; saveStats();
+    setTimeout(()=>{ praise('Too hot to handle! 🔥'); confetti(60); tone(660,0.15,'square',0.05); tone(990,0.25,'sine',0.12,0.1) }, FLY_MS);
+    return;
+  }
+  if(!H.started){
+    const live=boardTiles();
+    if([a,b].some(t=>t.where==='tray' || (t.where==='board' && isFree(t,live)))){ H.started=true; toast(`🌶️ Hot tile! Clear both within ${H.left} moves for bonus stars`) }
+    return;
+  }
+  H.left--;
+  if(H.left<=0){ H.done=true; toast('🧊 The hot tile cooled off') }
+}
 function toTray(t, el){
   pushHistory();
   const from=el.getBoundingClientRect();
@@ -1370,7 +1446,7 @@ function toTray(t, el){
       const sl=e.parentNode; sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed');
     });
     if(G.tray.length>=4){ busy=true; save(); setTimeout(()=>{ busy=false; sfx.bad(); buzz(60); open('#full') }, FLY_MS+80) }
-    else { save(); afterMove() }
+    else { hotAfterMove(); render(); save(); afterMove() }
   }
 }
 function classicTap(t){
@@ -1414,6 +1490,7 @@ function commitMatch(pair){
   if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; half=true }
   pair.forEach(p=>{ revealTile(p); p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
   if(pair.some(p=>p.id===selected)) selected=null;
+  hotAfterMove();
   render(); save(); afterMove();
   return rects=>{
     rects.forEach(r=>{ if(r) explode(r) });
@@ -1472,7 +1549,10 @@ function win(){
   const noHelp = !G.undos && !G.hints && !G.shuffles;
   const tierInfo = G.tier!=null ? TIERS[G.tier] : null;
   const mult = (G.daily?2:1) * (stats.golden>0?2:1) * (tierInfo ? tierInfo.mult : 1) * (G.challenge?1.5:1);
-  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0));
+  const hotBonus = G.hot && G.hot.won ? Math.round(150*(tierInfo ? tierInfo.mult : 1)) : 0;
+  const betWin = G.bet && !G.bet.lost ? Math.round(G.bet.amount*G.bet.mult) : 0;
+  if(betWin) stats.betsWon=(stats.betsWon||0)+1;
+  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + betWin;
   const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
   stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
   if(perfect) stats.perfect++;
@@ -1510,6 +1590,8 @@ function win(){
   if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
   if(tierInfo && tierInfo.mult>1) chips.push(`${tierInfo.icon} ${tierInfo.name} beaten! ×${tierInfo.mult} stars`);
   if(G.challenge) chips.push('✨ Special Challenge ×1.5 stars');
+  if(betWin) chips.push(`🎲 Called it! +${num(betWin)} stars`);
+  if(hotBonus) chips.push(`🌶️ Hot tile handled! +${num(hotBonus)}`);
   if(G.daily || wasGolden) chips.push(`✨ ×${(G.daily?2:1)*(wasGolden?2:1)} stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
   if(perfect) chips.push('💎 Perfect game');
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
@@ -1539,6 +1621,7 @@ function showEntry(){
   $('#eChal').style.display = (G.challenge || G.gravity) ? 'block' : 'none';
   $('#eChal').innerHTML = G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
     : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
+  buildBet();
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
   o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
   o.classList.add('open','play','t'+G.tier);
@@ -1547,7 +1630,29 @@ function showEntry(){
   if(G.tier>=3){ tone(70,0.5,'sine',0.35,0.7); buzz(G.tier===4?[40,60,40,60,80]:[40,60,40]) }
   if(G.tier===4) setTimeout(()=>tone(55,0.7,'sawtooth',0.12), 900);
 }
-function closeEntry(){ $('#entry').classList.remove('open','play') }
+function buildBet(){
+  pendingBet=0;
+  const pays=BET_PAYS[G.tier||0];
+  $('#eBetPays').textContent='×'+pays;
+  $('#eBetBtns').innerHTML=BET_AMOUNTS.map(a=>`<button class="betBtn${a===0?' on':''}" data-a="${a}" ${a>stats.stars?'disabled':''}>${a?'⭐ '+num(a):'No bet'}</button>`).join('');
+}
+$('#eBetBtns').addEventListener('click', e=>{
+  const b=e.target.closest('.betBtn'); if(!b || b.disabled) return; e.stopPropagation();
+  pendingBet=+b.dataset.a; [...$('#eBetBtns').children].forEach(x=>x.classList.toggle('on', x===b));
+  if(pendingBet) $('#entryGo').textContent=`Call it: win ⭐ ${num(Math.round(pendingBet*BET_PAYS[G.tier||0]))}`; else $('#entryGo').textContent="Let's go!";
+  tone(700,0.06,'triangle',0.08);
+});
+function closeEntry(){
+  if(!$('#entry').classList.contains('open')) return;
+  $('#entry').classList.remove('open','play');
+  $('#entryGo').textContent="Let's go!";
+  if(pendingBet>0 && pendingBet<=stats.stars){
+    stats.stars-=pendingBet; saveStats();
+    G.bet={amount:pendingBet, mult:BET_PAYS[G.tier||0], lost:false};
+    save(); render(); toast(`🎲 Called it! ${num(pendingBet)} stars on a clean finish`);
+  }
+  pendingBet=0;
+}
 $('#entryGo').addEventListener('click', e=>{ e.stopPropagation(); closeEntry() });
 $('#entry').addEventListener('click', e=>{ if(e.target.id==='entry') closeEntry() });
 
@@ -1910,12 +2015,28 @@ function openTrophies(){
 }
 
 /* ---------- tools ---------- */
-function undo(){
+/* ---------- Call it ----------
+   On the entry screen she can bet stars that she'll finish with no Hint, Shuffle, or Undo. Harder tiers
+   pay more. Using one of those needs a second tap, so a bet is never lost by accident. */
+const BET_PAYS=[1.5,2,2.5,3,5], BET_AMOUNTS=[0,100,300,1000];
+let pendingBet=0, betWarn={name:'', at:0};
+function betAllows(name, force){
+  if(!G.bet || G.bet.lost) return true;
+  if(force || (betWarn.name===name && Date.now()-betWarn.at<3500)){
+    G.bet.lost=true; betWarn={name:'',at:0}; save(); render(); toast(`🎲 Bet over. ${name} unlocked.`); return true;
+  }
+  betWarn={name, at:Date.now()};
+  toast(`Using ${name} ends your 🎲 ${num(G.bet.amount)}-star bet. Tap again to use it anyway.`);
+  return false;
+}
+function undo(force){
   if(busy || autoRunning || !history.length){ if(!history.length) toast('Nothing to undo'); return }
+  if(!betAllows('Undo', force===true)) return;
   restore(history.pop()); G.undos++; selected=null; clearHint(); render(); save();
 }
 function hint(){
   if(busy || autoRunning) return;
+  if(!betAllows('Hint')) return;
   clearHint();
   let p=findPair();
   G.hints=(G.hints||0)+1;
@@ -1986,6 +2107,7 @@ function gravityAssign(board, singles, pairs){
 function reshuffle(){
   if(busy || autoRunning) return;
   const board=boardTiles(); if(board.length<2) return;
+  if(!betAllows('Shuffle')) return;
   pushHistory(); clearHint(); selected=null; G.shuffles=(G.shuffles||0)+1;
   // Pair up the tiles left on the board; any tile whose partner sits in the tray goes first.
   const groups={}; board.forEach(t=>{ (groups[keyOf(t.face)]=groups[keyOf(t.face)]||[]).push(t.face) });
@@ -2060,13 +2182,13 @@ $('#swatches').addEventListener('click', e=>{
 
 /* ---------- wiring ---------- */
 $('#board').addEventListener('pointerdown', onTap);
-$('#undoBtn').addEventListener('click', undo);
+$('#undoBtn').addEventListener('click', ()=>undo());
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
 $('#howBtn').addEventListener('click', ()=>{ closeAll(); open('#how') });
 $('#restartBtn').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
-$('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo() });
+$('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo(true) });
 $('#fullRestart').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
 $('#nextBtn').addEventListener('click', ()=>{ closeAll(); const f=winNext; winNext=null; f && f() });
 $('#trophyBtn').addEventListener('click', openTrophies);
