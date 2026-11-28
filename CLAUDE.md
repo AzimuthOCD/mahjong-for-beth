@@ -15,6 +15,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   ("playing backwards" so each pair is free at the same time). Beth's levels and the Daily Challenge use
   `dealTray`: harder deals that need the tray, guaranteed winnable with at most `MAX_OPEN` (2) tiles waiting.
   Shuffle falls back to laying tiles out flat if stacking leaves no way out.
+- Difficulty: each level has a fixed tier from `tierFor` (EZ PZ, CHILL, TRICKY, HARD, UNBEATABLE). Levels come in
+  streaks of 3 to 7 that start at EZ PZ and climb to HARD or UNBEATABLE. Each tier in `TIERS` sets its boards,
+  deal settings (`maxOpen`, `pOpen`, `pEasy`, `tries`), star multiplier, and entry-screen line.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

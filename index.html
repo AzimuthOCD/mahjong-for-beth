@@ -158,6 +158,42 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 #tray.jolt{animation:jolt .22s ease-out}
 @keyframes jolt{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,1px)}}
 
+/* Level entry screen */
+.tierTag{display:inline-block;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.overlay.entry{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tc) 45%,transparent),rgba(0,0,0,.82) 70%);flex-direction:column;overflow:hidden}
+.entryCard{width:100%;max-width:380px;text-align:center;color:#fff;padding:26px 20px 22px;border-radius:24px;position:relative;
+  background:linear-gradient(#2b1a0e,#160c05);box-shadow:0 0 0 3px var(--tc),0 0 40px var(--tc),0 16px 40px rgba(0,0,0,.6)}
+.eLevel{font-size:20px;font-weight:800;opacity:.85;letter-spacing:1px}
+.eIcon{font-size:84px;line-height:1.1;margin:6px 0 2px}
+.eName{font-size:46px;font-weight:900;letter-spacing:3px;color:var(--tc);text-shadow:0 0 18px var(--tc),0 3px 0 rgba(0,0,0,.5);white-space:nowrap}
+.pips{display:flex;gap:8px;justify-content:center;margin:12px 0 14px}
+.pips i{width:34px;height:10px;border-radius:6px;background:rgba(255,255,255,.15)}
+.pips i.on{background:var(--tc);box-shadow:0 0 10px var(--tc)}
+.eLine{font-size:22px;font-weight:800;line-height:1.3;margin:0 4px 10px;color:#fff4d8}
+.eBoard{font-size:15px;opacity:.75;margin-bottom:18px}
+.eGo{background:linear-gradient(color-mix(in srgb,var(--tc) 80%,#fff),var(--tc));box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.overlay.entry .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.overlay.entry.play .entryCard{animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.overlay.entry.play .eLevel{animation:fadeUp .4s ease-out .15s both}
+.overlay.entry.play .eIcon{animation:dropIn .7s cubic-bezier(.3,1.6,.5,1) .3s both}
+.overlay.entry.play .eName{animation:slam .5s cubic-bezier(.2,1.5,.4,1) .55s both}
+.overlay.entry.play .eLine{animation:fadeUp .5s ease-out 1.25s both}
+.overlay.entry.play .eBoard{animation:fadeUp .5s ease-out 1.4s both}
+.overlay.entry.play .eGo{animation:fadeUp .5s ease-out 1.55s both}
+.overlay.entry.play .pips i.on{animation:pip .3s ease-out both}
+@keyframes cardIn{from{transform:scale(.6) translateY(40px);opacity:0}}
+@keyframes fadeUp{from{transform:translateY(14px);opacity:0}}
+@keyframes dropIn{from{transform:translateY(-160px) scale(.6);opacity:0}}
+@keyframes slam{from{transform:scale(2.6);opacity:0;letter-spacing:14px}}
+@keyframes pip{from{transform:scaleX(.2);opacity:0}}
+.overlay.entry.t4.play .entryCard{animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both,quake .5s ease-in-out .7s 2}
+.overlay.entry.t4.play{animation:redPulse 1.2s ease-in-out .6s infinite alternate}
+.overlay.entry.t4.play .flash{animation:lightning 1.6s ease-out .55s both}
+.overlay.entry.t3.play .entryCard{animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both,quake .35s ease-in-out .75s 1}
+@keyframes quake{20%{transform:translate(-7px,3px) rotate(-1.5deg)}40%{transform:translate(6px,-3px) rotate(1.5deg)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
+@keyframes redPulse{to{box-shadow:inset 0 0 120px 30px rgba(229,57,53,.55)}}
+@keyframes lightning{0%{opacity:0}4%{opacity:.85}9%{opacity:0}14%{opacity:.6}19%{opacity:0}100%{opacity:0}}
+
 /* Update banner */
 #update{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-150%);z-index:40000;display:flex;align-items:center;gap:12px;
   background:var(--cream);color:var(--ink);font-weight:800;font-size:17px;padding:8px 8px 8px 16px;border-radius:30px;
@@ -327,6 +363,16 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <div class="trophies" id="trophyGrid"></div>
 </div></div>
 
+<div class="overlay entry" id="entry"><div class="entryCard" id="entryCard">
+  <div class="eLevel" id="eLevel">Level 1,480</div>
+  <div class="eIcon" id="eIcon">🔥</div>
+  <div class="eName" id="eName">HARD</div>
+  <div class="pips" id="ePips"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="eLine" id="eLine"></div>
+  <div class="eBoard" id="eBoard"></div>
+  <button class="btn big eGo" id="entryGo">Let's go!</button>
+</div><div class="flash"></div></div>
+
 <div class="overlay" id="notice"><div class="panel center">
   <div id="noticeBody"></div>
   <button class="btn big" id="noticeBtn">OK</button>
@@ -337,7 +383,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.15';
+const APP_VERSION = '2026.11.28.16';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -851,9 +897,37 @@ const BIG = [
 const ALL_LAYOUTS=[...LAYOUTS, ...BIG];
 // Beth was on Level 1476 in the game she played before, so she picks up from there.
 const START_LEVEL = 1476;
+/* ---------- difficulty ----------
+   Each level has a fixed tier. Levels come in streaks of 3 to 7 (about 5): every streak starts at EZ PZ
+   and climbs, peaking at HARD or, about half the time, UNBEATABLE. Then it starts over. */
+const TIERS=[
+  {name:'EZ PZ',      icon:'😌', color:'#4caf50', line:'Focus on your book and turn off your brain.', mult:1,
+   boards:['Little Butterfly','Deep Diamond','Lotus','Crown'],                         deal:null},
+  {name:'CHILL',      icon:'☕', color:'#29b6f6', line:'Coffee in one hand, tiles in the other.',     mult:1.25,
+   boards:['Crown','Castle','Twin Peaks','Lotus','Jade Pyramid'],                       deal:{maxOpen:1, pOpen:.4, pEasy:.93, tries:1}},
+  {name:'TRICKY',     icon:'🤔', color:'#ffb300', line:'Okay, eyes up for this one.',                mult:1.5,
+   boards:['Jade Pyramid','Stepping Stones','Twin Peaks','Castle'],                     deal:{maxOpen:2, pOpen:.45, pEasy:.6, tries:1}},
+  {name:'HARD',       icon:'🔥', color:'#ff7043', line:'Put the book down. Seriously.',              mult:2,
+   boards:['Stepping Stones','Tower','Mountain','Jade Pyramid'],                        deal:{maxOpen:2, pOpen:.55, pEasy:.2, tries:12}},
+  {name:'UNBEATABLE', icon:'💀', color:'#e53935', line:'Better hit pause and focus up.',             mult:3,
+   boards:['Mountain','Grand Tower','Tower'],                                            deal:{maxOpen:3, pOpen:.65, pEasy:0, tries:16}}
+];
+const tierCache=new Map();
+function tierFor(level){
+  if(level<=LAYOUTS.length) return level<=7 ? 0 : 1;
+  if(tierCache.has(level)) return tierCache.get(level);
+  let start=LAYOUTS.length+1, c=0;
+  for(;;){
+    const r=mulberry32(hashStr('streak-'+c)), len=3+Math.floor(r()*5), peak=r()<.5 ? 4 : 3;
+    if(level<start+len){ const t=Math.round((level-start)/(len-1)*peak); tierCache.set(level,t); return t }
+    start+=len; c++;
+  }
+}
+const BIG_BY_NAME = name => BIG.find(b=>b.name===name);
 function layoutFor(level){
   if(level<=LAYOUTS.length) return LAYOUTS[level-1];
-  return BIG[(level-1-LAYOUTS.length) % BIG.length];
+  const list=TIERS[tierFor(level)].boards;
+  return BIG_BY_NAME(list[hashStr('board-'+level)%list.length]);
 }
 
 /* ---------- rules ---------- */
@@ -915,20 +989,26 @@ function dealEase(tiles){
   }
   return steps ? total/steps : 99;
 }
-const HARD_TRIES=16;
 // A tray-style deal: tiles come off the board one at a time in a valid order, and pairs are chosen so
 // some partners are still buried when the first tile comes free. You have to park tiles in the tray and
-// plan. It is always winnable: following the order never needs more than MAX_OPEN (2) tiles waiting,
-// which leaves a spare slot in the 4-slot tray for a wrong guess.
-let MAX_OPEN=2, P_OPEN=0.55;
-function dealTray(tiles, pairs){
+// plan. It is always winnable: following the order never needs more than MAX_OPEN tiles waiting (2 on most
+// tiers, so there is a spare slot for a wrong guess; 3 on UNBEATABLE, with no spare).
+// P_EASY mixes in easy pairs: with that chance, a tile is paired with another tile that is free at the
+// same moment, so the match is right there on the board (still winnable: take it as soon as it shows).
+function dealTray(tiles, pairs, MAX_OPEN=2, P_OPEN=.55, P_EASY=0){
   for(let attempt=0; attempt<200; attempt++){
-    let live=tiles.slice(); const order=[];
-    while(live.length){ const free=live.filter(t=>isFree(t,live)); if(!free.length) break; const t=pick(free); order.push(t); live=live.filter(x=>x!==t) }
+    let live=tiles.slice(); const order=[], freeAt=[];
+    while(live.length){ const free=live.filter(t=>isFree(t,live)); if(!free.length) break; const t=pick(free); order.push(t); freeAt.push(free); live=live.filter(x=>x!==t) }
     if(order.length!==tiles.length) continue;
-    const open=[], couples=[];
+    const open=[], couples=[], taken=new Set();
     for(let i=0;i<order.length;i++){
-      const t=order[i], left=order.length-i-1;
+      const t=order[i]; if(taken.has(t)) continue;
+      taken.add(t);
+      if(P_EASY>0 && RNG()<P_EASY){
+        const mates=freeAt[i].filter(u=>!taken.has(u));
+        if(mates.length){ const u=pick(mates); taken.add(u); couples.push([t,u]); continue }
+      }
+      const left=order.slice(i+1).filter(x=>!taken.has(x)).length;
       let doOpen;
       if(!open.length) doOpen=true;
       else if(open.length>=MAX_OPEN || open.length+1>left) doOpen=false;
@@ -943,17 +1023,20 @@ function dealTray(tiles, pairs){
   }
   return null;
 }
-function makeGame(L, extra, hard){
+function makeGame(L, extra, cfg){
   const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
   G = {v:2};   // so dealing uses the current flower rule
   // Every deal is winnable by construction. For her levels, deal several and keep the hardest one.
   let best=null, bestEase=Infinity;
-  for(let k=0; k<(hard?HARD_TRIES:1); k++){
+  // tray:false means a gentle deal (pairs free together), just the stingiest of several.
+  const tray = cfg && cfg.tray!==false && settings.tray;
+  for(let k=0; k<(cfg?cfg.tries:1); k++){
     const pool=pairPool().slice(0, tiles.length/2);
-    const assign = (hard && settings.tray) ? (dealTray(tiles, pool) || solveAssign(tiles, [], pool)) : solveAssign(tiles, [], pool);
+    const assign = tray ? (dealTray(tiles, pool, cfg.maxOpen, cfg.pOpen, cfg.pEasy||0) || solveAssign(tiles, [], pool)) : solveAssign(tiles, [], pool);
     if(!assign) continue;
     assign.forEach((f,t)=>{ t.face=f });
-    const e = hard ? dealEase(tiles) : 0;
+    // Normally keep the stingiest deal; with keep:'friendliest', keep the most generous one instead.
+    const e = cfg ? dealEase(tiles)*(cfg.keep==='friendliest'?-1:1) : 0;
     if(e<bestEase){ bestEase=e; best=new Map(assign) }
   }
   best.forEach((f,t)=>{ t.face=f });
@@ -963,11 +1046,12 @@ function makeGame(L, extra, hard){
 }
 function newGame(level){
   const L = layoutFor(level);
-  makeGame(L, {level}, level>LAYOUTS.length);
+  const tier=tierFor(level);
+  makeGame(L, {level, tier}, TIERS[tier].deal);
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   save(); measure(); render();
-  toast(`Level ${num(level)} · ${L.name}`);
+  showEntry();
 }
 // Daily Challenge: the same board all day, dealt from the date.
 function startDaily(fresh){
@@ -976,11 +1060,11 @@ function startDaily(fresh){
   if(!fresh && saved && saved.daily===d && !saved.won){ G=adopt(saved); history=[]; selected=null; cancelFlights() }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
-    const L=BIG[rand(BIG.length)];
-    makeGame(L, {level, daily:d}, true);
+    const tier=2+rand(3), list=TIERS[tier].boards, L=BIG_BY_NAME(list[rand(list.length)]);
+    makeGame(L, {level, daily:d, tier}, TIERS[tier].deal);
     RNG=Math.random;
   }
-  save(); measure(); render(); toast(`Daily Challenge · ${G.layout}`);
+  save(); measure(); render(); showEntry();
 }
 function resumeRegular(){
   const saved=store.get('mfb.game', null);
@@ -1060,7 +1144,8 @@ function render(){
   tray.innerHTML=th;
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
-  $('#tilesLeft').textContent=`⭐ ${num(stats.stars)} · ${left} tiles left`;
+  const tr=G.tier!=null ? TIERS[G.tier] : null;
+  $('#tilesLeft').innerHTML=(tr?`<b class="tierTag" style="background:${tr.color}">${tr.icon} ${tr.name}</b> `:'')+`⭐ ${num(stats.stars)} · ${left} left`;
   $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
@@ -1256,7 +1341,8 @@ function win(){
   const tiles=G.tiles.length, spt=G.elapsed/Math.max(1,tiles);
   const perfect = G.lockedTaps===0 && G.undos===0;
   const noHelp = !G.undos && !G.hints && !G.shuffles;
-  const mult = (G.daily?2:1) * (stats.golden>0?2:1);
+  const tierInfo = G.tier!=null ? TIERS[G.tier] : null;
+  const mult = (G.daily?2:1) * (stats.golden>0?2:1) * (tierInfo ? tierInfo.mult : 1);
   const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0));
   const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
   stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
@@ -1282,7 +1368,7 @@ function win(){
   saveStats();
 
   const pct=fasterThan(spt);
-  $('#winTitle').textContent = perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
+  $('#winTitle').textContent = G.tier===4 ? pick(['UNBEATABLE? Beaten!','Unstoppable!','Legendary!']) : perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
   const shown=Math.max(72,pct);
   $('#beat').textContent = shown>=97 ? 'New top score! You beat every Vita Mahjong player on this board!' : `You beat ${shown}% of Vita Mahjong players!`;
   $('#mine').textContent=mine;
@@ -1293,7 +1379,8 @@ function win(){
   $('#rankLine').innerHTML=`Rank: <b>${r[1]}</b> · Top ${r[2]}% of Vita Mahjong players`;
   const chips=[];
   if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
-  if(mult>1) chips.push(`✨ ${mult}× stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
+  if(tierInfo && tierInfo.mult>1) chips.push(`${tierInfo.icon} ${tierInfo.name} beaten! ×${tierInfo.mult} stars`);
+  if(G.daily || wasGolden) chips.push(`✨ ×${(G.daily?2:1)*(wasGolden?2:1)} stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
   if(perfect) chips.push('💎 Perfect game');
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
   if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
@@ -1309,6 +1396,28 @@ function win(){
   else { $('#nextBtn').textContent=`Level ${num(G.level+1)}`; winNext=()=>showNotices(()=>newGame(G.level+1)) }
   setTimeout(()=>{ playWinEntrance(earned); open('#win') }, FLY_MS+350);
 }
+// The animated screen that announces each level's difficulty before play starts.
+let entryQueued=false;
+function showEntry(){
+  if(G.tier==null) return;
+  if(isOpen()){ if(!entryQueued){ entryQueued=true; const w=setInterval(()=>{ if(!isOpen()){ clearInterval(w); entryQueued=false; showEntry() } }, 300) } return }
+  const t=TIERS[G.tier], o=$('#entry');
+  o.style.setProperty('--tc', t.color);
+  $('#eLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
+  $('#eIcon').textContent=t.icon; $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
+  $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}`;
+  [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
+  o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
+  o.classList.add('open','play','t'+G.tier);
+  // A rising run of notes, longer for harder tiers; UNBEATABLE adds a low drum hit.
+  for(let i=0;i<=G.tier+1;i++) tone(330*Math.pow(1.19,i),0.18,'triangle',0.12,0.55+i*0.11);
+  if(G.tier>=3){ tone(70,0.5,'sine',0.35,0.7); buzz(G.tier===4?[40,60,40,60,80]:[40,60,40]) }
+  if(G.tier===4) setTimeout(()=>tone(55,0.7,'sawtooth',0.12), 900);
+}
+function closeEntry(){ $('#entry').classList.remove('open','play') }
+$('#entryGo').addEventListener('click', e=>{ e.stopPropagation(); closeEntry() });
+$('#entry').addEventListener('click', e=>{ if(e.target.id==='entry') closeEntry() });
+
 function playWinEntrance(earned){
   const panel=$('#win .panel');
   panel.classList.remove('play');
@@ -1790,7 +1899,7 @@ $('#trophyBtn').addEventListener('click', openTrophies);
 $('#dailyBtn').addEventListener('click', openDaily);
 $('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice'].includes(o.id)) closeAll() }));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry'].includes(o.id)) closeAll() }));
 let resizeT=null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ measure(); render() }, 120) });
 setInterval(()=>{
