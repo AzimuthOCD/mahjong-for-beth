@@ -21,6 +21,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Special Challenges (`isChallengeLevel`, the Daily Challenge, `CHALLENGE` boards): steamers block the tiles under
   them (`ub`) until the tiles on their lid (`ob`) are gone, enforced inside `isFree`; about a third of tiles are
   hidden and can be peeked `PEEK_MAX` (2) at a time. Steamer tiles on a steamer's own layer must not overlap it.
+- Gravity levels (`isGravityLevel`, `GRAVITY` boards): one layer in columns; `settle` drops tiles after every removal,
+  and dealing (`dealTray` with `grav`), Shuffle (`gravityAssign`), and Hint (`solveFrom`) all simulate the falls.
+- Each level has a look from `lookFor` (edge color, table shade, decoration seed, mirrored or not).
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

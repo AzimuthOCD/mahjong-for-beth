@@ -324,6 +324,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
   <p><b>What matches:</b> identical tiles match. Each <b>picture tile</b> (the tulips, bluebonnets, daisies, bicycle, kangaroos, rose, Greek ship, and butterflies) only matches the very same picture.</p>
   <p><b>Special Challenges:</b> some tiles are face-down. Tap a free one to peek at it. Only 2 stay face-up at a time, so remember what you saw! Bamboo <b>steamers</b> cover tiles; clear the tiles sitting on a steamer's lid to lift it off.</p>
+  <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
 </div></div>
@@ -399,7 +400,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.17';
+const APP_VERSION = '2026.11.28.18';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -924,8 +925,23 @@ const CHALLENGE = [
    pos:build(grid(0,0,0,FIVE), P1(1)([[0,0],[2,0],[4,0],[6,0],[8,0],[0,2],[0,4],[0,6],[8,2],[8,4],[8,6],[0,8],[2,8],[4,8],[6,8],[8,8]]),
      P1(2)([[3,3],[5,3],[3,5],[5,5]]), [[4,4,3]])}
 ];
-const ALL_LAYOUTS=[...LAYOUTS, ...BIG, ...CHALLENGE];
+const ALL_LAYOUTS=[...LAYOUTS, ...BIG, ...CHALLENGE];   // GRAVITY boards are added right after they're defined
 const isChallengeLevel = level => level>LAYOUTS.length && tierFor(level)>=2 && hashStr('challenge-'+level)%4===0;
+// Gravity boards: one layer of tiles in columns. Clear a tile and everything above it in that column falls.
+const columns = heights => { const top=Math.max(...heights), a=[]; heights.forEach((h,c)=>{ for(let k=0;k<h;k++) a.push([c*2, (top-1-k)*2, 0]) }); return a };
+const GRAVITY = [
+  {name:'Waterfall', gravity:true, pos:columns([6,6,6,6,6])},
+  {name:'Cascade',   gravity:true, pos:columns([4,6,6,6,4])},
+  {name:'Rainfall',  gravity:true, pos:columns([6,5,6,5,6])}
+];
+ALL_LAYOUTS.push(...GRAVITY);
+const isGravityLevel = level => level>LAYOUTS.length && tierFor(level)>=1 && !isChallengeLevel(level) && hashStr('gravity-'+level)%5===0;
+// Let every tile in a gravity board settle to the bottom of its column, keeping their order.
+function settle(list){
+  const bottom=Math.max(...list.map(t=>t.oy0!=null?t.oy0:t.oy)), cols={};
+  list.forEach(t=>{ (cols[t.x]=cols[t.x]||[]).push(t) });
+  Object.values(cols).forEach(c=>{ c.sort((a,b)=>a.oy-b.oy); c.forEach((t,i)=>{ t.y=bottom-2*(c.length-1-i) }) });
+}
 // Mark which tiles are under each steamer (ub) and which rest on its lid (ob).
 function linkSteamers(tiles, steamers){
   (steamers||[]).forEach((b,i)=>{ b.id=i; tiles.forEach(t=>{
@@ -967,6 +983,7 @@ const BIG_BY_NAME = name => BIG.find(b=>b.name===name);
 function layoutFor(level){
   if(level<=LAYOUTS.length) return LAYOUTS[level-1];
   if(isChallengeLevel(level)) return CHALLENGE[hashStr('cboard-'+level)%CHALLENGE.length];
+  if(isGravityLevel(level)) return GRAVITY[hashStr('gboard-'+level)%GRAVITY.length];
   const list=TIERS[tierFor(level)].boards;
   return BIG_BY_NAME(list[hashStr('board-'+level)%list.length]);
 }
@@ -1037,10 +1054,18 @@ function dealEase(tiles){
 // tiers, so there is a spare slot for a wrong guess; 3 on UNBEATABLE, with no spare).
 // P_EASY mixes in easy pairs: with that chance, a tile is paired with another tile that is free at the
 // same moment, so the match is right there on the board (still winnable: take it as soon as it shows).
-function dealTray(tiles, pairs, MAX_OPEN=2, P_OPEN=.55, P_EASY=0){
+function dealTray(tiles, pairs, MAX_OPEN=2, P_OPEN=.55, P_EASY=0, grav=false){
+  if(grav) P_EASY=0;   // with gravity, a pair free together may not stay free once one of them falls away
   for(let attempt=0; attempt<200; attempt++){
-    let live=tiles.slice(); const order=[], freeAt=[];
-    while(live.length){ const free=live.filter(t=>isFree(t,live)); if(!free.length) break; const t=pick(free); order.push(t); freeAt.push(free); live=live.filter(x=>x!==t) }
+    const order=[], freeAt=[];
+    if(grav){
+      // play the board out tile by tile, letting columns fall after each removal
+      let live=tiles.map(t=>({t, x:t.x, y:t.y, z:0, oy:t.oy, oy0:Math.max(...tiles.map(q=>q.oy))}));
+      while(live.length){ settle(live); const free=live.filter(o=>isFree(o,live)); if(!free.length) break; const o=pick(free); order.push(o.t); freeAt.push(free.map(f=>f.t)); live=live.filter(x=>x!==o) }
+    } else {
+      let live=tiles.slice();
+      while(live.length){ const free=live.filter(t=>isFree(t,live)); if(!free.length) break; const t=pick(free); order.push(t); freeAt.push(free); live=live.filter(x=>x!==t) }
+    }
     if(order.length!==tiles.length) continue;
     const open=[], couples=[], taken=new Set();
     for(let i=0;i<order.length;i++){
@@ -1066,34 +1091,41 @@ function dealTray(tiles, pairs, MAX_OPEN=2, P_OPEN=.55, P_EASY=0){
   return null;
 }
 function makeGame(L, extra, cfg){
-  const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
-  const steamers = L.steamers ? JSON.parse(JSON.stringify(L.steamers)) : null;
+  // Mirror about half the boards left to right, so the same layout faces a different way.
+  const maxX=Math.max(...L.pos.map(p=>p[0]));
+  const mx = x => extra.look && extra.look.mirror ? maxX-x : x;
+  const tiles = L.pos.map((p,i)=>({id:i, x:mx(p[0]), y:p[1], z:p[2], face:'', where:'board'}));
+  if(L.gravity) tiles.forEach(t=>{ t.oy=t.y });
+  const steamers = L.steamers ? JSON.parse(JSON.stringify(L.steamers)).map(b=>(extra.look && extra.look.mirror ? Object.assign(b,{x:maxX+2-b.x-b.w}) : b)) : null;
   linkSteamers(tiles, steamers);
   G = {v:2};   // so dealing uses the current flower rule
   // Every deal is winnable by construction. For her levels, deal several and keep the hardest one.
   let best=null, bestEase=Infinity;
   // tray:false means a gentle deal (pairs free together), just the stingiest of several.
-  const tray = cfg && cfg.tray!==false && settings.tray;
-  for(let k=0; k<(cfg?cfg.tries:1); k++){
+  const grav = !!L.gravity;
+  const tray = (cfg && cfg.tray!==false && settings.tray) || grav;
+  const dc = cfg || {maxOpen:1, pOpen:.3, tries:1};
+  for(let k=0; k<(grav?1:(cfg?cfg.tries:1)); k++){
     const pool=pairPool().slice(0, tiles.length/2);
-    const assign = tray ? (dealTray(tiles, pool, cfg.maxOpen, cfg.pOpen, cfg.pEasy||0) || solveAssign(tiles, [], pool)) : solveAssign(tiles, [], pool);
+    const assign = grav ? (dealTray(tiles, pool, Math.max(1,dc.maxOpen||1), dc.pOpen||.3, 0, true) || dealTray(tiles, pool, 1, 0, 0, true))
+      : tray ? (dealTray(tiles, pool, dc.maxOpen, dc.pOpen, dc.pEasy||0) || solveAssign(tiles, [], pool)) : solveAssign(tiles, [], pool);
     if(!assign) continue;
     assign.forEach((f,t)=>{ t.face=f });
     // Normally keep the stingiest deal; with keep:'friendliest', keep the most generous one instead.
-    const e = cfg ? dealEase(tiles)*(cfg.keep==='friendliest'?-1:1) : 0;
+    const e = (cfg && !grav) ? dealEase(tiles)*(cfg.keep==='friendliest'?-1:1) : 0;
     if(e<bestEase){ bestEase=e; best=new Map(assign) }
   }
   best.forEach((f,t)=>{ t.face=f });
   // Special Challenge: about a third of the tiles start face-down.
   if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.32) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
-    combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[]}, extra);
+    combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[], gravity:grav}, extra);
   history=[]; selected=null; cancelFlights(); applyScene();
 }
 function newGame(level){
   const L = layoutFor(level);
   const tier=tierFor(level);
-  makeGame(L, {level, tier, challenge:!!L.steamers}, TIERS[tier].deal);
+  makeGame(L, {level, tier, challenge:!!L.steamers, look:lookFor('level-'+level)}, TIERS[tier].deal);
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   save(); measure(); render();
@@ -1103,18 +1135,18 @@ function newGame(level){
 function startDaily(fresh){
   if(G && !G.daily) save();
   const d=today(), saved=store.get('mfb.dailyGame', null), level=G ? G.level : START_LEVEL;
-  if(!fresh && saved && saved.daily===d && !saved.won){ G=adopt(saved); history=[]; selected=null; cancelFlights() }
+  if(!fresh && saved && saved.daily===d && !saved.won){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights() }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
     const tier=2+rand(3), L=CHALLENGE[rand(CHALLENGE.length)];
-    makeGame(L, {level, daily:d, tier, challenge:true}, TIERS[tier].deal);
+    makeGame(L, {level, daily:d, tier, challenge:true, look:lookFor('daily-'+d)}, TIERS[tier].deal);
     RNG=Math.random;
   }
   save(); measure(); render(); showEntry();
 }
 function resumeRegular(){
   const saved=store.get('mfb.game', null);
-  if(saved && saved.tiles && !saved.won){ G=adopt(saved); history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
+  if(saved && saved.tiles && !saved.won){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
   else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
 }
 function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
@@ -1182,8 +1214,10 @@ const STEAMER_SVG = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs
   `<ellipse cx="50" cy="50" rx="7" ry="6.5" fill="#8d5a22"/><ellipse cx="49" cy="48.5" rx="4" ry="3.6" fill="#d9a65e"/>`+
   `<g class="steam" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6"><path d="M38 34 q-4 -6 0 -12 t0 -12"/><path d="M60 30 q-4 -6 0 -12 t0 -10"/></g></svg>`;
 let lastSteamers=null;
+let lastPos=null;
 function render(){
   document.body.classList.toggle('nodim', !settings.dimLocked);
+  if(G.gravity){ const b=boardTiles(); if(b.length){ b.forEach(t=>{ t.oy0=Math.max(...G.tiles.map(q=>q.oy)) }); settle(b) } }
   const live=boardTiles();
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
   const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
@@ -1203,6 +1237,17 @@ function render(){
     html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}</div>`;
   });
   $('#board').innerHTML=html;
+  // Tiles whose spot changed since the last draw (gravity) drop into place with a little bounce.
+  const pos={}; let fell=0;
+  live.forEach(t=>{ pos[t.id]=t.y });
+  if(lastPos && lastPos.g===G) live.forEach(t=>{
+    const before=lastPos.pos[t.id];
+    if(before!=null && before<t.y){ const el=boardEl(t.id); if(!el) return; const dy=(t.y-before)*AR*U; fell++;
+      el.animate([{transform:`translateY(${-dy}px)`},{transform:'translateY(0)',offset:.75},{transform:'translateY(-5px)',offset:.88},{transform:'translateY(0)'}],
+        {duration:300+Math.sqrt(dy)*14, easing:'cubic-bezier(.5,0,.9,.55)'}) }
+  });
+  lastPos={g:G, pos};
+  if(fell) setTimeout(()=>{ tone(110,0.12,'sine',0.18); tone(165,0.08,'triangle',0.06,0.03) }, 280);
   const tray=$('#tray');
   tray.classList.toggle('hidden', !settings.tray);
   let th='';
@@ -1491,7 +1536,9 @@ function showEntry(){
   $('#eLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   $('#eIcon').textContent=t.icon; $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
   $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}${G.challenge?' · ✨ ×1.5':''}`;
-  $('#eChal').style.display = G.challenge ? 'block' : 'none';
+  $('#eChal').style.display = (G.challenge || G.gravity) ? 'block' : 'none';
+  $('#eChal').innerHTML = G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
+    : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
   o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
   o.classList.add('open','play','t'+G.tier);
@@ -1700,8 +1747,8 @@ function confetti(n=70){
 }
 
 /* ---------- scene artwork ---------- */
-function decorSVG(sc){
-  const r=mulberry32(hashStr(sc.id)), R=(a,b)=>a+r()*(b-a), W=400, H=800;
+function decorSVG(sc, seed=0){
+  const r=mulberry32(hashStr(sc.id)+seed*7919), R=(a,b)=>a+r()*(b-a), W=400, H=800;
   let g='';
   const stars=(n,o)=>{ for(let i=0;i<n;i++) g+=`<circle class="twinkle" style="animation-delay:-${R(0,3).toFixed(2)}s" cx="${R(0,W)}" cy="${R(0,H*o)}" r="${R(0.8,2.2)}" fill="#fff"/>` };
   const fallers=(n,shape)=>{ for(let i=0;i<n;i++){ const x=R(0,W), a=R(0,360); g+=`<g class="fall" style="animation-duration:${R(10,20).toFixed(1)}s;animation-delay:-${R(0,20).toFixed(1)}s">${shape(x,a,i)}</g>` } };
@@ -1756,14 +1803,29 @@ function decorSVG(sc){
   }
   return g;
 }
+// Every level gets its own look: a tile edge color, a slight shift in the table's color, its own
+// decoration pattern, and (about half the time) a mirrored board.
+const EDGE_COLORS=['#2f8a57','#2a8a8f','#2f5fa8','#9a3a5c','#6b4aa0','#b8742a','#c0504d','#1f6f5c'];
+function lookFor(key){ const r=mulberry32(hashStr('look-'+key));
+  return {hue:Math.floor(r()*31)-15, light:Math.floor(r()*9)-4, edge:EDGE_COLORS[Math.floor(r()*EDGE_COLORS.length)], seed:Math.floor(r()*997), mirror:r()<.5} }
+function shade(hex, dh, dl){
+  let r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0, s=0, l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60 }
+  h=(h+dh+360)%360; l=Math.min(.9,Math.max(.03,l+dl/100));
+  const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, f=t=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p };
+  return '#'+[h/360+1/3,h/360,h/360-1/3].map(t=>Math.round(f(t)*255).toString(16).padStart(2,'0')).join('');
+}
 let shownDeco=null;
 function applyScene(){
-  const sc=currentScene(), b=document.body.style;
-  b.setProperty('--felt1', sc.f1); b.setProperty('--felt2', sc.f2);
-  b.setProperty('--tile-edge', stats.golden>0 ? '#c9971c' : sc.edge);
+  const sc=currentScene(), b=document.body.style, lk=(G && G.look) || null;
+  const f1=lk?shade(sc.f1,lk.hue,lk.light):sc.f1, f2=lk?shade(sc.f2,lk.hue,lk.light/2):sc.f2;
+  b.setProperty('--felt1', f1); b.setProperty('--felt2', f2);
+  b.setProperty('--tile-edge', stats.golden>0 ? '#c9971c' : (lk ? lk.edge : sc.edge));
   document.body.classList.toggle('golden', stats.golden>0);
-  if(shownDeco!==sc.id){ $('#scenery').innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${decorSVG(sc)}</svg>`; shownDeco=sc.id }
-  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=sc.f2;
+  const key=sc.id+'|'+(lk?lk.seed:0);
+  if(shownDeco!==key){ $('#scenery').innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${decorSVG(sc, lk?lk.seed:0)}</svg>`; shownDeco=key }
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=f2;
 }
 
 /* ---------- Daily Challenge screen ---------- */
@@ -1874,7 +1936,10 @@ function solveFrom(maxNodes=40000){
   const tiles=G.tiles, ids=tiles.filter(t=>t.where==='board').map(t=>t.id);
   const key=(onB,tray)=>onB.slice().sort((a,b)=>a-b).join(',')+'|'+tray.map(i=>tiles[i].face).sort().join(',');
   const dead=new Set(); let nodes=0;
-  const freeOf=onB=>{ const live=onB.map(i=>tiles[i]); return live.filter(t=>isFree(t,live)) };
+  const bottom = G.gravity ? Math.max(...tiles.map(q=>q.oy)) : 0;
+  const freeOf=onB=>{
+    if(G.gravity){ const live=onB.map(i=>({id:i, x:tiles[i].x, y:0, z:0, oy:tiles[i].oy, oy0:bottom, face:tiles[i].face})); settle(live); return live.filter(t=>isFree(t,live)).map(t=>tiles[t.id]) }
+    const live=onB.map(i=>tiles[i]); return live.filter(t=>isFree(t,live)) };
   const rec=(onB,tray)=>{
     if(!onB.length && !tray.length) return [];
     if(++nodes>maxNodes) return null;
@@ -1908,6 +1973,16 @@ function bestToPark(){
   return best;
 }
 function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.tile.hint').forEach(e=>e.classList.remove('hint')) }
+// Gravity re-deal: play the remaining board out with falls; partners of tray tiles come first, then pairs
+// back to back, so following that order never needs more than one tile waiting.
+function gravityAssign(board, singles, pairs){
+  const bottom=Math.max(...G.tiles.map(q=>q.oy));
+  let live=board.map(t=>({t, x:t.x, y:t.y, z:0, oy:t.oy, oy0:bottom})); const order=[];
+  while(live.length){ settle(live); const free=live.filter(o=>isFree(o,live)); if(!free.length) return null; const o=pick(free); order.push(o.t); live=live.filter(x=>x!==o) }
+  const faces=[...shuffle(singles.slice()), ...shuffle(pairs.slice()).flat()], assign=new Map();
+  order.forEach((t,i)=>assign.set(t, faces[i]));
+  return assign;
+}
 function reshuffle(){
   if(busy || autoRunning) return;
   const board=boardTiles(); if(board.length<2) return;
@@ -1920,8 +1995,8 @@ function reshuffle(){
   G.tray.map(byId).forEach(tt=>{ const i=left.findIndex(f=>keyOf(f)===keyOf(tt.face)); const j=i>=0?i:left.findIndex(f=>matches(f,tt.face)); if(j>=0) singles.push(left.splice(j,1)[0]) });
   while(left.length>=2){ const a=left.pop(); const j=left.findIndex(f=>matches(a,f)); if(j<0){ singles.push(a); continue } pairs.push([a,left.splice(j,1)[0]]) }
   singles.push(...left);
-  let assign=solveAssign(board, singles, pairs);
-  if(!assign){
+  let assign = G.gravity ? gravityAssign(board, singles, pairs) : solveAssign(board, singles, pairs);
+  if(!assign && !G.gravity){
     // The stacking left no way out, so lay the remaining tiles out flat. A flat board can always be cleared.
     const cols=Math.min(6, board.length), nrows=Math.ceil(board.length/cols);
     G.steamers=[]; board.forEach(t=>{ delete t.ub; delete t.ob });   // steamers go away when tiles are laid out flat
@@ -2036,7 +2111,7 @@ applyScene();
     if(jump>0) window.history.replaceState(null, '', location.pathname);
     newGame(jump>0 ? jump : START_LEVEL);
   } else if(saved && saved.tiles && !saved.won){
-    G=adopt(saved); measure(); render();
+    G=adopt(saved); applyScene(); measure(); render();
     if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) open('#full');
     toast(`Welcome back! Level ${G.level}`);
   } else {

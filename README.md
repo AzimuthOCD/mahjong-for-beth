@@ -24,6 +24,8 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
 - **Special Challenges:** about 1 in 4 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.
+- **Gravity levels:** about 1 in 5 levels from CHILL up stand tiles in columns; clear one and everything above it falls.
+- **Every level looks a little different:** its own tile edge color, table shade, decoration pattern, and sometimes a mirrored board.
 - **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
 - **Personal records:** every win is saved on her phone, and the win screen shows a real comparison with her own history (new personal bests per board, top-3 times, faster than X% of her games, best combo ever). The Trophy Room lists her best time on each board.
 - **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels
