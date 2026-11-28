@@ -56,7 +56,7 @@ body.nodim .tile.locked .face{filter:none}
 @keyframes shake{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
 .tile.vanish{animation:vanish .22s ease-in forwards}
 @keyframes vanish{to{transform:scale(1.25);opacity:0}}
-#board.shuffling .tile{animation:spin .4s ease-out}
+.tile.spinin{animation:spin .4s ease-out backwards}
 @keyframes spin{from{transform:scale(.6) rotate(-12deg);opacity:.2}}
 
 footer{display:flex;gap:28px;padding:8px 0 14px}
@@ -1177,7 +1177,8 @@ function reshuffle(){
   if(assign) assign.forEach((f,t)=>{ t.face=f });
   else { const faces=shuffle(board.map(t=>t.face)); board.forEach((t,i)=>{ t.face=faces[i] }) }
   render(); save();
-  const b=$('#board'); b.classList.remove('shuffling'); void b.offsetWidth; b.classList.add('shuffling');
+  // Spin in only the tiles drawn right now. Later redraws create fresh tiles without this class.
+  document.querySelectorAll('#board .tile').forEach((el,i)=>{ el.style.animationDelay=(i%12)*12+'ms'; el.classList.add('spinin') });
   tone(500,0.1,'triangle',0.1); tone(700,0.1,'triangle',0.1,0.08);
 }
 
