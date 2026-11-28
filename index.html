@@ -61,7 +61,7 @@ body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
 .tile.spinin{animation:spin .4s ease-out backwards}
 @keyframes spin{from{transform:scale(.6) rotate(-12deg);opacity:.2}}
 
-footer{display:flex;gap:28px;padding:8px 0 14px}
+footer{display:flex;gap:20px;padding:8px 0 14px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--cream);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .tool .round{width:64px;height:64px}
 .tool .round svg{width:32px;height:32px}
@@ -200,6 +200,42 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .boltFlash{position:fixed;inset:0;z-index:20005;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(255,240,150,.95),rgba(255,200,40,.3) 45%,transparent 70%);animation:boltFlash .9s ease-out forwards}
 @keyframes boltFlash{0%{opacity:0}10%{opacity:1}20%{opacity:.2}30%{opacity:.9}100%{opacity:0}}
 
+/* Penguin closet */
+.pengBtn{overflow:hidden;padding:0}
+.pengBtn svg{width:58px;height:66px;margin-top:8px}
+.closetPanel{max-width:440px;padding:14px 14px 16px;background:linear-gradient(#fff8ec,#f6e8cf)}
+.cTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 46px 6px 0}
+.cName{border:none;background:none;font:inherit;font-size:26px;font-weight:900;color:var(--ink);cursor:pointer;padding:0}
+.cStars{font-size:18px;font-weight:900;background:#fff;border-radius:16px;padding:4px 12px;box-shadow:0 2px 0 #e0cfa9}
+.cStage{position:relative;height:250px;border-radius:18px;overflow:hidden;background:linear-gradient(#e8f4ff,#cfe6f7);box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+.cPeng{position:absolute;inset:0;display:flex;justify-content:center;cursor:pointer}
+.cPeng svg{height:100%;width:auto}
+.cBubble{position:absolute;left:50%;top:10px;transform:translateX(-50%) scale(.6);z-index:2;background:#fff;color:var(--ink);font-weight:800;font-size:16px;padding:8px 14px;border-radius:16px;
+  box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;max-width:86%;text-align:center;pointer-events:none}
+.cBubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+.cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px;font-size:16px;font-weight:700;text-align:center}
+.cTabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.cTab{flex:none;border:none;border-radius:16px;padding:8px 12px;font:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e0cfa9}
+.cTab.on{background:var(--ink);color:#fff;box-shadow:none}
+.cGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cItem{position:relative;border:none;border-radius:14px;background:#fff;padding:4px 4px 6px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 0 #e0cfa9}
+.cItem svg{width:100%;height:84px;display:block}
+.cItem b{display:block;font-size:13px;line-height:1.2}
+.cItem .pr{font-size:13px;font-weight:800;color:#a3743a}
+.cItem.owned .pr{color:#2e8b3e}
+.cItem.wearing{box-shadow:0 0 0 3px #2e8b3e}
+.cItem.trying{box-shadow:0 0 0 3px #ffb300}
+.cItem.poor .pr{color:#b0a089}
+.peng .pbody{animation:pbob 2.6s ease-in-out infinite;transform-origin:100px 220px}
+@keyframes pbob{50%{transform:translateY(-3px) scaleY(1.015)}}
+.peng .peyes{animation:pblink 4.2s infinite;transform-origin:100px 104px}
+@keyframes pblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.peng.happy .pbody{animation:phop .5s ease-out 2}
+@keyframes phop{40%{transform:translateY(-16px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
+.cItem .peng .pbody,.cItem .peng .peyes{animation:none}
+.notePeng{float:right;width:64px;height:76px;margin:-6px -6px 0 6px}
+.notePeng svg{width:100%;height:100%}
+
 /* Level entry screen */
 .title,.title small{white-space:nowrap}
 .tierTag{display:inline-block;color:#fff;font-size:.92em;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -328,6 +364,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
     <button class="tool" id="shuffleBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
     <button class="tool" id="hintBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
     <button class="tool" id="undoBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
+    <button class="tool" id="closetBtn"><span class="round pengBtn" id="pengBtnIcon"></span>Closet</button>
   </footer>
 </div>
 
@@ -424,6 +461,15 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <button class="btn big eGo" id="entryGo">Let's go!</button>
 </div><div class="flash"></div></div>
 
+<div class="overlay" id="closet"><div class="panel closetPanel">
+  <button class="close" data-close>&times;</button>
+  <div class="cTop"><button class="cName" id="cName">Waddles ✏️</button><div class="cStars" id="cStars">⭐ 0</div></div>
+  <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div></div>
+  <div class="cAction" id="cAction"></div>
+  <div class="cTabs" id="cTabs"></div>
+  <div class="cGrid" id="cGrid"></div>
+</div></div>
+
 <div class="overlay" id="notice"><div class="panel center">
   <div id="noticeBody"></div>
   <button class="btn big" id="noticeBtn">OK</button>
@@ -434,7 +480,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.21';
+const APP_VERSION = '2026.11.28.22';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -582,7 +628,9 @@ const TROPHIES = [
   {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]},
   {id:'callit',   icon:'🎲', name:'Called It',        desc:'Win a Call It bet',                         goal:s=>[s.betsWon||0,1]},
   {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]},
-  {id:'bolt5',    icon:'⚡', name:'Lightning Fast',   desc:'Beat the clock in 5 lightning rounds',      goal:s=>[s.boltWon||0,5]}
+  {id:'bolt5',    icon:'⚡', name:'Lightning Fast',   desc:'Beat the clock in 5 lightning rounds',      goal:s=>[s.boltWon||0,5]},
+  {id:'fashion',  icon:'👗', name:'Fashionista',      desc:'Own 10 items for your penguin',             goal:s=>[s.penguin?s.penguin.owned.length:0,10]},
+  {id:'dressed',  icon:'🐧', name:'Best Dressed',     desc:'Dress your penguin in every slot at once',  goal:s=>[s.penguin?Object.values(s.penguin.wear).filter(Boolean).length:0,6]}
 ];
 function checkTrophies(){
   const fresh=[];
@@ -1326,6 +1374,7 @@ function render(){
   if(bet) $('#levelLabel').insertAdjacentHTML('beforeend', ' '+bet);
   fitTitle();
   lightningTick.call(null);
+  refreshPengBtn();
   $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
@@ -1624,8 +1673,9 @@ function win(){
   if(perfect) chips.push('💎 Perfect game');
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
   if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
+  const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`);
   $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
-  $('#note').innerHTML=`“${note}”<small>Love, Lukas</small>`;
+  $('#note').innerHTML=`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>“${note}”<small>Love, Lukas</small>`;
   $('#winMsg').textContent = perfect ? 'You never tapped a locked tile, and every move counted!' : '';
   $('#winMsg').style.display = perfect ? '' : 'none';
   $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
@@ -1980,6 +2030,115 @@ function openDaily(){
 }
 
 /* ---------- Prize Wheel ---------- */
+/* ---------- Penguin closet ----------
+   An original penguin she dresses up with stars. Art is drawn in a 200 x 240 box: the head's top is near
+   y 60, eyes at y 104, neck at y 132, belly 110 to 215, and the right flipper near x 160. */
+const PSLOTS=[['hat','Hats','🎩'],['eyes','Glasses','👓'],['neck','Neck','🧣'],['hold','Hold','☕'],['body','Outfits','👕'],['bg','Places','🏞️']];
+const flowerDot=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r*.7).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r*.7).toFixed(1)}" r="${r*.55}" fill="${c}"/>`).join('')}<circle r="${r*.4}" fill="#ffe27a"/></g>`;
+const ITEMS=[
+  // places (backgrounds)
+  {id:'garden', slot:'bg', name:'Garden', price:1500, svg:`<rect width="200" height="240" fill="#bfe8ff"/><circle cx="160" cy="40" r="18" fill="#ffe27a"/><path d="M0 170 Q100 150 200 170 V240 H0Z" fill="#7cc576"/>`+[[20,180,'#e91e63'],[45,196,'#ffb300'],[170,184,'#ab47bc'],[150,204,'#ff7043'],[185,214,'#e91e63']].map(([x,y,c])=>`<path d="M${x} ${y+12} L${x} ${y}" stroke="#2f7d45" stroke-width="2"/>`+flowerDot(x,y,6,c)).join('')},
+  {id:'snow', slot:'bg', name:'Snowy Day', price:2000, svg:`<rect width="200" height="240" fill="#cfe3f5"/><path d="M0 180 Q60 165 120 178 T200 172 V240 H0Z" fill="#fff"/>`+Array.from({length:26},(_,i)=>`<circle cx="${(i*53)%200}" cy="${(i*37)%170}" r="${2+(i%3)}" fill="#fff"/>`).join('')+`<path d="M152 168 L170 120 L188 168Z" fill="#2f7d45"/><path d="M170 168 V178" stroke="#7a5a3a" stroke-width="4"/>`},
+  {id:'beach', slot:'bg', name:'Beach', price:2500, svg:`<rect width="200" height="240" fill="#9fdcff"/><circle cx="40" cy="40" r="20" fill="#ffd54f"/><rect y="140" width="200" height="40" fill="#3fa6dd"/><path d="M0 150 q12 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M0 178 Q100 168 200 178 V240 H0Z" fill="#f3d9a0"/><circle cx="168" cy="204" r="6" fill="#ff8a80"/>`},
+  {id:'night', slot:'bg', name:'Starry Night', price:3000, svg:`<rect width="200" height="240" fill="#1d2b55"/>`+Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%200}" cy="${(i*29)%150}" r="${1+(i%2)}" fill="#fff" opacity=".85"/>`).join('')+`<circle cx="158" cy="44" r="16" fill="#fff4c2"/><circle cx="166" cy="38" r="14" fill="#1d2b55"/><path d="M0 190 Q100 176 200 190 V240 H0Z" fill="#2c3e6b"/>`},
+  {id:'cozy', slot:'bg', name:'Cozy Den', price:5000, svg:`<rect width="200" height="240" fill="#f3d9c2"/><rect x="18" y="26" width="58" height="66" rx="4" fill="#9fd3ff" stroke="#8d5a22" stroke-width="5"/><path d="M47 26 V92 M18 59 H76" stroke="#8d5a22" stroke-width="3"/><rect y="186" width="200" height="54" fill="#c99a6b"/><ellipse cx="100" cy="222" rx="80" ry="14" fill="#e57373" opacity=".85"/><path d="M168 186 L168 150" stroke="#2f7d45" stroke-width="3"/><ellipse cx="160" cy="150" rx="10" ry="5" fill="#4caf50" transform="rotate(-30 160 150)"/><ellipse cx="176" cy="146" rx="10" ry="5" fill="#4caf50" transform="rotate(30 176 146)"/><rect x="158" y="176" width="20" height="14" rx="3" fill="#d17b49"/>`},
+  // hats
+  {id:'beanie', slot:'hat', name:'Red Beanie', price:400, svg:`<path d="M58 84 Q58 40 100 38 Q142 40 142 84Z" fill="#d64545"/>`+[70,82,94,106,118,130].map(x=>`<path d="M${x} 50 V80" stroke="#b83232" stroke-width="2"/>`).join('')+`<rect x="54" y="74" width="92" height="16" rx="8" fill="#b83232"/><circle cx="100" cy="34" r="10" fill="#fff"/>`},
+  {id:'bow', slot:'hat', name:'Pink Bow', price:500, svg:`<g transform="translate(124 66) rotate(18)"><path d="M0 0 L-22 -14 L-22 14Z" fill="#f06292"/><path d="M0 0 L22 -14 L22 14Z" fill="#f06292"/><circle r="6" fill="#d81b60"/></g>`},
+  {id:'party', slot:'hat', name:'Party Hat', price:800, svg:`<path d="M76 74 L100 12 L124 74Z" fill="#7e57c2"/><path d="M84 54 L116 54 M90 38 L110 38" stroke="#ffd54f" stroke-width="4"/><circle cx="100" cy="12" r="7" fill="#ff7043"/>`},
+  {id:'sunhat', slot:'hat', name:'Sun Hat', price:1200, svg:`<ellipse cx="100" cy="72" rx="66" ry="13" fill="#e8c77a"/><path d="M70 72 Q70 40 100 40 Q130 40 130 72Z" fill="#f0d48f"/><rect x="70" y="60" width="60" height="9" fill="#e57373"/>`+flowerDot(124,64,7,'#fff')},
+  {id:'chef', slot:'hat', name:'Chef Hat', price:1500, svg:`<rect x="72" y="52" width="56" height="24" rx="3" fill="#fff" stroke="#ddd"/><circle cx="80" cy="44" r="15" fill="#fff" stroke="#ddd"/><circle cx="100" cy="34" r="18" fill="#fff" stroke="#ddd"/><circle cx="120" cy="44" r="15" fill="#fff" stroke="#ddd"/><rect x="73" y="50" width="54" height="12" fill="#fff"/>`},
+  {id:'santa', slot:'hat', name:'Santa Hat', price:2000, svg:`<path d="M60 80 Q66 34 108 32 Q140 34 152 64 L140 72 Q124 54 104 56 Q92 64 94 80Z" fill="#d32f2f"/><rect x="54" y="72" width="94" height="16" rx="8" fill="#fff"/><circle cx="150" cy="68" r="9" fill="#fff"/>`},
+  {id:'flowers', slot:'hat', name:'Flower Crown', price:3000, svg:[[62,76,'#f06292'],[74,66,'#ffb300'],[87,60,'#ab47bc'],[100,58,'#e91e63'],[113,60,'#42a5f5'],[126,66,'#ffb300'],[138,76,'#f06292']].map(([x,y,c],i)=>`<ellipse cx="${x+6}" cy="${y+4}" rx="7" ry="3" fill="#4caf50" transform="rotate(${i*25-70} ${x+6} ${y+4})"/>`+flowerDot(x,y,8,c)).join('')},
+  {id:'crown', slot:'hat', name:'Royal Crown', price:12000, svg:`<path d="M64 76 L64 42 L80 58 L100 30 L120 58 L136 42 L136 76Z" fill="#f6c445" stroke="#c9971c" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="64" r="6" fill="#e53935"/><circle cx="80" cy="68" r="4" fill="#42a5f5"/><circle cx="120" cy="68" r="4" fill="#43a047"/><circle cx="100" cy="30" r="4" fill="#fff"/>`},
+  // glasses
+  {id:'round', slot:'eyes', name:'Round Glasses', price:600, svg:`<g fill="rgba(200,230,255,.25)" stroke="#333" stroke-width="3"><circle cx="85" cy="104" r="13"/><circle cx="115" cy="104" r="13"/></g><path d="M98 102 Q100 98 102 102 M72 102 L58 98 M128 102 L142 98" stroke="#333" stroke-width="3" fill="none"/>`},
+  {id:'reading', slot:'eyes', name:'Reading Glasses', price:700, svg:`<path d="M71 106 h28 a14 10 0 0 1 -28 0Z M101 106 h28 a14 10 0 0 1 -28 0Z" fill="rgba(200,230,255,.3)" stroke="#8d5a22" stroke-width="2.5"/><path d="M99 106 h2 M71 106 L58 102 M129 106 L142 102" stroke="#8d5a22" stroke-width="2.5"/>`},
+  {id:'stars', slot:'eyes', name:'Star Glasses', price:1500, svg:[85,115].map(x=>`<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(k=>{const r=k%2?7:16,a=k*Math.PI/5-Math.PI/2;return (x+Math.cos(a)*r).toFixed(1)+','+(104+Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="#ffd54f" stroke="#f57f17" stroke-width="2" opacity=".95"/>`).join('')+`<path d="M98 102 h4" stroke="#f57f17" stroke-width="3"/>`},
+  {id:'hearts', slot:'eyes', name:'Heart Shades', price:2500, svg:[85,115].map(x=>`<path d="M${x} 116 C${x-18} 104 ${x-14} 90 ${x} 98 C${x+14} 90 ${x+18} 104 ${x} 116Z" fill="#e91e63" opacity=".9" stroke="#ad1457" stroke-width="2"/>`).join('')+`<path d="M97 100 h6" stroke="#ad1457" stroke-width="3"/>`},
+  // neck
+  {id:'bowtie', slot:'neck', name:'Bow Tie', price:500, svg:`<path d="M100 136 L82 126 L82 146Z M100 136 L118 126 L118 146Z" fill="#d32f2f"/><circle cx="100" cy="136" r="5" fill="#b71c1c"/>`},
+  {id:'scarf', slot:'neck', name:'Cozy Scarf', price:900, svg:`<path d="M54 128 Q100 148 146 128 L146 142 Q100 162 54 142Z" fill="#3f8fd2"/><path d="M70 136 l6 4 M90 142 l6 2 M110 142 l6 -2 M130 136 l6 -4" stroke="#fff" stroke-width="4"/><rect x="116" y="140" width="16" height="44" rx="4" fill="#3f8fd2" transform="rotate(-10 116 140)"/><path d="M120 176 l14 -2" stroke="#fff" stroke-width="4"/>`},
+  {id:'lei', slot:'neck', name:'Flower Lei', price:1800, svg:Array.from({length:9},(_,i)=>{const t=i/8,x=60+t*80,y=132+Math.sin(t*Math.PI)*14;return flowerDot(x,y,7,['#f06292','#ffb300','#ab47bc'][i%3])}).join('')},
+  {id:'pearls', slot:'neck', name:'Pearl Necklace', price:2500, svg:Array.from({length:13},(_,i)=>{const t=i/12,x=64+t*72,y=132+Math.sin(t*Math.PI)*15;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="#fdfbf2" stroke="#d6cfb8"/>`}).join('')},
+  // hold
+  {id:'book', slot:'hold', name:'A Good Book', price:700, svg:`<g transform="rotate(-12 160 160)"><rect x="140" y="140" width="40" height="48" rx="3" fill="#6a4c93"/><rect x="144" y="144" width="34" height="40" fill="#fdf6e3"/><rect x="140" y="140" width="6" height="48" fill="#4a2f73"/><path d="M152 156 h20 M152 164 h16 M152 172 h18" stroke="#c9b8a0" stroke-width="2"/></g>`},
+  {id:'coffee', slot:'hold', name:'$1 Iced Coffee', price:1000, svg:`<path d="M146 134 L176 134 L172 190 L150 190Z" fill="rgba(255,255,255,.75)" stroke="#aaa" stroke-width="1.5"/><path d="M148 150 L174 150 L172 190 L150 190Z" fill="#a0673d"/><rect x="152" y="154" width="8" height="8" fill="#e8f4ff" opacity=".8"/><rect x="162" y="160" width="8" height="8" fill="#e8f4ff" opacity=".8"/><rect x="144" y="130" width="34" height="6" rx="3" fill="#fff" stroke="#aaa"/><path d="M164 132 L170 108" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>`},
+  {id:'tulips', slot:'hold', name:'Tulip Bouquet', price:1500, svg:`<path d="M160 196 L152 150 M160 196 L162 146 M160 196 L172 152" stroke="#2f7d45" stroke-width="3"/>`+[[152,146,'#e53935'],[162,140,'#f06292'],[172,148,'#ffca28']].map(([x,y,c])=>`<path d="M${x-6} ${y} Q${x-7} ${y-12} ${x} ${y-14} Q${x+7} ${y-12} ${x+6} ${y}Z" fill="${c}"/>`).join('')+`<path d="M150 176 L170 176 L164 196 L156 196Z" fill="#fff" stroke="#e0cfa9"/>`},
+  {id:'marg', slot:'hold', name:"4 O'Clock Marg", price:2000, svg:`<path d="M138 134 L184 134 L166 160 L156 160Z" fill="#c8f08a" stroke="#9ccc65" stroke-width="2"/><path d="M138 134 L184 134" stroke="#fff" stroke-width="4" stroke-dasharray="2 2"/><path d="M161 160 V188 M150 190 H172" stroke="#9ccc65" stroke-width="3"/><circle cx="182" cy="134" r="8" fill="#9ccc65"/><circle cx="182" cy="134" r="5" fill="#dcedc8"/>`},
+  {id:'tile', slot:'hold', name:'Lucky Tile', price:3000, svg:`<g transform="rotate(10 162 164)"><rect x="144" y="140" width="38" height="48" rx="6" fill="#2f8a57"/><rect x="144" y="138" width="36" height="46" rx="6" fill="#fdfaf1"/><circle cx="162" cy="161" r="11" fill="none" stroke="#c0392b" stroke-width="4"/><circle cx="162" cy="161" r="4" fill="#c0392b"/></g>`},
+  // outfits
+  {id:'bib', slot:'body', name:'5K Race Bib', price:1200, svg:`<rect x="78" y="156" width="44" height="34" rx="3" fill="#fff" stroke="#bbb"/><rect x="78" y="156" width="44" height="8" fill="#1e88e5"/><text x="100" y="184" text-anchor="middle" font-size="16" font-weight="900" fill="#222" font-family="Arial">5K</text><circle cx="82" cy="168" r="1.8" fill="#999"/><circle cx="118" cy="168" r="1.8" fill="#999"/>`},
+  {id:'sweater', slot:'body', name:'Cozy Sweater', price:2000, svg:`<path d="M42 140 Q100 128 158 140 L162 198 Q100 222 38 198Z" fill="#e57373"/>`+[150,166,182].map(y=>`<path d="M48 ${y} q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`).join('')+`<path d="M60 140 Q100 152 140 140" stroke="#c62828" stroke-width="6" fill="none"/>`},
+  {id:'holiday', slot:'body', name:'Holiday Sweater', price:3500, svg:`<path d="M42 140 Q100 128 158 140 L162 198 Q100 222 38 198Z" fill="#2e7d32"/><path d="M100 150 L84 190 L116 190Z" fill="#a5d6a7"/><circle cx="100" cy="148" r="4" fill="#ffd54f"/>`+[[92,170,'#e53935'],[106,178,'#42a5f5'],[96,184,'#ffd54f']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')+`<path d="M44 196 h112" stroke="#fff" stroke-width="5" stroke-dasharray="6 6"/>`},
+  {id:'tutu', slot:'body', name:'Tutu', price:4000, svg:[0,1,2].map(k=>`<path d="M${44-k*4} ${184+k*6} ${Array.from({length:10},()=>`q${6+k} ${10-k*2} ${12+k} 0`).join(' ')}" fill="${['#f8bbd0','#f48fb1','#f06292'][k]}" opacity=".95"/>`).join('')+`<rect x="58" y="178" width="84" height="8" rx="4" fill="#ec407a"/>`}
+];
+const itemById = id => ITEMS.find(i=>i.id===id);
+const PENG_LINES=["You've got this, Beth! 💪",'I love my {item}!','Do you like my {item}?','One more level? 🥺',"You're so good at this!",'I choose you! 💛','Waddle waddle 🐧',"Is it 4 o'clock yet?","How's your book going?",'You look great today!','Proud of you!','*happy flapping*'];
+function pengSVG(wear, extra=''){
+  const L=slot=>wear[slot] ? (itemById(wear[slot])||{svg:''}).svg : '';
+  return `<svg class="peng${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">${L('bg')}<ellipse cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
+  <g class="pbody"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/>
+  <ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/>${L('body')}
+  <ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>
+  <circle cx="84" cy="106" r="22" fill="#fbf7ee"/><circle cx="116" cy="106" r="22" fill="#fbf7ee"/><ellipse cx="100" cy="122" rx="26" ry="14" fill="#fbf7ee"/>
+  <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/></g>
+  <ellipse cx="70" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/><ellipse cx="130" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/>
+  <path d="M91 116 Q100 111 109 116 Q100 127 91 116Z" fill="#f5a623"/>${L('neck')}${L('eyes')}${L('hat')}${L('hold')}</g></svg>`;
+}
+const P = () => stats.penguin;
+let cTab='hat', tryOn=null, bubbleT=null;
+function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet'); setTimeout(()=>pengSay(`Hi Beth! ${pick(['Want to play dress-up?','I missed you!','Look at me! 🐧'])}`), 300) }
+function wearing(){ const w=Object.assign({}, P().wear); if(tryOn) w[itemById(tryOn).slot]=tryOn; return w }
+function renderCloset(){
+  const pg=P();
+  $('#cName').textContent=pg.name+' ✏️';
+  $('#cStars').textContent='⭐ '+num(stats.stars);
+  $('#cPeng').innerHTML=pengSVG(wearing());
+  $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
+  $('#cGrid').innerHTML=ITEMS.filter(i=>i.slot===cTab).map(i=>{
+    const own=pg.owned.includes(i.id), on=pg.wear[i.slot]===i.id, w={}; w[i.slot]=i.id;
+    return `<button class="cItem${own?' owned':''}${on?' wearing':''}${tryOn===i.id?' trying':''}${!own&&i.price>stats.stars?' poor':''}" data-id="${i.id}">${pengSVG(w)}<b>${i.name}</b><span class="pr">${on?'Wearing':own?'Owned':'⭐ '+num(i.price)}</span></button>`;
+  }).join('');
+  const a=$('#cAction');
+  if(tryOn){ const it=itemById(tryOn), ok=stats.stars>=it.price;
+    a.innerHTML=ok ? `<button class="btn" id="cBuy">Buy ${it.name} for ⭐ ${num(it.price)}</button>`
+      : `<span>Trying on the ${it.name}. ${num(it.price-stats.stars)} more stars to go!</span>`;
+    const b=$('#cBuy'); if(b) b.onclick=()=>buyItem(it);
+  } else a.innerHTML=`<span style="opacity:.7">Tap anything to try it on. Tap your own things to wear or take off.</span>`;
+}
+function buyItem(it){
+  if(stats.stars<it.price) return;
+  stats.stars-=it.price; P().owned.push(it.id); P().wear[it.slot]=it.id; tryOn=null;
+  const fresh=checkTrophies(); saveStats(); renderCloset(); render();
+  const pe=$('#cPeng svg'); if(pe) pe.classList.add('happy');
+  confetti(50); sfx.win(); pengSay(pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${it.name.toLowerCase()} ever!`]));
+  fresh.forEach(t=>setTimeout(()=>toast(`${t.icon} Trophy: ${t.name}`), 1200));
+}
+function pengSay(txt){
+  const on=Object.values(P().wear).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
+  if(txt.includes('{item}')) txt = on.length ? txt.replace('{item}', pick(on).name.toLowerCase()) : "You're the best, Beth!";
+  const b=$('#cBubble'); b.textContent=txt; b.classList.add('show');
+  clearTimeout(bubbleT); bubbleT=setTimeout(()=>b.classList.remove('show'), 2600);
+}
+$('#cTabs').addEventListener('click', e=>{ const b=e.target.closest('.cTab'); if(!b) return; cTab=b.dataset.k; renderCloset(); tone(700,0.05,'triangle',0.06) });
+$('#cGrid').addEventListener('click', e=>{
+  const b=e.target.closest('.cItem'); if(!b) return; const it=itemById(b.dataset.id), pg=P();
+  if(pg.owned.includes(it.id)){ pg.wear[it.slot] = pg.wear[it.slot]===it.id ? null : it.id; tryOn=null; checkTrophies(); saveStats(); render();
+    if(pg.wear[it.slot]) pengSay(pick(['Ooh, this one!','Looking good!',`Do you like my ${it.name.toLowerCase()}?`])) }
+  else tryOn = tryOn===it.id ? null : it.id;
+  renderCloset(); tone(880,0.05,'triangle',0.06);
+});
+$('#cPeng').addEventListener('click', ()=>{ const s=$('#cPeng svg'); s.classList.remove('happy'); void s.getBoundingClientRect(); s.classList.add('happy');
+  tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); pengSay(pick(PENG_LINES)) });
+$('#cName').addEventListener('click', ()=>{ const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
+$('#closetBtn').addEventListener('click', openCloset);
+// The footer button shows the penguin in its current outfit (without the background).
+let pengBtnKey='';
+function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w); if(k===pengBtnKey) return; pengBtnKey=k; $('#pengBtnIcon').innerHTML=pengSVG(w) }
+// The priciest thing she could buy right now, for a nudge on the win screen.
+function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars).sort((a,b)=>b.price-a.price)[0] }
+
 let wheelRot=0, spinning=false, spun=false;
 function drawWheel(){
   const seg=360/PRIZES.length, pt=(a,rr)=>[(Math.sin(a*Math.PI/180)*rr).toFixed(2),(-Math.cos(a*Math.PI/180)*rr).toFixed(2)];
@@ -2266,6 +2425,9 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkFo
 
 /* ---------- start ---------- */
 $('#tileDefs').innerHTML=TILE_DEFS;
+// Every player gets a penguin with a free red beanie.
+const newPenguin = !stats.penguin;
+if(newPenguin){ stats.penguin={name:'Waddles', owned:['beanie'], wear:{hat:'beanie'}}; saveStats() }
 applyScene();
 (function start(){
   const saved=store.get('mfb.game', null);
@@ -2292,6 +2454,12 @@ applyScene();
       <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
     setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
   } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
+  if(newPenguin){
+    pendingNotices.push({html:`<div class="scenebig" style="background:linear-gradient(#e8f4ff,#cfe6f7)">${pengSVG({hat:'beanie'},' happy')}</div><h2>Meet Waddles!</h2>
+      <p>This little penguin is yours. Spend your stars on hats, glasses, outfits, and cozy places in the <b>Closet</b> (bottom right).</p><p>Here's a free beanie to start! 🧣</p>`, btn:'Hi Waddles! 🐧', after:()=>setTimeout(openCloset, 60)});
+    // The level's entry screen comes back once the closet is closed (showEntry waits while anything is open).
+    if(stats.welcomed && !firstTime) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
+  }
 })();
 </script>
 </body>

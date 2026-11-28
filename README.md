@@ -29,6 +29,7 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Hot tiles:** on about half the levels from CHILL up, one pair glows hot; clear both within a move countdown for bonus stars.
 - **Call it:** bet stars on the entry screen that you'll finish with no Hint, Shuffle, or Undo. Pays x1.5 (EZ PZ) to x5 (UNBEATABLE).
 - **Lightning rounds:** about 1 in 3 EZ PZ and CHILL levels have a clock; beat it for bonus stars per second left.
+- **Penguin closet:** spend stars on 30 items (hats, glasses, neckwear, things to hold, outfits, places) for Waddles the penguin, with try-on before buying. Waddles shows up on the win screen in today's outfit.
 - **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
 - **Personal records:** every win is saved on her phone, and the win screen shows a real comparison with her own history (new personal bests per board, top-3 times, faster than X% of her games, best combo ever). The Trophy Room lists her best time on each board.
 - **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels
