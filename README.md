@@ -18,7 +18,11 @@ Every board is dealt so it can always be cleared.
 - 13 layouts, from a 32-tile Little Garden up to the 130-tile Great Pyramid (Heart, Bridge, Butterfly, Fortress, Lantern, Stairway, and more)
 - Big, high-contrast tiles with corner numbers
 - Options: sound, vibration, tray on or off, auto complete, shade locked tiles, jokers wild, and three table colors
-- Remembers her game and level between visits
+- **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "faster than X% of players" line (measured against a built-in benchmark pace)
+- **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
+- **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
+- **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels
+- Remembers her game, level, and progress between visits
 - No ads, no timers, no clutter
 
 ## Running it

@@ -15,8 +15,6 @@
   --gold:#ffd166; --go:#2e8b3e; --go2:#1f6b2c;
   --tile-face:#fdfaf1; --tile-base:#e2d9c0; --tile-edge:#2f8a57;
 }
-body[data-theme="sapphire"]{ --felt1:#2a5a9a; --felt2:#0f2547; --tile-edge:#2f5fa8; }
-body[data-theme="plum"]{ --felt1:#8a3a5c; --felt2:#3a1426; --tile-edge:#9a3a5c; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
 body{
@@ -100,19 +98,85 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 .howto .love{text-align:center;font-style:italic;opacity:.8;margin-top:16px}
 
 #win .panel{background:linear-gradient(#2a1a0c,#160c05);color:#fbe7c0;box-shadow:0 0 0 3px #a3743a,0 12px 30px rgba(0,0,0,.6);text-align:center}
-#win h2{font-size:44px;color:var(--gold);text-shadow:0 0 18px rgba(255,190,80,.6);margin:6px 0 16px}
+#win h2{font-size:40px;color:var(--gold);text-shadow:0 0 18px rgba(255,190,80,.6);margin:0 0 10px}
+#win .bloom{height:54px}
+#win .panel{padding-top:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .stat{border:1px solid #6b4a24;border-radius:10px;background:rgba(255,255,255,.04);padding:8px 4px}
 .stat b{display:block;font-size:28px;color:#fff4d8}
 .stat span{font-size:15px}
 #winMsg{font-size:18px;margin:0 0 20px;line-height:1.4}
 .bloom{width:110px;height:80px;margin:0 auto}
+
+/* Scenes */
+#scenery{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#scenery svg{width:100%;height:100%;display:block}
+#app{z-index:1}
+.fall{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-60px) rotate(0deg)}to{transform:translateY(860px) rotate(320deg)}}
+.twinkle{animation:twinkle 2.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15}to{opacity:.95}}
+.sway{animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
+
+/* Header extras */
+.hleft{display:flex;gap:6px}
+.round{position:relative}
+.round.sm{width:44px;height:44px}
+.round.sm svg{width:24px;height:24px}
+.dot{position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px var(--wood2);display:none}
+.dot.on{display:block}
+
+/* Praise and rewards */
+.praise{position:fixed;left:50%;top:42%;font-size:46px;font-weight:900;color:var(--gold);white-space:nowrap;
+  text-shadow:0 3px 0 #7a3f1d,0 0 24px rgba(255,200,80,.8);pointer-events:none;z-index:20001;animation:praise 1.2s ease-out forwards}
+@keyframes praise{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+  70%{transform:translate(-50%,-55%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:30001;pointer-events:none;border-radius:2px;animation:cf 2.8s ease-in forwards}
+@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.beat{display:inline-block;background:linear-gradient(#ffe08a,#f3b63a);color:#4a2408;font-weight:900;font-size:19px;padding:8px 16px;border-radius:20px;margin:0 0 14px;box-shadow:0 3px 0 #a3743a}
+.rank{font-size:16px;margin:-4px 0 14px;color:#f3d9a6}
+.rank b{color:#fff4d8}
+.note{background:var(--cream);color:var(--ink);border-radius:14px;padding:14px 16px;margin:0 0 14px;text-align:left;font-size:19px;line-height:1.35;font-weight:700}
+.note small{display:block;text-align:right;font-weight:600;font-style:italic;margin-top:6px;opacity:.75;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.chips:empty{display:none}
+.chip{background:#3a2610;border:1px solid #a3743a;border-radius:16px;padding:6px 12px;font-size:15px;font-weight:700;color:#ffe08a}
+.prog{margin:0 0 16px;font-size:16px}
+.bar{height:14px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px;border:1px solid #6b4a24}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#f39c34);border-radius:8px;transition:width 1s ease-out}
+.trophies{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.trophy{background:#fff6e6;border-radius:12px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.3}
+.trophy .ic{font-size:34px;line-height:1.15}
+.trophy b{display:block;font-size:16px;margin:2px 0}
+.trophy .when{font-size:12px;opacity:.7;margin-top:4px}
+.trophy.locked{opacity:.6}
+.trophy.locked .ic{filter:grayscale(1);opacity:.6}
+.trophy .bar{border-color:#d8c3a0;background:#eadbc0;height:8px}
+.summary{text-align:center;font-size:16px;margin:-6px 0 12px;line-height:1.5}
+#wheelWrap{position:relative;width:290px;height:290px;max-width:76vw;max-height:76vw;margin:4px auto 14px}
+#wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.75,.15,1)}
+#wheelWrap .pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #d9533b;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));z-index:2}
+#prizeMsg{font-size:21px;font-weight:800;text-align:center;min-height:30px;margin:0 0 14px;line-height:1.35}
+.center{text-align:center}
+.center p{font-size:18px;line-height:1.4;margin:0 0 14px}
+.big-num{font-size:44px;font-weight:900;line-height:1.1}
+.scenebig{width:150px;height:150px;border-radius:50%;margin:6px auto 14px;overflow:hidden;box-shadow:0 0 0 5px var(--gold),0 6px 20px rgba(0,0,0,.4)}
+.scenebig svg{width:100%;height:100%}
+.swatches{flex-wrap:wrap;justify-content:flex-end;max-width:240px}
+.swatch.lock{opacity:.3;cursor:default}
+.stack{display:flex;flex-direction:column;gap:10px}
 </style>
 </head>
-<body data-theme="jade">
+<body>
+<div id="scenery"></div>
 <div id="app">
   <header>
-    <div class="spacer"></div>
+    <div class="hleft">
+      <button class="round sm" id="trophyBtn" aria-label="Trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg></button>
+      <button class="round sm" id="dailyBtn" aria-label="Daily Challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke="none"/></svg><span class="dot" id="dailyDot"></span></button>
+    </div>
     <div class="title"><span id="levelLabel">Level 1</span><small id="tilesLeft">&nbsp;</small></div>
     <button class="round" id="menuBtn" aria-label="Options">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
@@ -133,7 +197,7 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
   <button class="close" data-close>&times;</button>
   <h2>Options</h2>
   <div id="optRows"></div>
-  <div class="row">Color<div class="swatches" id="swatches"></div></div>
+  <div class="row"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
@@ -169,20 +233,54 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
     <ellipse rx="9" ry="20" fill="#f7b955" transform="rotate(70) translate(0,-14)"/>
   </g></svg>
   <h2 id="winTitle">Wonderful!</h2>
+  <div class="beat" id="beat"></div>
   <div class="stats">
     <div class="stat"><span>Time</span><b id="stTime">0:00</b></div>
-    <div class="stat"><span>Matches</span><b id="stMatches">0</b></div>
+    <div class="stat"><span>Stars</span><b id="stStars">0</b></div>
     <div class="stat"><span>Best Combo</span><b id="stCombo">0</b></div>
   </div>
+  <p class="rank" id="rankLine"></p>
+  <div class="note" id="note"></div>
+  <div class="chips" id="winChips"></div>
   <p id="winMsg"></p>
+  <div class="prog" id="sceneProg"></div>
   <button class="btn big" id="nextBtn">Level 2</button>
+</div></div>
+
+<div class="overlay" id="daily"><div class="panel center">
+  <button class="close" data-close>&times;</button>
+  <h2>Daily Challenge</h2>
+  <div id="dailyBody"></div>
+</div></div>
+
+<div class="overlay" id="spin"><div class="panel center">
+  <h2>Prize Wheel</h2>
+  <div id="wheelWrap"><div class="pin"></div><svg id="wheel" viewBox="-150 -150 300 300"></svg></div>
+  <div id="prizeMsg">Tap Spin to win a prize!</div>
+  <button class="btn big" id="spinBtn">Spin!</button>
+</div></div>
+
+<div class="overlay" id="trophyRoom"><div class="panel">
+  <button class="close" data-close>&times;</button>
+  <h2>Trophy Room</h2>
+  <div class="summary" id="trophySummary"></div>
+  <div class="trophies" id="trophyGrid"></div>
+</div></div>
+
+<div class="overlay" id="notice"><div class="panel center">
+  <div id="noticeBody"></div>
+  <button class="btn big" id="noticeBtn">OK</button>
 </div></div>
 
 <script>
 "use strict";
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const rand = n => Math.floor(Math.random() * n);
+// RNG is swapped for a seeded one while dealing the Daily Challenge, so everyone gets the same puzzle each day.
+let RNG = Math.random;
+const rand = n => Math.floor(RNG() * n);
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296 } }
+function hashStr(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619) } return h>>>0 }
 const pick = a => a[rand(a.length)];
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]} return a }
 const store = {
@@ -191,10 +289,150 @@ const store = {
 };
 
 const settings = Object.assign(
-  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:true, jokersWild:true, theme:'jade'},
+  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:true, jokersWild:true, scene:null},
   store.get('mfb.settings', {})
 );
 function saveSettings(){ store.set('mfb.settings', settings) }
+
+/* ---------- progress that carries across games ---------- */
+const stats = Object.assign({
+  wins:0, dailyWins:0, streak:0, bestStreak:0, lastDaily:'', stars:0, bestCombo:0, perfect:0, noHelp:0,
+  tilesCleared:0, jokerMagic:0, spins:0, jackpots:0, sceneBoost:0, golden:0, night:0, early:0, pyramid:0,
+  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false
+}, store.get('mfb.stats', {}));
+function saveStats(){ store.set('mfb.stats', stats) }
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
+const dayDiff = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const num = n => Math.round(n).toLocaleString();
+
+/* ---------- notes from Lukas (one after each win) ---------- */
+const NOTES = [
+  "I choose you. Every level, every day.",
+  "Look at you go bb. I'm so proud of you",
+  "Level {level}?? You're unstoppable baby",
+  "Smart AND hot. Not fair to the tiles",
+  "ilybb. Go treat yourself to a $1 iced coffee",
+  "That was fast. Are you even trying lol",
+  "You make it look easy bb",
+  "Book in your ears, tiles on the screen. Perfect night",
+  "Okay show off 😎",
+  "Another one down. I love you so much",
+  "You're my whole world and the best thing in my life. Also very good at mahjong",
+  "Proud of you for powering through that one",
+  "Feed the beast. Next level",
+  "You ARE the magic bb",
+  "I choose you. I will always choose you",
+  "That board didn't stand a chance",
+  "Hi beautiful. Nice work",
+  "4 o'clock margs are on me for that one",
+  "Best mom, best wife, best mahjong player. It's honestly a lot",
+  "Faster than your 5k pace lol",
+  "Take your time bb, I'm not going anywhere",
+  "You're never losing me. Or this game apparently",
+  "Somebody's on a roll",
+  "Ahhh!!! That's amazing bb",
+  "I love you and I'm so proud of you",
+  "Level {level} done. Only like a million more to go",
+  "Every time you win I fall a little more in love. Weird but true",
+  "That's my wife 😘",
+  "Good instincts baby",
+  "You were right. You're always right. It's annoying",
+  "Okay now go rest, you deserve it",
+  "All in with you bb. Always",
+  "Pretty sure the tiles are scared of you",
+  "Clean board. Love you",
+  "Your book can wait. One more level?",
+  "You crushed that bb",
+  "Couldn't be prouder of you",
+  "Just thinking about you and how amazing you are",
+  "Yay!! Okay that was impressive",
+  "I choose you baby"
+];
+// Rarer, sweeter notes that come from the Prize Wheel.
+const LOVE_NOTES = [
+  "You are and always have been the love of my life. I choose you, every single day.",
+  "I feel so truly seen by you. Thank you for loving me the way you do.",
+  "You ARE the magic bb. At Christmas, in our house, in everything.",
+  "Just thinking about everything you do and how amazing of a wife and mother you are.",
+  "You're never going to lose me. I'm all in, always.",
+  "Life is so much more than I could have wished for, and it's because of you.",
+  "Thanks for being so smart and hot. It's easy to agree with you when you're right.",
+  "I love you so much baby. Now go get that $1 iced coffee, you earned it."
+];
+function nextNote(level){
+  if(!stats.noteQueue.length) stats.noteQueue = shuffle(NOTES.map((_,i)=>i));
+  return NOTES[stats.noteQueue.pop()].replace('{level}', num(level));
+}
+
+/* ---------- ranks (by total stars) ---------- */
+const RANKS = [
+  [0,'Rising Star',50], [2000,'Tile Talent',30], [6000,'Mahjong Maven',15], [15000,'Jade Master',8],
+  [35000,'Grandmaster',3], [75000,'Living Legend',1], [150000,'Mahjong Royalty',0.1]
+];
+const rankIdx = st => RANKS.reduce((a,r,i)=>st>=r[0]?i:a, 0);
+
+/* ---------- scenes (backgrounds she unlocks by winning) ---------- */
+const SCENES = [
+  {id:'jade',    name:'Jade Garden',     need:0,   f1:'#1b7a55', f2:'#0b3d2c', edge:'#2f8a57', deco:'leaves'},
+  {id:'lotus',   name:'Lotus Pond',      need:5,   f1:'#1f8a84', f2:'#06343a', edge:'#2a8f8a', deco:'lotus'},
+  {id:'blossom', name:'Cherry Blossom',  need:12,  f1:'#b45c80', f2:'#3e1028', edge:'#b0507a', deco:'petals'},
+  {id:'golden',  name:'Golden Hour',     need:20,  f1:'#c98a34', f2:'#4a2008', edge:'#b8742a', deco:'sun'},
+  {id:'moon',    name:'Moonlit Night',   need:30,  f1:'#2c3e7a', f2:'#070b22', edge:'#3a4f9a', deco:'moon'},
+  {id:'sea',     name:'Sapphire Sea',    need:45,  f1:'#1f6fb0', f2:'#06223f', edge:'#2a6fb0', deco:'waves'},
+  {id:'maple',   name:'Autumn Maple',    need:60,  f1:'#b0521f', f2:'#3a1204', edge:'#a8501e', deco:'maple'},
+  {id:'xmas',    name:'Christmas Magic', need:80,  f1:'#a3202a', f2:'#1e0406', edge:'#1f7a3a', deco:'snow'},
+  {id:'aurora',  name:'Northern Lights', need:100, f1:'#1d5a5a', f2:'#0d0626', edge:'#5a3a9a', deco:'aurora'},
+  {id:'palace',  name:'Imperial Palace', need:150, f1:'#8f1c1c', f2:'#240303', edge:'#b8902a', deco:'lanterns'}
+];
+const sceneProgress = () => stats.wins + stats.sceneBoost;
+const unlockedScenes = () => SCENES.filter(sc=>sc.need<=sceneProgress());
+function currentScene(){ const un=unlockedScenes(); return un.find(sc=>sc.id===settings.scene) || un[un.length-1] }
+
+/* ---------- trophies ---------- */
+const TROPHIES = [
+  {id:'first',    icon:'🥇', name:'First Win',        desc:'Win your first game',                       goal:s=>[s.wins,1]},
+  {id:'w10',      icon:'🔟', name:'Getting Warm',     desc:'Win 10 games',                              goal:s=>[s.wins,10]},
+  {id:'w50',      icon:'🌟', name:'Tile Pro',         desc:'Win 50 games',                              goal:s=>[s.wins,50]},
+  {id:'w100',     icon:'💯', name:'Century',          desc:'Win 100 games',                             goal:s=>[s.wins,100]},
+  {id:'w250',     icon:'🚀', name:'Unstoppable',      desc:'Win 250 games',                             goal:s=>[s.wins,250]},
+  {id:'w500',     icon:'🏛️', name:'Hall of Fame',     desc:'Win 500 games',                             goal:s=>[s.wins,500]},
+  {id:'perfect',  icon:'💎', name:'Flawless',         desc:'Win without tapping a locked tile or using Undo', goal:s=>[s.perfect,1]},
+  {id:'nohelp',   icon:'🧠', name:'All Me',           desc:'Win without Hint, Shuffle, or Undo',        goal:s=>[s.noHelp,1]},
+  {id:'combo15',  icon:'🔥', name:'Combo Star',       desc:'Reach a 15 combo',                          goal:s=>[s.bestCombo,15]},
+  {id:'combo30',  icon:'👑', name:'Combo Queen',      desc:'Reach a 30 combo',                          goal:s=>[s.bestCombo,30]},
+  {id:'speed',    icon:'⚡', name:'Lightning Fingers', desc:'Clear a board at under 1.5 seconds per tile', goal:s=>[s.fastest>0&&s.fastest<1.5?1:0,1]},
+  {id:'pyramid',  icon:'🔺', name:'Pharaoh',          desc:'Clear the Great Pyramid',                   goal:s=>[s.pyramid,1]},
+  {id:'daily1',   icon:'📅', name:'Daily Delight',    desc:'Complete a Daily Challenge',                goal:s=>[s.dailyWins,1]},
+  {id:'streak7',  icon:'🗓️', name:'Week Streak',      desc:'Play the Daily Challenge 7 days in a row',  goal:s=>[s.bestStreak,7]},
+  {id:'streak30', icon:'🏆', name:'Month of Mahjong', desc:'Play the Daily Challenge 30 days in a row', goal:s=>[s.bestStreak,30]},
+  {id:'jackpot',  icon:'🎰', name:'Jackpot!',         desc:'Hit the jackpot on the Prize Wheel',        goal:s=>[s.jackpots,1]},
+  {id:'joker',    icon:'🃏', name:'Joker Magic',      desc:'Make the Joker magic happen',               goal:s=>[s.jokerMagic,1]},
+  {id:'night',    icon:'🦉', name:'Night Owl',        desc:'Win a game after 10 PM',                    goal:s=>[s.night,1]},
+  {id:'early',    icon:'🌅', name:'Early Bird',       desc:'Win a game before 7 AM',                    goal:s=>[s.early,1]},
+  {id:'scenes5',  icon:'🗺️', name:'World Traveler',   desc:'Unlock 5 scenes',                           goal:s=>[unlockedScenes().length,5]},
+  {id:'scenesAll',icon:'🌈', name:'Seen It All',      desc:'Unlock every scene',                        goal:s=>[unlockedScenes().length,SCENES.length]},
+  {id:'stars25k', icon:'⭐', name:'Star Collector',   desc:'Collect 25,000 stars',                      goal:s=>[s.stars,25000]},
+  {id:'tiles10k', icon:'🀄', name:'Tile Titan',       desc:'Clear 10,000 tiles',                        goal:s=>[s.tilesCleared,10000]},
+  {id:'lv1500',   icon:'🎯', name:'Level 1500',       desc:'Reach Level 1500',                          goal:s=>[s.maxLevel,1500]},
+  {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]}
+];
+function checkTrophies(){
+  const fresh=[];
+  TROPHIES.forEach(t=>{ const [c,g]=t.goal(stats); if(!stats.trophies[t.id] && c>=g){ stats.trophies[t.id]=today(); fresh.push(t) } });
+  return fresh;
+}
+
+/* ---------- Prize Wheel ---------- */
+const PRIZES = [
+  {label:'+100',   sub:'Stars',  type:'stars',   v:100,  w:3,   c:'#f2b632'},
+  {label:'Golden', sub:'Tiles',  type:'golden',  v:3,    w:2,   c:'#d98a2b'},
+  {label:'+250',   sub:'Stars',  type:'stars',   v:250,  w:2,   c:'#4caf5f'},
+  {label:'Love',   sub:'Note',   type:'note',            w:2,   c:'#e0668f'},
+  {label:'+50',    sub:'Stars',  type:'stars',   v:50,   w:3,   c:'#3f95d1'},
+  {label:'Scene',  sub:'Boost',  type:'boost',   v:3,    w:2,   c:'#8e5bc4'},
+  {label:'+500',   sub:'Stars',  type:'stars',   v:500,  w:1,   c:'#ef7d3a'},
+  {label:'JACKPOT',sub:'2,000',  type:'jackpot', v:2000, w:0.6, c:'#d63b3b'}
+];
 
 /* ---------- sound ---------- */
 let actx = null;
@@ -428,18 +666,42 @@ let U=20, minX=0, minY=0, maxZ=0, hintTimer=null;
 const byId = id => G.tiles[id];
 const boardTiles = () => G.tiles.filter(t=>t.where==='board');
 
-function newGame(level){
-  const L = layoutFor(level);
+function makeGame(L, extra){
   const tiles = L.pos.map((p,i)=>({id:i, x:p[0], y:p[1], z:p[2], face:'', where:'board'}));
   const assign = solveAssign(tiles, [], pairPool().slice(0, tiles.length/2));
   assign.forEach((f,t)=>{ t.face=f });
-  G = {level, layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, combo:0, bestCombo:0, lastMatchAt:0, matches:0, won:false};
-  history=[]; selected=null;
-  store.set('mfb.level', level);
-  save(); measure(); render();
-  toast(`Level ${level} · ${L.name}`);
+  G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
+    combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false}, extra);
+  history=[]; selected=null; applyScene();
 }
-function save(){ store.set('mfb.game', G) }
+function newGame(level){
+  const L = layoutFor(level);
+  makeGame(L, {level});
+  store.set('mfb.level', level);
+  stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
+  save(); measure(); render();
+  toast(`Level ${num(level)} · ${L.name}`);
+}
+// Daily Challenge: the same board all day, dealt from the date.
+function startDaily(fresh){
+  if(G && !G.daily) save();
+  const d=today(), saved=store.get('mfb.dailyGame', null), level=G ? G.level : START_LEVEL;
+  if(!fresh && saved && saved.daily===d && !saved.won){ G=saved; history=[]; selected=null }
+  else {
+    RNG=mulberry32(hashStr('beth-'+d));
+    const L=LAYOUTS[4 + rand(LAYOUTS.length-4)];
+    makeGame(L, {level, daily:d});
+    RNG=Math.random;
+  }
+  save(); measure(); render(); toast(`Daily Challenge · ${G.layout}`);
+}
+function resumeRegular(){
+  const saved=store.get('mfb.game', null);
+  if(saved && saved.tiles && !saved.won){ G=saved; history=[]; selected=null; measure(); render(); toast(`Back to Level ${num(G.level)}`) }
+  else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
+}
+function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
+function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
 function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
@@ -494,9 +756,10 @@ function render(){
     }
     tray.appendChild(slot);
   }
-  $('#levelLabel').textContent=`Level ${G.level}`;
+  $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
-  $('#tilesLeft').textContent=`${left} tiles left`;
+  $('#tilesLeft').textContent=`⭐ ${num(stats.stars)} · ${left} tiles left`;
+  $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
 const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
@@ -556,12 +819,15 @@ function resolveWild(pair){
 }
 function doMatch(pair){
   pair.forEach(p=>{ const el=anyEl(p.id); if(el) el.classList.add('vanish') });
-  if(resolveWild(pair)) setTimeout(()=>toast('Joker magic! The other Joker became a match.'), 250);
+  if(resolveWild(pair)){ stats.jokerMagic++; saveStats(); setTimeout(()=>toast('Joker magic! The other Joker became a match.'), 250) }
   sfx.match(); buzz(15);
   const now=Date.now();
   G.combo = now-G.lastMatchAt < 6000 ? G.combo+1 : 1;
   G.lastMatchAt=now; G.bestCombo=Math.max(G.bestCombo,G.combo); G.matches++;
-  if(G.combo>=3){ const el=anyEl(pair[1].id); if(el) floatText(`Combo ×${G.combo}`, el) }
+  if(PRAISE[G.combo]) praise(PRAISE[G.combo]);
+  else if(G.combo>=3){ const el=anyEl(pair[1].id); if(el) floatText(`Combo ×${G.combo}`, el) }
+  const left=G.tiles.filter(t=>t.where!=='gone').length-2;
+  if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; setTimeout(()=>toast(pick(['Halfway there! You\'re flying','Halfway done. Way ahead of the pack!','Halfway! Most players aren\'t this quick'])), 300) }
   setTimeout(()=>{
     pair.forEach(p=>{ p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
     busy=false; render(); save(); afterMove();
@@ -597,18 +863,246 @@ function runAuto(){
   };
   setTimeout(step, 250);
 }
+const PRAISE = {3:'Nice!',5:'Great!',8:'Amazing!',12:'Incredible!',16:'On fire! 🔥',20:'Unstoppable!',25:'Legendary!',30:'Mahjong Queen! 👑',40:'Untouchable!'};
+const WIN_TITLES = ['Wonderful!','Brilliant!','Beautiful!','Spectacular!','Magnificent!','Outstanding!','Well done, Beth!','Superb!','Flawless!','Incredible!'];
+// Speed compared with a built-in benchmark for a typical player (about 3.2 seconds per tile).
+function erf(x){ const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y }
+function fasterThan(spt){ const z=(Math.log(3.2)-Math.log(Math.max(spt,0.3)))/0.55; return Math.max(1,Math.min(99,Math.round(50*(1+erf(z/Math.SQRT2))))) }
+let pendingNotices=[], winNext=null;
 function win(){
-  G.won=true; save(); sfx.win(); buzz([30,60,30]);
-  const titles=['Wonderful!','Beautiful!','Brilliant!','Well done, Beth!','Splendid!','Lovely!'];
-  $('#winTitle').textContent=pick(titles);
+  G.won=true; save(); sfx.win(); buzz([30,60,30]); confetti();
+  const tiles=G.tiles.length, spt=G.elapsed/Math.max(1,tiles);
+  const perfect = G.lockedTaps===0 && G.undos===0;
+  const noHelp = !G.undos && !G.hints && !G.shuffles;
+  const mult = (G.daily?2:1) * (stats.golden>0?2:1);
+  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0));
+  const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
+  const newBest = stats.fastest>0 && spt<stats.fastest;
+  stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
+  if(perfect) stats.perfect++;
+  if(noHelp) stats.noHelp++;
+  if(stats.fastest===0 || spt<stats.fastest) stats.fastest=spt;
+  const hr=new Date().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
+  if(G.layout==='Great Pyramid') stats.pyramid++;
+  const wasGolden = stats.golden>0; if(wasGolden) stats.golden--;
+  let spinNow=false;
+  if(G.daily){
+    const d=today();
+    if(stats.lastDaily!==d){
+      stats.streak = stats.lastDaily && dayDiff(stats.lastDaily,d)===1 ? stats.streak+1 : 1;
+      stats.lastDaily=d; stats.dailyWins++; stats.bestStreak=Math.max(stats.bestStreak,stats.streak); spinNow=true;
+    }
+  } else stats.maxLevel=Math.max(stats.maxLevel, G.level+1);
+  const fresh=checkTrophies();
+  const newScenes=SCENES.filter(sc=>prevProg<sc.need && sc.need<=sceneProgress());
+  if(newScenes.length) settings.scene=null, saveSettings();
+  const note=nextNote(G.level);
+  saveStats();
+
+  const pct=fasterThan(spt);
+  $('#winTitle').textContent = perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
+  $('#beat').textContent = pct>=50 ? `Faster than ${pct}% of players!` : perfect ? 'More accurate than 9 out of 10 players!' : 'Better than average again!';
   $('#stTime').textContent=fmt(G.elapsed);
-  $('#stMatches').textContent=G.matches;
+  $('#stStars').textContent='+'+num(earned);
   $('#stCombo').textContent=G.bestCombo;
-  $('#winMsg').textContent = G.lockedTaps===0 && G.undos===0
-    ? 'You never tapped a locked tile, and every move counted!'
-    : `You cleared all the tiles on ${G.layout}.`;
-  $('#nextBtn').textContent=`Level ${G.level+1}`;
+  const r=RANKS[rankIdx(stats.stars)];
+  $('#rankLine').innerHTML=`Rank: <b>${r[1]}</b> · Top ${r[2]}% of players`;
+  const chips=[];
+  if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
+  if(newBest) chips.push('⏱️ New personal best!');
+  if(mult>1) chips.push(`✨ ${mult}× stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
+  if(perfect) chips.push('💎 Perfect game');
+  fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
+  if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
+  $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
+  $('#note').innerHTML=`“${note}”<small>Love, Lukas</small>`;
+  $('#winMsg').textContent = perfect ? 'You never tapped a locked tile, and every move counted!' : '';
+  $('#winMsg').style.display = perfect ? '' : 'none';
+  $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
+  setTimeout(()=>{ const i=$('#sceneProg .bar i'); if(i) i.style.width=i.dataset.to }, 600);
+  newScenes.forEach(sc=>pendingNotices.push(sceneNotice(sc)));
+  if(spinNow){ $('#nextBtn').textContent='Spin the Prize Wheel! 🎡'; winNext=()=>openSpin() }
+  else if(G.daily){ $('#nextBtn').textContent=`Back to Level ${num(G.level)}`; winNext=()=>showNotices(resumeRegular) }
+  else { $('#nextBtn').textContent=`Level ${num(G.level+1)}`; winNext=()=>showNotices(()=>newGame(G.level+1)) }
   setTimeout(()=>open('#win'), 400);
+}
+function sceneProgHTML(prev){
+  const p=sceneProgress(), next=SCENES.find(sc=>sc.need>p);
+  if(!next) return '👑 Every scene unlocked!';
+  const base=[...SCENES].reverse().find(sc=>sc.need<=p), span=next.need-base.need;
+  const from=Math.max(0,(prev-base.need)/span*100), to=(p-base.need)/span*100, left=next.need-p;
+  return `🖼️ ${left} more win${left>1?'s':''} to unlock <b>${next.name}</b><div class="bar"><i style="width:${from}%" data-to="${to}%"></i></div>`;
+}
+function sceneNotice(sc){
+  return {html:`<div class="scenebig" style="background:radial-gradient(ellipse at 30% 0%,${sc.f1},${sc.f2} 75%)"><svg viewBox="100 200 200 400" preserveAspectRatio="xMidYMid slice">${decorSVG(sc)}</svg></div>
+    <h2>New Scene Unlocked!</h2><p class="big-num" style="font-size:30px">${sc.name}</p><p>Your table just got a makeover. You can switch scenes any time in Options.</p>`,
+    btn:'Beautiful!', after:()=>{ applyScene(); confetti() }};
+}
+function showNotices(done){
+  closeAll();
+  const n=pendingNotices.shift();
+  if(!n){ done && done(); return }
+  $('#noticeBody').innerHTML=n.html; $('#noticeBtn').textContent=n.btn||'OK';
+  $('#noticeBtn').onclick=()=>{ $('#notice').classList.remove('open'); n.after && n.after(); showNotices(done) };
+  open('#notice');
+}
+function praise(txt){
+  const d=document.createElement('div'); d.className='praise'; d.textContent=txt;
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 1300);
+  tone(880,0.12,'sine',0.1); tone(1320,0.18,'sine',0.08,0.08);
+}
+function confetti(n=70){
+  const cols=['#ffd166','#ef476f','#06d6a0','#118ab2','#f78c6b','#c77dff','#ffffff'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='cf';
+    c.style.left=Math.random()*100+'vw'; c.style.background=pick(cols);
+    c.style.setProperty('--dx',(Math.random()*160-80)+'px'); c.style.setProperty('--r',(Math.random()*900-450)+'deg');
+    c.style.animationDelay=(Math.random()*0.6)+'s'; c.style.animationDuration=(2.2+Math.random()*1.4)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(), 4500);
+  }
+}
+
+/* ---------- scene artwork ---------- */
+function decorSVG(sc){
+  const r=mulberry32(hashStr(sc.id)), R=(a,b)=>a+r()*(b-a), W=400, H=800;
+  let g='';
+  const stars=(n,o)=>{ for(let i=0;i<n;i++) g+=`<circle class="twinkle" style="animation-delay:-${R(0,3).toFixed(2)}s" cx="${R(0,W)}" cy="${R(0,H*o)}" r="${R(0.8,2.2)}" fill="#fff"/>` };
+  const fallers=(n,shape)=>{ for(let i=0;i<n;i++){ const x=R(0,W), a=R(0,360); g+=`<g class="fall" style="animation-duration:${R(10,20).toFixed(1)}s;animation-delay:-${R(0,20).toFixed(1)}s">${shape(x,a,i)}</g>` } };
+  switch(sc.deco){
+    case 'leaves':
+      for(let i=0;i<18;i++){ const x=R(0,W), y=R(0,H), a=R(0,360), z=R(14,36); g+=`<ellipse cx="${x}" cy="${y}" rx="${z}" ry="${z*.38}" fill="#c8f5da" opacity=".08" transform="rotate(${a} ${x} ${y})"/>` }
+      break;
+    case 'lotus':
+      for(let i=0;i<12;i++){ const x=R(0,W), y=R(0,H), z=R(22,48), a=R(0,360); g+=`<path d="M${x} ${y} L${x+z} ${y-z*.25} A${z} ${z} 0 1 1 ${x+z} ${y+z*.25} Z" fill="#8fe0bd" opacity=".13" transform="rotate(${a} ${x} ${y})"/>` }
+      for(let i=0;i<6;i++){ const x=R(30,W-30), y=R(60,H-60); for(let k=0;k<6;k++) g+=`<ellipse cx="${x}" cy="${y-9}" rx="5" ry="12" fill="#ffb3cf" opacity=".28" transform="rotate(${k*60} ${x} ${y})"/>` }
+      break;
+    case 'petals':
+      g+=`<path d="M-10 60 C80 40 140 90 230 50 S360 20 420 40" stroke="#5a2a20" stroke-width="7" fill="none" opacity=".35"/>`;
+      for(let i=0;i<14;i++){ const x=R(0,W), y=R(20,90); g+=`<circle cx="${x}" cy="${y}" r="${R(8,16)}" fill="#ffc6da" opacity=".35"/>` }
+      fallers(24,(x,a)=>`<ellipse cx="${x}" cy="0" rx="6" ry="3.6" fill="#ffd1e1" opacity=".7" transform="rotate(${a} ${x} 0)"/>`);
+      break;
+    case 'sun':
+      g+=`<defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff2b0" stop-opacity=".75"/><stop offset=".5" stop-color="#ffc35a" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs>`;
+      g+=`<circle cx="320" cy="90" r="220" fill="url(#sunG)"/>`;
+      for(let i=0;i<14;i++){ const a=i*Math.PI/7; g+=`<line x1="${320+Math.cos(a)*70}" y1="${90+Math.sin(a)*70}" x2="${320+Math.cos(a)*260}" y2="${90+Math.sin(a)*260}" stroke="#ffe6a0" stroke-width="6" opacity=".07"/>` }
+      fallers(10,(x)=>`<circle cx="${x}" cy="0" r="2.5" fill="#fff0b8" opacity=".6"/>`);
+      break;
+    case 'moon':
+      stars(60,1);
+      g+=`<defs><mask id="moonM"><rect width="400" height="800" fill="#fff"/><circle cx="334" cy="102" r="42" fill="#000"/></mask></defs>`;
+      g+=`<circle cx="312" cy="118" r="48" fill="#fff6d6" opacity=".9" mask="url(#moonM)"/><circle cx="312" cy="118" r="90" fill="#fff6d6" opacity=".05"/>`;
+      break;
+    case 'waves':
+      for(let i=0;i<5;i++){ const y=560+i*55; g+=`<path class="sway" style="animation-delay:-${i*1.7}s" d="M-40 ${y} Q 30 ${y-24} 100 ${y} T 240 ${y} T 380 ${y} T 520 ${y} V 900 H -40 Z" fill="#9fd8ff" opacity="${.05+i*.02}"/>` }
+      for(let i=0;i<14;i++) g+=`<circle cx="${R(0,W)}" cy="${R(200,700)}" r="${R(3,9)}" fill="none" stroke="#cdeeff" opacity=".18"/>`;
+      break;
+    case 'maple':
+      fallers(18,(x,a,i)=>{ const c=['#ffb347','#ff7043','#ffd54f','#e65100'][i%4]; return `<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(k=>{const rr=k%2?5:13, an=k*Math.PI/5-Math.PI/2; return (x+Math.cos(an)*rr).toFixed(1)+','+(Math.sin(an)*rr).toFixed(1)}).join(' ')}" fill="${c}" opacity=".6" transform="rotate(${a} ${x} 0)"/>` });
+      break;
+    case 'snow':
+      g+=`<path d="M-10 30 Q 100 90 200 40 T 410 40" stroke="#2a1a10" stroke-width="2" fill="none" opacity=".6"/>`;
+      for(let i=0;i<16;i++){ const t=i/15, x=-10+t*420, y=30+Math.sin(t*Math.PI*2)*-18+18; g+=`<circle class="twinkle" style="animation-delay:-${(i%4)*.6}s" cx="${x}" cy="${y+8}" r="5" fill="${['#ff5252','#ffd740','#69f0ae','#40c4ff'][i%4]}"/>` }
+      fallers(40,(x)=>`<circle cx="${x}" cy="0" r="${R(1.5,4).toFixed(1)}" fill="#fff" opacity=".8"/>`);
+      break;
+    case 'aurora':
+      stars(50,.8);
+      g+=`<defs><linearGradient id="auG" x1="0" x2="1"><stop offset="0" stop-color="#3cffb0" stop-opacity="0"/><stop offset=".5" stop-color="#3cffb0" stop-opacity=".35"/><stop offset="1" stop-color="#b06bff" stop-opacity="0"/></linearGradient><filter id="auB"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
+      for(let i=0;i<3;i++){ const y=120+i*90; g+=`<path class="sway" style="animation-delay:-${i*3}s" filter="url(#auB)" d="M-60 ${y} C 80 ${y-90} 200 ${y+70} 460 ${y-40} L 460 ${y+30} C 200 ${y+120} 80 ${y-20} -60 ${y+60} Z" fill="url(#auG)"/>` }
+      break;
+    case 'lanterns':
+      for(let i=0;i<5;i++){ const x=40+i*80, y=70+(i%2)*50; g+=`<line x1="${x}" y1="0" x2="${x}" y2="${y-26}" stroke="#e0b050" stroke-width="2" opacity=".6"/>
+        <circle cx="${x}" cy="${y}" r="46" fill="#ff8a3a" opacity=".12"/><ellipse cx="${x}" cy="${y}" rx="24" ry="28" fill="#d8262a" opacity=".85"/>
+        <rect x="${x-10}" y="${y-31}" width="20" height="6" fill="#e0b050"/><rect x="${x-10}" y="${y+25}" width="20" height="6" fill="#e0b050"/>
+        <line x1="${x}" y1="${y+31}" x2="${x}" y2="${y+50}" stroke="#e0b050" stroke-width="2"/>` }
+      for(let i=0;i<20;i++) g+=`<circle cx="${R(0,W)}" cy="${R(250,H)}" r="${R(10,26)}" fill="none" stroke="#e0b050" opacity=".07" stroke-width="3"/>`;
+      break;
+  }
+  return g;
+}
+let shownDeco=null;
+function applyScene(){
+  const sc=currentScene(), b=document.body.style;
+  b.setProperty('--felt1', sc.f1); b.setProperty('--felt2', sc.f2);
+  b.setProperty('--tile-edge', stats.golden>0 ? '#c9971c' : sc.edge);
+  document.body.classList.toggle('golden', stats.golden>0);
+  if(shownDeco!==sc.id){ $('#scenery').innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${decorSVG(sc)}</svg>`; shownDeco=sc.id }
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=sc.f2;
+}
+
+/* ---------- Daily Challenge screen ---------- */
+function openDaily(){
+  const d=today(), done=stats.lastDaily===d;
+  const alive = stats.lastDaily && dayDiff(stats.lastDaily,d)<=1 ? stats.streak : 0;
+  const pretty=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  let h=`<p style="margin-top:-6px">${pretty}</p><div class="big-num">🔥 ${alive}</div><p>day streak${stats.bestStreak>1?` · best ${stats.bestStreak}`:''}</p>`;
+  if(done) h+=`<p><b>✅ You beat today's puzzle!</b><br>Come back tomorrow for a new one and another spin of the Prize Wheel.</p>`;
+  else h+=`<p>Win today's puzzle to earn <b>double stars</b> and a spin of the <b>Prize Wheel</b>! 🎡</p>`;
+  h+='<div class="stack">';
+  if(!done) h+=`<button class="btn big" id="dPlay">${G.daily?'Keep Playing':"Play Today's Puzzle"}</button>`;
+  if(G.daily) h+=`<button class="btn wood" id="dBack">Back to Level ${num(G.level)}</button>`;
+  h+='</div>';
+  $('#dailyBody').innerHTML=h; open('#daily');
+  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); if(!G.daily) startDaily() };
+  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); save(); resumeRegular() };
+}
+
+/* ---------- Prize Wheel ---------- */
+let wheelRot=0, spinning=false, spun=false;
+function drawWheel(){
+  const seg=360/PRIZES.length, pt=(a,rr)=>[(Math.sin(a*Math.PI/180)*rr).toFixed(2),(-Math.cos(a*Math.PI/180)*rr).toFixed(2)];
+  let g=`<circle r="146" fill="#5a2c12"/>`;
+  PRIZES.forEach((p,i)=>{
+    const [x1,y1]=pt(i*seg,138), [x2,y2]=pt((i+1)*seg,138);
+    g+=`<path d="M0 0 L${x1} ${y1} A138 138 0 0 1 ${x2} ${y2} Z" fill="${p.c}" stroke="#fff6e0" stroke-width="2"/>`;
+    g+=`<g transform="rotate(${i*seg+seg/2})"><text y="-98" text-anchor="middle" font-size="${p.label.length>5?15:19}" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width=".6">${p.label}</text><text y="-78" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${p.sub}</text></g>`;
+  });
+  for(let i=0;i<PRIZES.length;i++){ const [x,y]=pt(i*seg,142); g+=`<circle cx="${x}" cy="${y}" r="4" fill="#ffd166"/>` }
+  g+=`<circle r="26" fill="#ffd166" stroke="#5a2c12" stroke-width="4"/><text y="6" text-anchor="middle" font-size="18">⭐</text>`;
+  $('#wheel').innerHTML=g;
+}
+function openSpin(){
+  closeAll(); drawWheel(); spinning=false; spun=false;
+  $('#prizeMsg').textContent='Tap Spin to win a prize!';
+  $('#spinBtn').textContent='Spin!'; open('#spin');
+}
+function spinWheel(){
+  if(spinning) return;
+  if(spun){ closeAll(); showNotices(resumeRegular); return }
+  spinning=true;
+  const total=PRIZES.reduce((a,p)=>a+p.w,0); let roll=Math.random()*total, idx=0;
+  while(roll>PRIZES[idx].w){ roll-=PRIZES[idx].w; idx++ }
+  const seg=360/PRIZES.length, c=idx*seg+seg/2+(Math.random()*seg*0.6-seg*0.3);
+  wheelRot = wheelRot + 1800 + ((((-c - wheelRot) % 360) + 360) % 360);
+  $('#wheel').style.transform=`rotate(${wheelRot}deg)`;
+  let t=0; for(let k=0;k<26;k++){ t+=0.04+k*k*0.0045; tone(900,0.03,'square',0.03,t) }
+  setTimeout(()=>award(PRIZES[idx]), 4400);
+}
+function award(p){
+  spinning=false; spun=true; stats.spins++;
+  let msg='';
+  if(p.type==='stars'){ stats.stars+=p.v; msg=`⭐ +${num(p.v)} Stars!` }
+  else if(p.type==='jackpot'){ stats.stars+=p.v; stats.jackpots++; msg=`🎰 JACKPOT!!! +${num(p.v)} Stars!`; confetti(150) }
+  else if(p.type==='golden'){ stats.golden+=p.v; msg='✨ Golden Tiles! Double stars for your next 3 games.'; applyScene() }
+  else if(p.type==='boost'){ const before=sceneProgress(); stats.sceneBoost+=p.v; msg='🖼️ Scene Boost! +3 progress toward your next scene.';
+    SCENES.filter(sc=>before<sc.need && sc.need<=sceneProgress()).forEach(sc=>pendingNotices.push(sceneNotice(sc))) }
+  else if(p.type==='note'){ msg=`💌 A love note:<div class="note" style="margin-top:10px">“${pick(LOVE_NOTES)}”<small>Love, Lukas</small></div>` }
+  checkTrophies().forEach(t=>pendingNotices.push({html:`<div class="big-num">${t.icon}</div><h2>Trophy Unlocked!</h2><p class="big-num" style="font-size:28px">${t.name}</p><p>${t.desc}</p>`, btn:'Yay!'}));
+  saveStats();
+  $('#prizeMsg').innerHTML=msg; $('#spinBtn').textContent=`Back to Level ${num(G.level)}`;
+  sfx.win(); if(p.type!=='jackpot') confetti(50);
+}
+
+/* ---------- Trophy Room ---------- */
+function openTrophies(){
+  const n=Object.keys(stats.trophies).length, r=RANKS[rankIdx(stats.stars)];
+  $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}`;
+  $('#trophyGrid').innerHTML=TROPHIES.map(t=>{
+    const when=stats.trophies[t.id];
+    if(when) return `<div class="trophy"><div class="ic">${t.icon}</div><b>${t.name}</b>${t.desc}<div class="when">Earned ${new Date(when+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</div></div>`;
+    const [c,g]=t.goal(stats), pc=Math.min(100,c/g*100);
+    return `<div class="trophy locked"><div class="ic">${t.icon}</div><b>${t.name}</b>${t.desc}${g>1?`<div class="bar"><i style="width:${pc}%"></i></div><div class="when">${num(Math.min(c,g))} / ${num(g)}</div>`:''}</div>`;
+  }).join('');
+  open('#trophyRoom');
 }
 
 /* ---------- tools ---------- */
@@ -620,6 +1114,7 @@ function hint(){
   if(busy || autoRunning) return;
   clearHint();
   const p=findPair();
+  G.hints=(G.hints||0)+1;
   if(!p){ toast('No matches showing. Try Shuffle!'); pulse('#shuffleBtn'); return }
   p.forEach(t=>{ const el=anyEl(t.id); if(el) el.classList.add('hint') });
   hintTimer=setTimeout(clearHint, 3000);
@@ -628,7 +1123,7 @@ function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.tile.
 function reshuffle(){
   if(busy || autoRunning) return;
   const board=boardTiles(); if(board.length<2) return;
-  pushHistory(); clearHint(); selected=null;
+  pushHistory(); clearHint(); selected=null; G.shuffles=(G.shuffles||0)+1;
   // Pair up the tiles left on the board; any tile whose partner sits in the tray goes first.
   const groups={}; board.forEach(t=>{ (groups[keyOf(t.face)]=groups[keyOf(t.face)]||[]).push(t.face) });
   const pairs=[], left=[];
@@ -678,9 +1173,9 @@ const OPTS = [
 function buildOptions(){
   $('#optRows').innerHTML = OPTS.map(([k,label,sub])=>
     `<div class="row"><span>${label}${sub?`<span class="sub">${sub}</span>`:''}</span><button class="switch ${settings[k]?'on':''}" data-k="${k}" aria-label="${label}"></button></div>`).join('');
-  const themes={jade:'#1b7a55',sapphire:'#2a5a9a',plum:'#8a3a5c'};
-  $('#swatches').innerHTML = Object.entries(themes).map(([k,c])=>
-    `<button class="swatch ${settings.theme===k?'on':''}" data-theme="${k}" style="background:${c}" aria-label="${k}"></button>`).join('');
+  const cur=currentScene();
+  $('#swatches').innerHTML = SCENES.map(sc=>{ const ok=sc.need<=sceneProgress();
+    return `<button class="swatch ${cur.id===sc.id?'on':''} ${ok?'':'lock'}" data-scene="${sc.id}" style="background:radial-gradient(${sc.f1},${sc.f2})" aria-label="${sc.name}" title="${ok?sc.name:sc.name+' (unlocks at '+sc.need+' wins)'}"></button>` }).join('');
   $('#howTray').style.display = settings.tray ? '' : 'none';
 }
 $('#optRows').addEventListener('click', e=>{
@@ -694,7 +1189,9 @@ $('#optRows').addEventListener('click', e=>{
 });
 $('#swatches').addEventListener('click', e=>{
   const b=e.target.closest('.swatch'); if(!b) return;
-  settings.theme=b.dataset.theme; document.body.dataset.theme=settings.theme; saveSettings(); buildOptions();
+  const sc=SCENES.find(x=>x.id===b.dataset.scene);
+  if(sc.need>sceneProgress()){ toast(`${sc.name} unlocks at ${sc.need} wins`); return }
+  settings.scene=sc.id; saveSettings(); applyScene(); buildOptions(); toast(sc.name);
 });
 
 /* ---------- wiring ---------- */
@@ -704,12 +1201,15 @@ $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
 $('#howBtn').addEventListener('click', ()=>{ closeAll(); open('#how') });
-$('#restartBtn').addEventListener('click', ()=>{ closeAll(); newGame(G.level) });
+$('#restartBtn').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
 $('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo() });
-$('#fullRestart').addEventListener('click', ()=>{ closeAll(); newGame(G.level) });
-$('#nextBtn').addEventListener('click', ()=>{ closeAll(); newGame(G.level+1) });
+$('#fullRestart').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
+$('#nextBtn').addEventListener('click', ()=>{ closeAll(); const f=winNext; winNext=null; f && f() });
+$('#trophyBtn').addEventListener('click', openTrophies);
+$('#dailyBtn').addEventListener('click', openDaily);
+$('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && o.id!=='win' && o.id!=='full') closeAll() }));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice'].includes(o.id)) closeAll() }));
 let resizeT=null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ measure(); render() }, 120) });
 setInterval(()=>{
@@ -718,7 +1218,7 @@ setInterval(()=>{
 }, 1000);
 
 /* ---------- start ---------- */
-document.body.dataset.theme = settings.theme;
+applyScene();
 (function start(){
   const saved=store.get('mfb.game', null);
   // ?level=1500 in the link jumps straight to that level.
@@ -734,7 +1234,14 @@ document.body.dataset.theme = settings.theme;
   } else {
     newGame(saved && saved.won ? saved.level+1 : store.get('mfb.level', 1));
   }
-  if(!store.get('mfb.seenHowTo', false)){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
+  const firstTime=!store.get('mfb.seenHowTo', false);
+  if(!stats.welcomed){
+    stats.welcomed=true; stats.stars+=3000; saveStats(); render();
+    pendingNotices.push({html:`<div class="big-num">🎉</div><h2>Welcome, Beth!</h2>
+      <p>You've already beaten <b>1,475 levels</b>, so here's a head start: <b>3,000 stars</b> ⭐</p>
+      <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
+    setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
+  } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
 })();
 </script>
 </body>
