@@ -18,6 +18,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Difficulty: each level has a fixed tier from `tierFor` (EZ PZ, CHILL, TRICKY, HARD, UNBEATABLE). Levels come in
   streaks of 3 to 7 that start at EZ PZ and climb to HARD or UNBEATABLE. Each tier in `TIERS` sets its boards,
   deal settings (`maxOpen`, `pOpen`, `pEasy`, `tries`), star multiplier, and entry-screen line.
+- Special Challenges (`isChallengeLevel`, the Daily Challenge, `CHALLENGE` boards): steamers block the tiles under
+  them (`ub`) until the tiles on their lid (`ob`) are gone, enforced inside `isFree`; about a third of tiles are
+  hidden and can be peeked `PEEK_MAX` (2) at a time. Steamer tiles on a steamer's own layer must not overlap it.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
