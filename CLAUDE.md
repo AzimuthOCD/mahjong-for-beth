@@ -27,6 +27,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Hot tile (`setupHot`, `hotAfterMove`): a pair near the top glows; a move countdown starts once it's reachable.
 - Call it (`betAllows`, `closeEntry`): a star bet on finishing with no Hint/Shuffle/Undo; those need a second tap
   while a bet is live. Bump `APP_VERSION` with every change.
+- Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
+  bonus stars, running out just ends the bonus.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

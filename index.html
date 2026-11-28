@@ -188,6 +188,18 @@ footer{display:flex;gap:28px;padding:8px 0 14px}
 .betBtn:disabled{opacity:.35}
 .overlay.entry.play .eBet{animation:fadeUp .5s ease-out 1.45s both}
 
+/* Lightning round */
+#lbar{display:none;position:relative;width:min(92%,420px);height:18px;margin:2px 0 4px;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+#lbar.on{display:block}
+#lbar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,#ffe066,#ffb300);transition:width 1s linear,background .4s}
+#lbar.warn i{background:linear-gradient(90deg,#ff8a50,#e53935)}
+#lbar.warn{animation:lpulse .5s ease-in-out infinite alternate}
+@keyframes lpulse{to{box-shadow:0 0 0 2px #ff5252,0 0 14px #ff5252}}
+#lbar span{position:absolute;inset:0;text-align:center;font-size:13px;font-weight:900;line-height:18px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
+.boltFlash{position:fixed;inset:0;z-index:20005;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(255,240,150,.95),rgba(255,200,40,.3) 45%,transparent 70%);animation:boltFlash .9s ease-out forwards}
+@keyframes boltFlash{0%{opacity:0}10%{opacity:1}20%{opacity:.2}30%{opacity:.9}100%{opacity:0}}
+
 /* Level entry screen */
 .title,.title small{white-space:nowrap}
 .tierTag{display:inline-block;color:#fff;font-size:.92em;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -309,6 +321,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
     </button>
   </header>
+  <div id="lbar"><i></i><span id="lsecs"></span></div>
   <div id="tray"></div>
   <div id="stage"><div id="board"></div></div>
   <footer>
@@ -342,6 +355,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p><b>What matches:</b> identical tiles match. Each <b>picture tile</b> (the tulips, bluebonnets, daisies, bicycle, kangaroos, rose, Greek ship, and butterflies) only matches the very same picture.</p>
   <p><b>Special Challenges:</b> some tiles are face-down. Tap a free one to peek at it. Only 2 stay face-up at a time, so remember what you saw! Bamboo <b>steamers</b> cover tiles; clear the tiles sitting on a steamer's lid to lift it off.</p>
   <p><b>🌶️ Hot tiles</b> glow orange. Once you can reach one, a countdown starts: clear both hot tiles before it hits zero for bonus stars.</p>
+  <p><b>⚡ Lightning rounds</b> have a clock. Clear the board before it runs out for bonus stars, more for every second left. If time runs out, just finish for regular stars.</p>
   <p><b>🎲 Call it:</b> before a level, bet stars that you'll finish with no Hint, Shuffle, or Undo. Harder levels pay more. Using one of those asks you to tap twice, so you never lose a bet by accident.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
@@ -420,7 +434,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.20';
+const APP_VERSION = '2026.11.28.21';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -448,7 +462,7 @@ function saveSettings(){ store.set('mfb.settings', settings) }
 const stats = Object.assign({
   wins:0, dailyWins:0, streak:0, bestStreak:0, lastDaily:'', stars:0, bestCombo:0, perfect:0, noHelp:0,
   tilesCleared:0, jokerMagic:0, spins:0, jackpots:0, sceneBoost:0, golden:0, night:0, early:0, pyramid:0,
-  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0
+  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0, boltWon:0
 }, store.get('mfb.stats', {}));
 function saveStats(){ store.set('mfb.stats', stats) }
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
@@ -567,7 +581,8 @@ const TROPHIES = [
   {id:'lv1500',   icon:'🎯', name:'Level 1500',       desc:'Reach Level 1500',                          goal:s=>[s.maxLevel,1500]},
   {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]},
   {id:'callit',   icon:'🎲', name:'Called It',        desc:'Win a Call It bet',                         goal:s=>[s.betsWon||0,1]},
-  {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]}
+  {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]},
+  {id:'bolt5',    icon:'⚡', name:'Lightning Fast',   desc:'Beat the clock in 5 lightning rounds',      goal:s=>[s.boltWon||0,5]}
 ];
 function checkTrophies(){
   const fresh=[];
@@ -959,6 +974,8 @@ const GRAVITY = [
   {name:'Rainfall',  gravity:true, pos:columns([6,5,6,5,6])}
 ];
 ALL_LAYOUTS.push(...GRAVITY);
+// Lightning rounds: timed levels on about 1 in 3 EZ PZ and CHILL levels, on the smaller, gentler boards.
+const isLightningLevel = level => level>LAYOUTS.length && tierFor(level)<=1 && hashStr('bolt-'+level)%3===0;
 const isGravityLevel = level => level>LAYOUTS.length && tierFor(level)>=1 && !isChallengeLevel(level) && hashStr('gravity-'+level)%5===0;
 // Let every tile in a gravity board settle to the bottom of its column, keeping their order.
 function settle(list){
@@ -1008,6 +1025,7 @@ function layoutFor(level){
   if(level<=LAYOUTS.length) return LAYOUTS[level-1];
   if(isChallengeLevel(level)) return CHALLENGE[hashStr('cboard-'+level)%CHALLENGE.length];
   if(isGravityLevel(level)) return GRAVITY[hashStr('gboard-'+level)%GRAVITY.length];
+  if(isLightningLevel(level)) return BIG_BY_NAME(['Little Butterfly','Deep Diamond','Crown'][hashStr('lboard-'+level)%3]);
   const list=TIERS[tierFor(level)].boards;
   return BIG_BY_NAME(list[hashStr('board-'+level)%list.length]);
 }
@@ -1153,7 +1171,11 @@ function newGame(level){
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   save(); measure(); render();
-  setupHot(level);
+  if(isLightningLevel(level)){
+    // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
+    G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?2.2:2)+15), done:false, beat:false};
+    save(); render();
+  } else setupHot(level);
   showEntry();
 }
 // Daily Challenge: the same board all day, dealt from the date.
@@ -1213,7 +1235,7 @@ function measure(){
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
   const spanX=Math.max(...ts.map(t=>t.x))+2-minX, spanY=Math.max(...ts.map(t=>t.y))+2-minY;
   const W=window.innerWidth-8;
-  const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26;
+  const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26 - (G.lightning && !G.lightning.done ? 24 : 0);
   const trayExtra = settings.tray ? 2*AR*TRAY + 0.1 : 0;
   U = Math.min(W/(spanX+maxZ*LX+EDGE), (H-(settings.tray?16:0))/(spanY*AR+maxZ*LY+EDGE+trayExtra), 56);
   $('#board').style.width = (spanX*U + maxZ*LX*U + EDGE*U)+'px';
@@ -1303,6 +1325,7 @@ function render(){
   // An active bet sits next to the level number, where there's room.
   if(bet) $('#levelLabel').insertAdjacentHTML('beforeend', ' '+bet);
   fitTitle();
+  lightningTick.call(null);
   $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
@@ -1550,9 +1573,13 @@ function win(){
   const tierInfo = G.tier!=null ? TIERS[G.tier] : null;
   const mult = (G.daily?2:1) * (stats.golden>0?2:1) * (tierInfo ? tierInfo.mult : 1) * (G.challenge?1.5:1);
   const hotBonus = G.hot && G.hot.won ? Math.round(150*(tierInfo ? tierInfo.mult : 1)) : 0;
+  const Lg=G.lightning, boltLeft = Lg && !Lg.done ? Math.max(0, Lg.limit-G.elapsed) : 0;
+  const boltBonus = Lg && !Lg.done ? 100 + boltLeft*15 : 0;
+  if(boltBonus){ Lg.beat=true; stats.boltWon=(stats.boltWon||0)+1; const f=document.createElement('div'); f.className='boltFlash'; document.body.appendChild(f); setTimeout(()=>f.remove(),1000) }
+  if(Lg){ Lg.done=true; $('#lbar').classList.remove('on','warn'); document.body.classList.remove('timeWarn') }
   const betWin = G.bet && !G.bet.lost ? Math.round(G.bet.amount*G.bet.mult) : 0;
   if(betWin) stats.betsWon=(stats.betsWon||0)+1;
-  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + betWin;
+  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + betWin + boltBonus;
   const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
   stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
   if(perfect) stats.perfect++;
@@ -1577,7 +1604,7 @@ function win(){
   saveStats();
 
   const pct=fasterThan(spt);
-  $('#winTitle').textContent = G.tier===4 ? pick(['UNBEATABLE? Beaten!','Unstoppable!','Legendary!']) : perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
+  $('#winTitle').textContent = boltBonus ? pick(['Beat the clock!','Lightning fast!','Speed demon!']) : G.tier===4 ? pick(['UNBEATABLE? Beaten!','Unstoppable!','Legendary!']) : perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
   const shown=Math.max(72,pct);
   $('#beat').textContent = shown>=97 ? 'New top score! You beat every Vita Mahjong player on this board!' : `You beat ${shown}% of Vita Mahjong players!`;
   $('#mine').textContent=mine;
@@ -1592,6 +1619,7 @@ function win(){
   if(G.challenge) chips.push('✨ Special Challenge ×1.5 stars');
   if(betWin) chips.push(`🎲 Called it! +${num(betWin)} stars`);
   if(hotBonus) chips.push(`🌶️ Hot tile handled! +${num(hotBonus)}`);
+  if(boltBonus) chips.push(`⚡ Beat the clock with ${boltLeft}s left! +${num(boltBonus)}`);
   if(G.daily || wasGolden) chips.push(`✨ ×${(G.daily?2:1)*(wasGolden?2:1)} stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
   if(perfect) chips.push('💎 Perfect game');
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
@@ -1618,8 +1646,9 @@ function showEntry(){
   $('#eLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   $('#eIcon').textContent=t.icon; $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
   $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}${G.challenge?' · ✨ ×1.5':''}`;
-  $('#eChal').style.display = (G.challenge || G.gravity) ? 'block' : 'none';
-  $('#eChal').innerHTML = G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
+  $('#eChal').style.display = (G.challenge || G.gravity || G.lightning) ? 'block' : 'none';
+  $('#eChal').innerHTML = G.lightning ? `<b>⚡ Lightning Round</b><br>Clear the board in <b>${fmt(G.lightning.limit)}</b>. Every second left is bonus stars. The clock starts when you tap Let's go!`
+    : G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
     : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
   buildBet();
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
@@ -2201,7 +2230,22 @@ window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeou
 setInterval(()=>{
   if(!G || G.won || isOpen() || document.hidden) return;
   G.elapsed++; if(G.elapsed%5===0) save();
+  lightningTick.sound=true; lightningTick(); lightningTick.sound=false;
 }, 1000);
+function lightningTick(){
+  const Lg=G && G.lightning, bar=$('#lbar');
+  bar.classList.toggle('on', !!(Lg && !Lg.done));
+  document.body.classList.remove('timeWarn');
+  if(!Lg || Lg.done) return;
+  const left=Math.max(0, Lg.limit-G.elapsed);
+  bar.querySelector('i').style.width=(100*left/Lg.limit)+'%';
+  $('#lsecs').textContent=`⚡ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  const warn=left<=10;
+  bar.classList.toggle('warn', warn); document.body.classList.toggle('timeWarn', warn);
+  if(warn && left>0 && lightningTick.sound) tone(left<=3?1250:950,0.05,'square',0.04);
+  if(left<=0){ Lg.done=true; save(); bar.classList.remove('on','warn'); document.body.classList.remove('timeWarn');
+    sfx.bad(); toast("⏰ Time's up! Finish for regular stars") }
+}
 
 /* ---------- update check ---------- */
 async function checkForUpdate(){
