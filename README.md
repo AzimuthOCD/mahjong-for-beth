@@ -14,7 +14,7 @@ Every board is dealt so it can always be cleared.
 
 ## Features
 
-- Classic tile set: Dots, Bams, Craks, Winds, and Dragons, plus 7 personal picture tiles in place of flowers: tulips, bluebonnets, a field of three daisies, a line-art bicycle with a basket of flowers that spell out "OB", a cute cartoon kangaroo with a joey in her pouch, a watercolor rose, and a black-and-white Greek warship. Each picture only matches itself. No Jokers
+- Classic tile set: Dots, Bams, Craks, Winds, and Dragons, plus 8 personal picture tiles in place of flowers, several drawn after Beth's tattoos: tulips, bluebonnets, two daisies with crossed stems, a line-art bicycle with a basket of flowers that spell out "OB", a mama kangaroo and joey nose to nose, a watercolor rose, a Greek ship with a billowing sail and knot shields, and three butterflies over a leafy vine. Each picture only matches itself. No Jokers
 - Big, easy-to-see tiles: from Level 14 on (where Beth plays), boards are only 5 tiles wide and about 5 rows tall and stack deeper instead, so tiles draw about 15% larger than Vita Mahjong's. 9 big-tile boards (Jade Pyramid, Twin Peaks, Lotus, Tower, Stepping Stones, Castle, Crown, Little Butterfly, Deep Diamond)
 - 13 beginner layouts for levels 1 to 13, from a 32-tile Little Garden up to the 130-tile Great Pyramid
 - Big, high-contrast tiles with corner numbers
