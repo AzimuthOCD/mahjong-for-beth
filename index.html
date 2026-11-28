@@ -50,7 +50,7 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 .tile .face svg{width:100%;height:100%;display:block}
 .tile .face{filter:var(--df,none)}
 body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
-.tile .base{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+.tile .base{background:linear-gradient(170deg,#f3ecda 0%,#e2d7bb 55%,#cbbd9b 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
 .tile.hint{animation:hint 0.8s ease-in-out infinite alternate;z-index:9999 !important}
 @keyframes hint{from{filter:drop-shadow(0 0 0 var(--gold))}to{filter:drop-shadow(0 0 10px var(--gold)) brightness(1.08)}}
@@ -337,7 +337,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.12';
+const APP_VERSION = '2026.11.28.13';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -960,11 +960,11 @@ function restore(s){
 // Tile shape (height = width x AR) and tray tiles at 78% of board size, like Vita.
 const AR=1.24, TRAY=0.78;
 // Depth: tile edge thickness, and how far each layer steps up (LY) and left (LX), in half-tile units.
-const EDGE=0.3, LX=0.07, LY=0.22;
+const EDGE=0.42, LX=0.1, LY=0.3;
 // Higher tiles cast bigger, softer, darker shadows; lower layers are shaded a little, as if by the tiles above.
 function tileShadow(z){ const k=U/39;
-  return `${(-.6-z*.5)*k}px ${(3+z*1.8)*k}px ${(5+z*2.6)*k}px rgba(0,0,0,${(.3+z*.05).toFixed(2)}),0 ${1.5*k}px ${2.5*k}px rgba(0,0,0,.22)` }
-const depthShade = d => d<=0 ? 'none' : `brightness(${Math.max(.9, 1-d*.035).toFixed(3)})`;
+  return `${(-.8-z*.6)*k}px ${(3.5+z*2.2)*k}px ${(5+z*3)*k}px rgba(0,0,0,${(.32+z*.06).toFixed(2)}),0 ${1.5*k}px ${2.5*k}px rgba(0,0,0,.25)` }
+const depthShade = d => d<=0 ? 'none' : `brightness(${Math.max(.88, 1-d*.04).toFixed(3)})`;
 function measure(){
   const ts=G.tiles;
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
@@ -977,9 +977,11 @@ function measure(){
   $('#board').style.height = (spanY*AR*U + maxZ*LY*U + EDGE*U)+'px';
 }
 function tileHTML(t, k=1){
-  const w=2*U*k, h=2*AR*U*k, th=EDGE*U*k;
-  return `<div class="base" style="width:${w-th/2}px;height:${h-th/2}px"></div>`+
-    `<div class="face" style="width:${w-th}px;height:${h-th}px">${faceSVG(t.face)}</div>`;
+  // The tile's thickness shows mostly along the bottom (like Vita), with only a sliver on the right,
+  // so the face keeps nearly its full width.
+  const w=2*U*k, h=2*AR*U*k, th=EDGE*U*k, tx=th*.38;
+  return `<div class="base" style="width:${w-tx*.3}px;height:${h-th*.28}px"></div>`+
+    `<div class="face" style="width:${w-tx}px;height:${h-th}px">${faceSVG(t.face)}</div>`;
 }
 function render(){
   document.body.classList.toggle('nodim', !settings.dimLocked);
