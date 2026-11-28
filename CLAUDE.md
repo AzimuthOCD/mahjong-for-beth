@@ -29,7 +29,7 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   while a bet is live. Bump `APP_VERSION` with every change.
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
   bonus stars, running out just ends the bonus.
-- Penguin closet (`ITEMS`, `pengSVG`, `stats.penguin`): an original penguin she dresses with stars. Item art is drawn
+- Penguin closet (`ITEMS`, `pengSVG`, `stats.penguin`): an original penguin she adopts for `ADOPT_PRICE` (30,000) stars, then dresses with stars. Item art is drawn
   in the penguin's 200x240 box (head top ~y60, eyes y104, neck y132, right flipper ~x160).
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,

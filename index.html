@@ -234,6 +234,19 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 @keyframes phop{40%{transform:translateY(-16px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
 .cItem .peng .pbody,.cItem .peng .peyes{animation:none}
 .notePeng{float:right;width:64px;height:76px;margin:-6px -6px 0 6px}
+.peng.shadow{filter:brightness(0) opacity(.55)}
+.peng.shadow .pbody{animation:pbob 3.4s ease-in-out infinite}
+.pengBtn{position:relative}
+.pengBtn .lk{position:absolute;right:6px;bottom:6px;font-size:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.closetPanel.locked .cTabs,.closetPanel.locked .cGrid{display:none}
+.closetPanel.locked .cStage{background:radial-gradient(circle at 50% 45%,#fff6d6,#e9d9b2 70%)}
+.adopt{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:4px 6px 8px}
+.adopt p{margin:0;font-size:17px;line-height:1.35}
+.adopt .bar{width:100%;height:16px;border-color:#d8c3a0;background:#eadbc0}
+.adopt .bar i{transition:width .8s ease-out}
+.adopt .cnt{font-size:15px;font-weight:800;color:#a3743a}
+.reveal .peng{animation:revealPeng 1.4s ease-out both}
+@keyframes revealPeng{0%{filter:brightness(0) opacity(.55)}55%{filter:brightness(3) opacity(1)}100%{filter:none}}
 .notePeng svg{width:100%;height:100%}
 
 /* Level entry screen */
@@ -480,7 +493,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.22';
+const APP_VERSION = '2026.11.28.23';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1673,9 +1686,10 @@ function win(){
   if(perfect) chips.push('💎 Perfect game');
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
   if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
-  const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`);
+  if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Open the Closet' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
+  else { const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`) }
   $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
-  $('#note').innerHTML=`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>“${note}”<small>Love, Lukas</small>`;
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>`:'')+`“${note}”<small>Love, Lukas</small>`;
   $('#winMsg').textContent = perfect ? 'You never tapped a locked tile, and every move counted!' : '';
   $('#winMsg').style.display = perfect ? '' : 'none';
   $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
@@ -2088,10 +2102,36 @@ function pengSVG(wear, extra=''){
 }
 const P = () => stats.penguin;
 let cTab='hat', tryOn=null, bubbleT=null;
-function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet'); setTimeout(()=>pengSay(`Hi Beth! ${pick(['Want to play dress-up?','I missed you!','Look at me! 🐧'])}`), 300) }
+// Waddles has to be adopted first, for 30,000 stars.
+const ADOPT_PRICE=30000;
+const adopted = () => !!(P() && P().adopted);
+function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet');
+  setTimeout(()=>pengSay(adopted() ? `Hi Beth! ${pick(['Want to play dress-up?','I missed you!','Look at me! 🐧'])}` : pick(['Is someone there? 👀','...peep?','*tiny waddling sounds*'])), 300) }
+function renderAdopt(){
+  const have=Math.min(stats.stars, ADOPT_PRICE), pct=100*have/ADOPT_PRICE, ok=stats.stars>=ADOPT_PRICE;
+  $('#cName').textContent='A little friend';
+  $('#cStars').textContent='⭐ '+num(stats.stars);
+  $('#cPeng').innerHTML=pengSVG({},' shadow');
+  $('#cAction').innerHTML=`<div class="adopt"><p>Someone's waiting to meet you… 🥚<br>Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them!</p>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${num(have)} / ${num(ADOPT_PRICE)}</div>
+    ${ok?`<button class="btn big" id="cAdopt">Adopt for ⭐ ${num(ADOPT_PRICE)} 🐧</button>`:`<p style="font-size:15px;opacity:.75">${num(ADOPT_PRICE-stats.stars)} more stars to go. Keep winning!</p>`}</div>`;
+  const b=$('#cAdopt'); if(b) b.onclick=adoptPenguin;
+}
+function adoptPenguin(){
+  if(stats.stars<ADOPT_PRICE || adopted()) return;
+  stats.stars-=ADOPT_PRICE; P().adopted=true;
+  if(!P().owned.includes('beanie')) P().owned.push('beanie');
+  P().wear.hat='beanie'; saveStats();
+  renderCloset(); render();
+  $('#cStage').classList.add('reveal'); setTimeout(()=>$('#cStage').classList.remove('reveal'), 1500);
+  confetti(140); sfx.win(); buzz([30,60,30,60,90]);
+  setTimeout(()=>{ const s=$('#cPeng svg'); if(s) s.classList.add('happy'); pengSay(`Hi Beth!! I'm ${P().name}! 💛 I brought you a beanie... I mean, me!`) }, 900);
+}
 function wearing(){ const w=Object.assign({}, P().wear); if(tryOn) w[itemById(tryOn).slot]=tryOn; return w }
 function renderCloset(){
   const pg=P();
+  $('.closetPanel').classList.toggle('locked', !adopted());
+  if(!adopted()) return renderAdopt();
   $('#cName').textContent=pg.name+' ✏️';
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG(wearing());
@@ -2129,13 +2169,14 @@ $('#cGrid').addEventListener('click', e=>{
   else tryOn = tryOn===it.id ? null : it.id;
   renderCloset(); tone(880,0.05,'triangle',0.06);
 });
-$('#cPeng').addEventListener('click', ()=>{ const s=$('#cPeng svg'); s.classList.remove('happy'); void s.getBoundingClientRect(); s.classList.add('happy');
+$('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } const s=$('#cPeng svg'); s.classList.remove('happy'); void s.getBoundingClientRect(); s.classList.add('happy');
   tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); pengSay(pick(PENG_LINES)) });
-$('#cName').addEventListener('click', ()=>{ const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
+$('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
-function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w); if(k===pengBtnKey) return; pengBtnKey=k; $('#pengBtnIcon').innerHTML=pengSVG(w) }
+function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted(); if(k===pengBtnKey) return; pengBtnKey=k;
+  $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w) : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars).sort((a,b)=>b.price-a.price)[0] }
 
@@ -2426,8 +2467,15 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkFo
 /* ---------- start ---------- */
 $('#tileDefs').innerHTML=TILE_DEFS;
 // Every player gets a penguin with a free red beanie.
-const newPenguin = !stats.penguin;
-if(newPenguin){ stats.penguin={name:'Waddles', owned:['beanie'], wear:{hat:'beanie'}}; saveStats() }
+const newPenguin = !stats.penguin; let relocked=false;
+if(newPenguin){ stats.penguin={name:'Waddles', owned:[], wear:{}, adopted:false}; saveStats() }
+// Earlier versions handed Waddles out free. Re-lock unless she already bought something in the closet.
+else if(stats.penguin.adopted===undefined){
+  const bought=stats.penguin.owned.filter(i=>i!=='beanie').length>0;
+  stats.penguin.adopted=bought;
+  if(!bought){ stats.penguin.owned=[]; stats.penguin.wear={}; relocked=true }
+  saveStats();
+}
 applyScene();
 (function start(){
   const saved=store.get('mfb.game', null);
@@ -2454,9 +2502,9 @@ applyScene();
       <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
     setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
   } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
-  if(newPenguin){
-    pendingNotices.push({html:`<div class="scenebig" style="background:linear-gradient(#e8f4ff,#cfe6f7)">${pengSVG({hat:'beanie'},' happy')}</div><h2>Meet Waddles!</h2>
-      <p>This little penguin is yours. Spend your stars on hats, glasses, outfits, and cozy places in the <b>Closet</b> (bottom right).</p><p>Here's a free beanie to start! 🧣</p>`, btn:'Hi Waddles! 🐧', after:()=>setTimeout(openCloset, 60)});
+  if(newPenguin || relocked){
+    pendingNotices.push({html:`<div class="scenebig" style="background:radial-gradient(circle at 50% 45%,#fff6d6,#e9d9b2 70%)">${pengSVG({},' shadow')}</div><h2>A little friend is waiting…</h2>
+      <p>Someone wants to meet you! Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them in the <b>Closet</b> (bottom right).</p><p>Then you can dress them up in hats, glasses, outfits, and more. 🥚</p>`, btn:'I can\'t wait! 🥚', after:()=>setTimeout(openCloset, 60)});
     // The level's entry screen comes back once the closet is closed (showEntry waits while anything is open).
     if(stats.welcomed && !firstTime) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
   }
