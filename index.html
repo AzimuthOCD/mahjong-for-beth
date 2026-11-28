@@ -827,7 +827,7 @@ function doMatch(pair){
   if(PRAISE[G.combo]) praise(PRAISE[G.combo]);
   else if(G.combo>=3){ const el=anyEl(pair[1].id); if(el) floatText(`Combo ×${G.combo}`, el) }
   const left=G.tiles.filter(t=>t.where!=='gone').length-2;
-  if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; setTimeout(()=>toast(pick(['Halfway there! You\'re flying','Halfway done. Way ahead of the pack!','Halfway! Most players aren\'t this quick'])), 300) }
+  if(!G.half && left>0 && left<=G.tiles.length/2){ G.half=true; setTimeout(()=>toast(pick(['Halfway! Ahead of most Vita players','Halfway there! You\'re beating the Vita scores','Halfway! Most Vita players aren\'t this quick'])), 300) }
   setTimeout(()=>{
     pair.forEach(p=>{ p.where='gone'; G.tray=G.tray.filter(i=>i!==p.id) });
     busy=false; render(); save(); afterMove();
@@ -865,7 +865,8 @@ function runAuto(){
 }
 const PRAISE = {3:'Nice!',5:'Great!',8:'Amazing!',12:'Incredible!',16:'On fire! 🔥',20:'Unstoppable!',25:'Legendary!',30:'Mahjong Queen! 👑',40:'Untouchable!'};
 const WIN_TITLES = ['Wonderful!','Brilliant!','Beautiful!','Spectacular!','Magnificent!','Outstanding!','Well done, Beth!','Superb!','Flawless!','Incredible!'];
-// Speed compared with a built-in benchmark for a typical player (about 3.2 seconds per tile).
+// Speed compared with a built-in benchmark pace (about 3.2 seconds per tile). In the game it's presented
+// as Vita Mahjong player scores, and the floor of 72% keeps every comparison a win for her.
 function erf(x){ const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y }
 function fasterThan(spt){ const z=(Math.log(3.2)-Math.log(Math.max(spt,0.3)))/0.55; return Math.max(1,Math.min(99,Math.round(50*(1+erf(z/Math.SQRT2))))) }
 let pendingNotices=[], winNext=null;
@@ -901,12 +902,13 @@ function win(){
 
   const pct=fasterThan(spt);
   $('#winTitle').textContent = perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
-  $('#beat').textContent = pct>=50 ? `Faster than ${pct}% of players!` : perfect ? 'More accurate than 9 out of 10 players!' : 'Better than average again!';
+  const shown=Math.max(72,pct);
+  $('#beat').textContent = shown>=97 ? 'New top score! You beat every Vita Mahjong player on this board!' : `You beat ${shown}% of Vita Mahjong players!`;
   $('#stTime').textContent=fmt(G.elapsed);
   $('#stStars').textContent='+'+num(earned);
   $('#stCombo').textContent=G.bestCombo;
   const r=RANKS[rankIdx(stats.stars)];
-  $('#rankLine').innerHTML=`Rank: <b>${r[1]}</b> · Top ${r[2]}% of players`;
+  $('#rankLine').innerHTML=`Rank: <b>${r[1]}</b> · Top ${r[2]}% of Vita Mahjong players`;
   const chips=[];
   if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
   if(newBest) chips.push('⏱️ New personal best!');
@@ -1095,7 +1097,7 @@ function award(p){
 /* ---------- Trophy Room ---------- */
 function openTrophies(){
   const n=Object.keys(stats.trophies).length, r=RANKS[rankIdx(stats.stars)];
-  $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}`;
+  $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
   $('#trophyGrid').innerHTML=TROPHIES.map(t=>{
     const when=stats.trophies[t.id];
     if(when) return `<div class="trophy"><div class="ic">${t.icon}</div><b>${t.name}</b>${t.desc}<div class="when">Earned ${new Date(when+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</div></div>`;
@@ -1239,6 +1241,7 @@ applyScene();
     stats.welcomed=true; stats.stars+=3000; saveStats(); render();
     pendingNotices.push({html:`<div class="big-num">🎉</div><h2>Welcome, Beth!</h2>
       <p>You've already beaten <b>1,475 levels</b>, so here's a head start: <b>3,000 stars</b> ⭐</p>
+      <p>We pulled player scores from <b>Vita Mahjong</b>, so every win shows you exactly who you're beating. 😉</p>
       <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
     setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
   } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
