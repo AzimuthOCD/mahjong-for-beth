@@ -332,7 +332,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.3';
+const APP_VERSION = '2026.11.28.4';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -463,7 +463,7 @@ const TROPHIES = [
   {id:'combo15',  icon:'🔥', name:'Combo Star',       desc:'Reach a 15 combo',                          goal:s=>[s.bestCombo,15]},
   {id:'combo30',  icon:'👑', name:'Combo Queen',      desc:'Reach a 30 combo',                          goal:s=>[s.bestCombo,30]},
   {id:'speed',    icon:'⚡', name:'Lightning Fingers', desc:'Clear a board at under 1.5 seconds per tile', goal:s=>[s.fastest>0&&s.fastest<1.5?1:0,1]},
-  {id:'pyramid',  icon:'🔺', name:'Pharaoh',          desc:'Clear the Great Pyramid',                   goal:s=>[s.pyramid,1]},
+  {id:'pyramid',  icon:'🔺', name:'Pharaoh',          desc:'Clear the Jade Pyramid',                   goal:s=>[s.pyramid,1]},
   {id:'daily1',   icon:'📅', name:'Daily Delight',    desc:'Complete a Daily Challenge',                goal:s=>[s.dailyWins,1]},
   {id:'streak7',  icon:'🗓️', name:'Week Streak',      desc:'Play the Daily Challenge 7 days in a row',  goal:s=>[s.bestStreak,7]},
   {id:'streak30', icon:'🏆', name:'Month of Mahjong', desc:'Play the Daily Challenge 30 days in a row', goal:s=>[s.bestStreak,30]},
@@ -689,13 +689,26 @@ const LAYOUTS = [
   {name:'Jewel Box',     pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,3,3,3,5))},
   {name:'Great Pyramid', pos:build(R(0,0,0,6,8), R(1,1,1,5,7), R(2,2,2,4,6), R(3,3,3,3,5), R(4,4,4,2,4))}
 ];
+// Big-tile boards for Beth's levels: 5 columns wide and only 5 to 6 rows tall, stacked deep instead of
+// spread out, so each tile can be drawn large (she has poor eyesight).
+const FIVE=['XXXXX','XXXXX','XXXXX','XXXXX','XXXXX'];
+const BIG = [
+  {name:'Jade Pyramid', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,2,2,['XXX','XXX','XXX']), grid(3,3,3,['XX','XX']), [[4,4,4]])},
+  {name:'Twin Peaks',   pos:build(grid(0,0,0,FIVE), grid(1,0,1,['XX.XX','XX.XX','XX.XX','XX.XX']), grid(2,1,2,['X..X','X..X','X..X']), grid(3,1,3,['X..X','X..X']))},
+  {name:'Lotus',        pos:build(grid(0,0,0,['.XXX.','XXXXX','XXXXX','XXXXX','.XXX.']), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,2,2,['XXX','X.X','XXX']), grid(3,3,3,['XX','XX']))},
+  {name:'Tower',        pos:build(grid(0,0,0,FIVE), grid(1,0,1,['XXXXX','XXXXX','XXXXX','XXXXX']), grid(2,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(3,2,2,['XXX','XXX','XXX']))},
+  {name:'Stepping Stones', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['XXXXX','XXXXX','XXXXX']), grid(3,1,3,['XXXX','XXXX']))},
+  {name:'Castle',       pos:build(grid(0,0,0,FIVE), grid(1,0,0,['XX.XX','XX.XX','.....','XX.XX','XX.XX']), grid(1,3,3,['XX','XX']), grid(2,1,1,['X..X','....','....','X..X']), [[4,4,2]])},
+  {name:'Crown',        pos:build(grid(0,0,0,['X.X.X','XXXXX','XXXXX','XXXXX','XXXXX']), grid(1,1,1,['XXXX','XXXX','XXXX','XXXX']), grid(2,0,2,['X.X.X','X.X.X']), grid(3,2,3,['X.X','...','X.X']))},
+  {name:'Little Butterfly', pos:build(grid(0,0,0,['XX.XX','XXXXX','.XXX.','XXXXX','XX.XX']), grid(1,1,1,['X..X','XXXX','XXXX','X..X']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,4,['XX']))},
+  {name:'Deep Diamond', pos:build(grid(0,0,0,FIVE), grid(1,1,1,['.XX.','XXXX','XXXX','.XX.']), grid(2,2,2,['.X.','XXX','.X.']), grid(3,3,3,['XX','XX']), [[4,4,4]])}
+];
+const ALL_LAYOUTS=[...LAYOUTS, ...BIG];
 // Beth was on Level 1476 in the game she played before, so she picks up from there.
 const START_LEVEL = 1476;
-// Past the first 13 levels, cycle through the bigger boards (Butterfly up to Great Pyramid).
-const CYCLE_FROM = 6;
 function layoutFor(level){
-  const i = level<=LAYOUTS.length ? level-1 : CYCLE_FROM + ((level-1-LAYOUTS.length) % (LAYOUTS.length-CYCLE_FROM));
-  return LAYOUTS[i];
+  if(level<=LAYOUTS.length) return LAYOUTS[level-1];
+  return BIG[(level-1-LAYOUTS.length) % BIG.length];
 }
 
 /* ---------- rules ---------- */
@@ -764,7 +777,7 @@ function startDaily(fresh){
   if(!fresh && saved && saved.daily===d && !saved.won){ G=saved; history=[]; selected=null }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
-    const L=LAYOUTS[4 + rand(LAYOUTS.length-4)];
+    const L=BIG[rand(BIG.length)];
     makeGame(L, {level, daily:d});
     RNG=Math.random;
   }
@@ -787,19 +800,21 @@ function restore(s){
 }
 
 /* ---------- sizing & rendering ---------- */
+// Tile shape (height = width x AR) and tray tiles at 78% of board size, like Vita.
+const AR=1.24, TRAY=0.78;
 function measure(){
   const ts=G.tiles;
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
   const spanX=Math.max(...ts.map(t=>t.x))+2-minX, spanY=Math.max(...ts.map(t=>t.y))+2-minY;
   const W=window.innerWidth-20;
   const H=window.innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 26;
-  const trayExtra = settings.tray ? 2.6 : 0;
-  U = Math.min(W/(spanX+maxZ*0.12+0.24), H/(spanY*1.3+maxZ*0.18+0.24+trayExtra), 44);
-  $('#board').style.width = (spanX*U + maxZ*0.12*U + 0.24*U)+'px';
-  $('#board').style.height = (spanY*1.3*U + maxZ*0.18*U + 0.24*U)+'px';
+  const trayExtra = settings.tray ? 2*AR*TRAY + 0.1 : 0;
+  U = Math.min(W/(spanX+maxZ*0.1+0.24), (H-(settings.tray?16:0))/(spanY*AR+maxZ*0.15+0.24+trayExtra), 50);
+  $('#board').style.width = (spanX*U + maxZ*0.1*U + 0.24*U)+'px';
+  $('#board').style.height = (spanY*AR*U + maxZ*0.15*U + 0.24*U)+'px';
 }
-function tileHTML(t){
-  const w=2*U, h=2.6*U, th=0.24*U;
+function tileHTML(t, k=1){
+  const w=2*U*k, h=2*AR*U*k, th=0.24*U*k;
   return `<div class="base" style="width:${w-th/2}px;height:${h-th/2}px"></div>`+
     `<div class="face" style="width:${w-th}px;height:${h-th}px">${faceSVG(t.face)}</div>`;
 }
@@ -808,12 +823,12 @@ function render(){
   const board=$('#board'); board.innerHTML='';
   const live=boardTiles();
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
-  const w=2*U, h=2.6*U;
+  const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
   live.slice().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x).forEach((t,i)=>{
     const el=document.createElement('div');
     el.className='tile '+(free.has(t.id)?'free':'locked')+(selected===t.id?' sel':'');
     el.dataset.id=t.id;
-    el.style.cssText=`left:${(t.x-minX)*U+(maxZ-t.z)*0.12*U}px;top:${(t.y-minY)*1.3*U+(maxZ-t.z)*0.18*U}px;width:${w}px;height:${h}px;z-index:${i+1}`;
+    el.style.cssText=`left:${(t.x-minX)*U+(maxZ-t.z)*0.1*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*0.15*U}px;width:${w}px;height:${h}px;z-index:${i+1}`;
     el.innerHTML=tileHTML(t);
     board.appendChild(el);
   });
@@ -822,12 +837,12 @@ function render(){
   tray.innerHTML='';
   for(let i=0;i<4;i++){
     const slot=document.createElement('div'); slot.className='slot';
-    slot.style.cssText=`width:${w}px;height:${h}px`;
+    slot.style.cssText=`width:${tw}px;height:${tht}px`;
     const id=G.tray[i];
     if(id!=null){
       const el=document.createElement('div'); el.className='tile free'; el.dataset.id=id;
-      el.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;
-      el.innerHTML=tileHTML(byId(id)); slot.appendChild(el);
+      el.style.cssText=`left:0;top:0;width:${tw}px;height:${tht}px`;
+      el.innerHTML=tileHTML(byId(id), TRAY); slot.appendChild(el);
     }
     tray.appendChild(slot);
   }
@@ -982,7 +997,7 @@ function win(){
   if(noHelp) stats.noHelp++;
   if(stats.fastest===0 || spt<stats.fastest) stats.fastest=spt;
   const hr=new Date().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
-  if(G.layout==='Great Pyramid') stats.pyramid++;
+  if(G.layout==='Great Pyramid' || G.layout==='Jade Pyramid') stats.pyramid++;
   const wasGolden = stats.golden>0; if(wasGolden) stats.golden--;
   let spinNow=false;
   if(G.daily){
@@ -1344,7 +1359,7 @@ function award(p){
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
-  const played=LAYOUTS.filter(L=>stats.bests[L.name]!=null);
+  const played=ALL_LAYOUTS.filter(L=>stats.bests[L.name]!=null);
   const gs=stats.games, avg=gs.length ? gs.reduce((a,g)=>a+g.s/g.t,0)/gs.length : 0;
   $('#trophySummary').innerHTML += played.length ? `<h3 style="margin:14px 0 6px">Your Personal Bests</h3><div class="pb"><b>Board</b><b>Best</b><b>Wins</b>${
     played.map(L=>`<span>${L.name}</span><span>${fmt(stats.bests[L.name])}</span><span>${gs.filter(g=>g.l===L.name).length}</span>`).join('')}</div>
