@@ -5,8 +5,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 ## Shipping a change
 
 1. Bump `APP_VERSION` near the top of the script in `index.html`. The live game compares it against the
-   server copy and shows Beth a "new update is ready" banner with a Refresh button. If you forget,
-   she won't be prompted.
+   server copy every 2 minutes and installs the update by itself at a safe moment (when she returns to the
+   game, before the first move of a level, or when she heads to the next level). If you forget to bump it,
+   open games won't update.
 2. Commit, then push to both branches: `git push origin main && git push origin main:gh-pages`.
 
 ## Things to keep true
