@@ -3298,6 +3298,27 @@ $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
 // Each answer: ts, d (date), l (level), dl (daily), t (tier), b (board), k (kind), y (1 fun / 0 not), s (seconds),
 // h (hints+shuffles+undos), v (game version). Kept in stats.fun, so it travels with Copy/Paste my progress.
 let funCtx=null;
+// Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
+// FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
+const FUN_FORM=null, FUN_ENTRY=null;
+function funLine(r){ return [r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+// Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
+let funSending=false;
+async function funSync(){
+  if(!FUN_FORM || !FUN_ENTRY || funSending || !navigator.onLine) return;
+  funSending=true;
+  try{
+    const list=(stats.fun||[]).filter(r=>r.ts>(stats.funSentTs||0)).sort((a,b)=>a.ts-b.ts);
+    for(const r of list){
+      const body=new URLSearchParams({['entry.'+FUN_ENTRY]: funLine(r)});
+      await fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body, keepalive:true});
+      stats.funSentTs=r.ts; saveStats();
+    }
+  }catch(e){ /* offline or blocked: try again next time */ }
+  funSending=false;
+}
+setTimeout(funSync, 6000);
+window.addEventListener('online', funSync);
 const funKind = g => g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular';
 function funReset(){
   funCtx={ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
@@ -3307,9 +3328,9 @@ $('#funAsk').addEventListener('click', e=>{
   const b=e.target.closest('[data-fun]'); if(!b || !funCtx) return;
   const y=+b.dataset.fun; stats.fun=stats.fun||[];
   const prev=stats.fun.find(r=>r.ts===funCtx.ts);
-  if(prev) prev.y=y; else stats.fun.push(Object.assign({}, funCtx, {y}));
+  if(prev){ if(prev.y!==y && prev.ts<=(stats.funSentTs||0)) stats.funSentTs=prev.ts-1; prev.y=y } else stats.fun.push(Object.assign({}, funCtx, {y}));
   if(stats.fun.length>3000) stats.fun.shift();
-  saveStats();
+  saveStats(); setTimeout(funSync, 1500);
   const a=$('#funAsk'); a.classList.add('done'); a.querySelectorAll('.funBtn').forEach(x=>x.classList.toggle('on', x===b));
   a.querySelector('.thx').textContent = y ? pick(['Yay! 💛','Noted! More like this 🐧','Love that!']) : pick(['Got it, thanks 💛','Noted. Lukas will fix it 🔧','Thanks for telling me!']);
   tone(y?988:523,0.08,'sine',0.08);
