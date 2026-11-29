@@ -36,6 +36,11 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `ITEMS`), the journey map (`openJourney`, milestones every 25 levels), and notes from Lukas (`DATED_NOTES` by
   MM-DD, `SURPRISE_NOTES` on about 1 in 4 days). All of it runs through `winExtras` on a win and `returnChecks` on open.
   `now()` is the game clock; tests can set `window.__now` to pretend it's another date.
+- Vita-style extras (one block before `openTrophies`): music (`musicStart`/`musicStop`, `settings.music`, generative WebAudio, starts on
+  her first tap), the Picture Album (`stats.albumPieces` counts pieces; `albumPic` gives her tattoos first, then Waddles portraits),
+  tile styles (`TILE_THEMES`, owned in `stats.tileThemes`, chosen in `settings.tileTheme`, applied as `--tf*`/`--tb*` CSS vars),
+  pinch zoom (`zoom`, `resetZoom` from `measure`), and monthly cups (`stats.dailyDays`, `stats.cups`, `cupWin`). Board taps fire on
+  pointer up from the pinch-zoom handlers (not pointerdown on #board) so a pinch never grabs a tile.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

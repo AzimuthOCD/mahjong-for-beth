@@ -21,6 +21,11 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - 13 beginner layouts for levels 1 to 13, from a 32-tile Little Garden up to the 130-tile Great Pyramid
 - Big, high-contrast tiles with corner numbers
 - Options: sound, vibration, tray on or off, auto complete, shade locked tiles, jokers wild, and three table colors
+- **Music:** a calm, original background loop (soft pads and a gentle pentatonic pluck) that never repeats exactly, with its own on/off switch in Options
+- **Picture Album:** every win uncovers one piece of a 9-piece picture. Her tattoos come first, then portraits of Waddles. Each finished picture pays 1,000 stars and stays in the album to look at again
+- **Tile styles:** Classic Ivory and Bold & Bright (crisp white with a dark outline, easiest to see) are free; Pearl, Lavender, Jade, Rose Gold, and Honey cost stars
+- **Pinch to zoom:** two fingers zoom the board up to 3x, drag to look around, Fit to zoom back out
+- **Monthly cups:** the Today screen shows a calendar of Daily Challenge wins; 10 in a month earns a bronze cup, 20 silver, every day gold
 - **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
 - **Special Challenges:** about 1 in 4 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.

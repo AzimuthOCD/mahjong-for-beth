@@ -46,12 +46,12 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
   background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(0,0,0,.05) 45%,rgba(0,0,0,.38)),var(--tile-edge);
   box-shadow:var(--sh,0 5px 8px -2px rgba(0,0,0,.32),0 2px 3px rgba(0,0,0,.18))}
 .tile .base{position:absolute;left:0;top:0;border-radius:8px;background:var(--tile-base)}
-.tile .face{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(165deg,#fffefa 0%,#fbf7ec 55%,#f1ead8 100%);
+.tile .face{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(165deg,var(--tf1,#fffefa) 0%,var(--tf2,#fbf7ec) 55%,var(--tf3,#f1ead8) 100%);
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff,inset 1px 0 0 rgba(255,255,255,.8);display:flex}
 .tile .face svg{width:100%;height:100%;display:block}
 .tile .face{filter:var(--df,none)}
 body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
-.tile .base{background:linear-gradient(170deg,#f3ecda 0%,#e2d7bb 55%,#cbbd9b 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
+.tile .base{background:linear-gradient(170deg,var(--tb1,#f3ecda) 0%,var(--tb2,#e2d7bb) 55%,var(--tb3,#cbbd9b) 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
 .tile.hint{animation:hint 0.8s ease-in-out infinite alternate;z-index:9999 !important}
 @keyframes hint{from{filter:drop-shadow(0 0 0 var(--gold))}to{filter:drop-shadow(0 0 10px var(--gold)) brightness(1.08)}}
@@ -499,6 +499,42 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 .swatches{flex-wrap:wrap;justify-content:flex-end;max-width:240px}
 .swatch.lock{opacity:.3;cursor:default}
 .stack{display:flex;flex-direction:column;gap:10px}
+
+/* Vita-style extras */
+body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(0,0,0,.5),inset 0 2px 0 #fff}
+#stage{position:relative;overflow:hidden;touch-action:none}
+#fitBtn{position:absolute;right:10px;top:8px;z-index:50;display:none;border:none;border-radius:20px;padding:8px 14px;font:inherit;font-weight:900;font-size:16px;
+  color:#3a2a10;background:linear-gradient(#ffe9a8,#f3c95a);box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer}
+#fitBtn.on{display:block}
+.albumArt{position:relative;width:min(70vw,300px);aspect-ratio:3/4;margin:4px auto 0;border-radius:14px;overflow:hidden;background:#fbf6ea;box-shadow:inset 0 0 0 3px #e6d3a8}
+.albumArt>svg{width:100%;height:100%;display:block}
+.albumGrid{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.albumGrid i{background:radial-gradient(circle at 50% 40%,#3a9a6c,#1c6a48);border:2px solid #f6e7c1;border-radius:10px;margin:1px;transition:opacity .6s}
+.albumGrid i::after{content:'🧩';display:flex;height:100%;align-items:center;justify-content:center;font-size:26px;font-style:normal;opacity:.55}
+.albumGrid i.on{opacity:0}
+.albumGrid i.fresh{animation:pieceIn 1.4s ease .3s both}
+@keyframes pieceIn{0%{opacity:1;transform:scale(1)}40%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(.6)}}
+.albumBig{width:min(70vw,280px);aspect-ratio:3/4;margin:6px auto 0;border-radius:14px;overflow:hidden;background:#fbf6ea;box-shadow:inset 0 0 0 3px #e6d3a8}
+.albumBig svg{width:100%;height:100%;display:block}
+.albumShelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.albumThumb{aspect-ratio:3/4;border:none;border-radius:10px;background:#fbf6ea;padding:0;overflow:hidden;box-shadow:inset 0 0 0 2px #e6d3a8;cursor:pointer}
+.albumThumb svg{width:100%;height:100%;display:block}
+.tswatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin-top:8px}
+.tsw{border:none;background:none;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;border-radius:12px}
+.tsw.on{background:rgba(255,214,110,.25);box-shadow:0 0 0 2px var(--gold)}
+.tsw .tchip{width:38px;height:48px;border-radius:7px;border-bottom:6px solid;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tsw small{font-size:12px;line-height:1.2;text-align:center;font-weight:700}
+.tsw.lock .tchip{opacity:.75}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:6px 0 8px}
+.mcal b{font-size:12px;opacity:.6}
+.mcal span{font-size:14px;font-weight:800;border-radius:8px;padding:5px 0;background:rgba(0,0,0,.05)}
+.mcal span.won{background:#ffe08a}
+.mcal span.today{box-shadow:inset 0 0 0 2px #e0a020}
+.mcal span.fut{opacity:.4}
+.cupRow{display:flex;justify-content:space-around;gap:6px}
+.cup{display:flex;align-items:center;gap:6px;font-size:28px;opacity:.45;filter:grayscale(1)}
+.cup.got{opacity:1;filter:none}
+.cup small{font-size:12px;font-weight:800;line-height:1.2}
 </style>
 </head>
 <body>
@@ -517,7 +553,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   </header>
   <div id="lbar"><i></i><span id="lsecs"></span></div>
   <div id="tray"></div>
-  <div id="stage"><div id="board"></div></div>
+  <div id="stage"><div id="board"></div><button id="fitBtn">⤢ Fit</button></div>
   <footer>
     <button class="tool" id="shuffleBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
     <button class="tool" id="hintBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
@@ -539,10 +575,17 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   </div>
   <div id="optRows"></div>
   <div class="row"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
+  <div class="row" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
   </div>
+</div></div>
+
+<div class="overlay" id="album"><div class="panel">
+  <button class="close" data-close>&times;</button>
+  <h2>🧩 Picture Album</h2>
+  <div id="albumBody"></div>
 </div></div>
 
 <div class="overlay" id="how"><div class="panel howto">
@@ -557,6 +600,8 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p><b>📅 Today</b> (the calendar button): the Daily Challenge, 3 daily goals, the treasure chest (a gem per win, 5 opens it), and in December the advent calendar. Tap the <b>level number</b> to see your journey map.</p>
   <p><b>⚡ Lightning rounds</b> have a clock. Clear the board before it runs out for bonus stars, more for every second left. If time runs out, just finish for regular stars.</p>
   <p><b>🎲 Call it:</b> before a level, bet stars that you'll finish with no Hint, Shuffle, or Undo. Harder levels pay more. Using one of those asks you to tap twice, so you never lose a bet by accident.</p>
+  <p><b>🧩 Picture Album:</b> every win uncovers a piece of a picture. Your tattoos come first! Find it on the 📅 Today screen.</p>
+  <p><b>🔍 Zoom:</b> pinch the board with two fingers to make the tiles bigger. Drag to look around, and tap <b>Fit</b> to zoom back out.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
@@ -650,7 +695,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.22';
+const APP_VERSION = '2026.11.29.23';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -667,7 +712,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  {sound:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, scene:null},
+  {sound:true, music:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, scene:null, tileTheme:'ivory'},
   store.get('mfb.settings', {})
 );
 // Shading locked tiles is now off by default, including for anyone who already had it saved as on.
@@ -1388,6 +1433,7 @@ function measure(){
   U = Math.min(W/(spanX+maxZ*LX+EDGE), (H-(settings.tray?16:0))/(spanY*AR+maxZ*LY+EDGE+trayExtra), 56);
   $('#board').style.width = (spanX*U + maxZ*LX*U + EDGE*U)+'px';
   $('#board').style.height = (spanY*AR*U + maxZ*LY*U + EDGE*U)+'px';
+  try{ resetZoom() }catch(e){}
 }
 const TILE_BACK = `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid meet"><rect x="5" y="5" width="50" height="70" rx="5" fill="none" stroke="#f3e6c4" stroke-width="2"/><rect x="9" y="9" width="42" height="62" rx="3" fill="none" stroke="#f3e6c4" stroke-width=".8" opacity=".7"/>`+
   [0,60,120,180,240,300].map(a=>`<ellipse cx="30" cy="33" rx="4" ry="8" fill="#e8c35a" transform="rotate(${a} 30 40)"/>`).join('')+`<circle cx="30" cy="40" r="4.2" fill="#fff3c4"/>`+
@@ -2542,6 +2588,8 @@ let streakFroze=false;
 function winExtras(w){
   const out=[];
   out.push(...goalProgress(w));
+  albumWin(out);
+  if(w.daily) cupWin(out);
   // treasure chest
   stats.gems=(stats.gems||0)+1;
   if(stats.gems>=5){ stats.gems=0; stats.chests=(stats.chests||0)+1; const rw=chestReward(); pendingNotices.unshift(chestNotice(rw)); out.push('🎁 Treasure chest unlocked!') }
@@ -2598,6 +2646,7 @@ function openToday(){
   // Daily Challenge
   h+=`<div class="tSec"><div class="tHead">🗓️ Daily Challenge <small>🔥 ${alive} day streak${stats.bestStreak>1?` · best ${stats.bestStreak}`:''}</small></div>`;
   h+= done ? `<p><b>✅ You beat today's puzzle!</b> New one tomorrow.</p>` : `<p>Win today's puzzle for <b>double stars</b> and a spin of the <b>Prize Wheel</b>! 🎡</p><button class="btn" id="dPlay" style="width:100%">${G.daily?'Keep Playing':"Play Today's Puzzle"}</button>`;
+  h+=`<div class="tHead" style="font-size:16px;margin-top:10px">🏆 ${monthName(d.slice(0,7))} cups</div>`+cupCalendarHTML();
   h+=`<div class="freeze" style="margin-top:8px">🧊 Streak freezes: ${fz} <span style="opacity:.75">(saves your streak if you miss a day; earn one every 7 days)</span></div>`;
   if(G.daily) h+=`<button class="btn wood" id="dBack" style="width:100%;margin-top:8px">Back to Level ${num(G.level)}</button>`;
   h+=`</div>`;
@@ -2616,11 +2665,13 @@ function openToday(){
   if(!isDecember()) h+=`<p>A little gift behind a door every day from December 1 to Christmas, including holiday outfits for your penguin. 🎁</p>`;
   h+=`<div class="advent">${Array.from({length:25},(_,i)=>{const n=i+1, o=op[n], can=ad&&n<=ad&&!o;
       return `<button class="door${o?' open':''}${!o&&!can?' locked':''}${can&&n===ad?' today':''}" data-n="${n}">${o?'🎁':n}</button>`}).join('')}</div></div>`;
+  { const a=albumState(); h+=`<button class="btn big" id="tAlbum" style="width:100%;margin-bottom:8px">🧩 Picture Album <small style="opacity:.8">(${a.have}/${ALBUM_PIECES})</small></button>` }
   h+=`<button class="btn wood big" id="tMap">🗺️ See your journey</button>`;
   $('#dailyBody').innerHTML=h; closeAll(); open('#daily');
   const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); if(!G.daily) startDaily() };
   const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); save(); resumeRegular() };
   $('#tMap').onclick=openJourney;
+  $('#tAlbum').onclick=()=>openAlbum();
   $('#dailyBody .advent').onclick=e=>{ const b=e.target.closest('.door'); if(!b || b.classList.contains('locked') || b.classList.contains('open')) return; openDoor(+b.dataset.n) };
 }
 function todayDot(){ const d=today(), ad=adventDay(); return stats.lastDaily!==d || (ad && !(stats.advent||{})[ad]) }
@@ -2763,6 +2814,211 @@ async function pasteProgress(){
   if(!txt || !txt.trim().startsWith('MOM1:')) txt=prompt('Paste your progress code here:')||'';
   if(txt) importCode(txt);
 }
+
+/* ---------- Vita-style extras: music, picture album, tile styles, pinch zoom, monthly cups ---------- */
+
+// Background music: an original, calm, generative loop (soft pads plus a sparse pentatonic pluck with a little echo).
+// It never repeats exactly, and sits quieter than the sound effects.
+const music={on:false, master:null, bus:null, timer:null, next:0, n:0, note:3};
+const MUSIC_CHORDS=[[50,57,64,66],[47,54,57,62],[43,50,54,59],[45,52,57,61]];   // D, Bm, G, A
+const MUSIC_SCALE=[62,64,66,69,71,74,76,78,81,83];                               // D major pentatonic
+const MUSIC_BEAT=1.15;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function musicStart(){
+  if(music.on || !settings.music) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const c=actx; music.on=true;
+    if(!music.master){
+      music.master=c.createGain(); music.master.gain.value=0.0001;
+      const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400;
+      const dl=c.createDelay(2); dl.delayTime.value=MUSIC_BEAT*0.75; const fb=c.createGain(); fb.gain.value=0.33; const wet=c.createGain(); wet.gain.value=0.3;
+      music.bus=c.createGain(); music.bus.connect(lp); music.bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(lp);
+      lp.connect(music.master); music.master.connect(c.destination);
+    }
+    music.master.gain.cancelScheduledValues(c.currentTime);
+    music.master.gain.setTargetAtTime(0.4, c.currentTime, 1.5);
+    music.next=Math.max(music.next, c.currentTime+0.15);
+    clearInterval(music.timer); music.timer=setInterval(musicTick, 300); musicTick();
+  }catch(e){ music.on=false }
+}
+function musicStop(){
+  if(!music.on) return; music.on=false; clearInterval(music.timer);
+  try{ music.master.gain.cancelScheduledValues(actx.currentTime); music.master.gain.setTargetAtTime(0.0001, actx.currentTime, 0.35) }catch(e){}
+}
+function musicPad(f,t,dur,vol){
+  [[0,'triangle',1],[-7,'sine',.6],[7,'sine',.6]].forEach(([det,type,k])=>{
+    const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f; o.detune.value=det;
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol*k,t+1.4); g.gain.setValueAtTime(vol*k,t+dur-1.3); g.gain.linearRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(music.bus); o.start(t); o.stop(t+dur+0.05) });
+}
+function musicPluck(f,t,vol){
+  const o=actx.createOscillator(), o2=actx.createOscillator(), g=actx.createGain(), g2=actx.createGain();
+  o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2; g2.gain.value=0.22;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(music.bus); o.start(t); o2.start(t); o.stop(t+2.3); o2.stop(t+2.3);
+}
+function musicTick(){
+  if(!music.on || !actx) return;
+  while(music.next < actx.currentTime+1.6){
+    const t=music.next, beat=music.n%4, ch=MUSIC_CHORDS[Math.floor(music.n/4)%4];
+    if(beat===0) ch.forEach((m,i)=>musicPad(mtof(m), t, MUSIC_BEAT*4.4, i?0.016:0.024));
+    if(Math.random()<0.5){
+      music.note=Math.max(0, Math.min(MUSIC_SCALE.length-1, music.note+pick([-2,-1,-1,1,1,2])));
+      musicPluck(mtof(MUSIC_SCALE[music.note]), t+(Math.random()<0.3?MUSIC_BEAT/2:0), 0.05);
+    }
+    if(beat===2 && Math.random()<0.4) musicPluck(mtof(ch[0]+24), t, 0.03);
+    music.n++; music.next+=MUSIC_BEAT;
+  }
+}
+// Browsers only allow sound after a tap, so the music starts with her first tap.
+document.addEventListener('pointerdown', ()=>{ if(settings.music && !music.on && !document.hidden) musicStart() }, true);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) musicStop() });
+
+// Picture album: every win uncovers one piece of a 9-piece picture. Her tattoos come first, then Waddles portraits.
+const ALBUM_PIECES=9, ALBUM_STARS=1000;
+const ALBUM_TATTOOS=[[5,'The Kangaroos'],[7,'The Greek Ship'],[3,'The Daisies'],[8,'The Butterflies'],[4,'The Bicycle'],[1,'The Tulips'],[2,'The Bluebonnets'],[6,'The Rose']];
+const ALBUM_BGS=['garden','beach','snow','night','cozy'];
+function albumPic(i){
+  if(i<ALBUM_TATTOOS.length){ const [f,name]=ALBUM_TATTOOS[i]; return {name, tattoo:true, svg:faceSVG('F'+f)} }
+  const r=mulberry32(hashStr('album-'+i)), slot=s=>{ const ids=ITEMS.filter(it=>it.slot===s && !it.holiday).map(it=>it.id); return ids.length ? ids[Math.floor(r()*ids.length)] : null };
+  const bg=ALBUM_BGS[(i-ALBUM_TATTOOS.length)%ALBUM_BGS.length], wear={bg, hat:slot('hat')};
+  if(r()<0.6) wear.neck=slot('neck'); if(r()<0.4) wear.eyes=slot('eyes'); if(r()<0.5) wear.hold=slot('hold');
+  const who=(stats.penguin && stats.penguin.name) || 'Waddles', where={garden:'in the Garden',beach:'at the Beach',snow:'on a Snowy Day',night:'under the Stars',cozy:'All Cozy'}[bg]||'';
+  return {name:`${who} ${where}`, svg:pengSVG(wear, ' happy')};
+}
+function albumOrder(i){ const r=mulberry32(hashStr('apiece-'+i)), a=[...Array(ALBUM_PIECES).keys()]; for(let k=a.length-1;k>0;k--){ const j=Math.floor(r()*(k+1)); [a[k],a[j]]=[a[j],a[k]] } return a }
+function albumState(){ const tot=stats.albumPieces||0; return {pic:Math.floor(tot/ALBUM_PIECES), have:tot%ALBUM_PIECES} }
+function albumWin(out){
+  stats.albumPieces=(stats.albumPieces||0)+1;
+  const {pic,have}=albumState();
+  if(have===0){ const done=pic-1, p=albumPic(done); stats.stars+=ALBUM_STARS;
+    out.push(`🖼️ Picture finished: ${p.name}! +${num(ALBUM_STARS)}`);
+    pendingNotices.push({html:`<h2>🖼️ Picture complete!</h2><div class="albumBig">${p.svg}</div><p style="font-size:20px;margin:10px 0 4px"><b>${p.name}</b></p><p>${p.tattoo?'One of your tattoos, all put together 💛 ':''}+${num(ALBUM_STARS)} stars. It's saved in your album.</p>`, btn:'Lovely!'}) }
+  else out.push(`🧩 Album piece ${have}/${ALBUM_PIECES}`);
+}
+function albumView(i, have, fresh){
+  const ord=albumOrder(i), shown=new Set(ord.slice(0,have));
+  return `<div class="albumArt">${albumPic(i).svg}<div class="albumGrid">${[...Array(ALBUM_PIECES).keys()].map(k=>`<i class="${shown.has(k)?'on':''}${fresh&&k===ord[have-1]?' fresh':''}"></i>`).join('')}</div></div>`;
+}
+function openAlbum(){
+  const {pic,have}=albumState(), cur=albumPic(pic), left=ALBUM_PIECES-have;
+  const fresh=have>0 && (stats.albumSeen||0)<(stats.albumPieces||0); stats.albumSeen=stats.albumPieces||0; saveStats();
+  let h=`<div class="tSec"><div class="tHead">🧩 ${cur.name} <small>${have}/${ALBUM_PIECES} pieces</small></div>${albumView(pic,have,fresh)}
+    <p style="text-align:center;margin:10px 0 0">Win <b>${left}</b> more game${left>1?'s':''} to finish it (+${num(ALBUM_STARS)} ⭐).</p></div>`;
+  if(pic) h+=`<div class="tSec"><div class="tHead">🖼️ Finished pictures <small>${pic}</small></div><div class="albumShelf">${[...Array(pic).keys()].map(i=>`<button class="albumThumb" data-pic="${i}">${albumPic(i).svg}</button>`).join('')}</div></div>`;
+  else h+=`<p style="text-align:center;opacity:.8">Your finished pictures go here. Your tattoos come first! 💛</p>`;
+  $('#albumBody').innerHTML=h; closeAll(); open('#album');
+}
+$('#albumBody').addEventListener('click', e=>{ const b=e.target.closest('[data-pic]'); if(!b) return; const p=albumPic(+b.dataset.pic);
+  pendingNotices.push({html:`<h2>${p.name}</h2><div class="albumBig">${p.svg}</div>`, btn:'Back to album', after:()=>setTimeout(openAlbum,60)}); closeAll(); showNotices() });
+
+// Tile styles, bought with stars. Bold & Bright is free: crisp white tiles with a dark outline, easiest on the eyes.
+const TILE_THEMES=[
+  {id:'ivory',    name:'Classic Ivory', price:0,    face:['#fffefa','#fbf7ec','#f1ead8'], base:['#f3ecda','#e2d7bb','#cbbd9b']},
+  {id:'bold',     name:'Bold & Bright', price:0,    face:['#ffffff','#ffffff','#f6f6f6'], base:['#e6e6e6','#c4c4c4','#959595']},
+  {id:'pearl',    name:'Pearl',         price:1500, face:['#ffffff','#f4f7fb','#e3e9f3'], base:['#eef1f8','#d3dbeb','#b2bdd6']},
+  {id:'lavender', name:'Lavender',      price:2500, face:['#fefcff','#f4eefc','#e5dbf4'], base:['#ece2f8','#cfbfe9','#a991d3']},
+  {id:'jade',     name:'Jade',          price:3000, face:['#fbfffc','#edf8f0','#d6eddd'], base:['#cde8d4','#8fc9a0','#5a9b6f']},
+  {id:'rose',     name:'Rose Gold',     price:4000, face:['#fffaf8','#fbede8','#f2d9cf'], base:['#f1d1c1','#d9a68b','#b0745a']},
+  {id:'honey',    name:'Honey',         price:5000, face:['#fffcf1','#fbefcf','#f2dca6'], base:['#efd79c','#d8ae5e','#a57826']}
+];
+const ownsTheme = t => t.price===0 || !!(stats.tileThemes||{})[t.id];
+function applyTileTheme(){
+  const t=TILE_THEMES.find(x=>x.id===settings.tileTheme && ownsTheme(x)) || TILE_THEMES[0], b=document.body.style;
+  t.face.forEach((c,i)=>b.setProperty('--tf'+(i+1), c)); t.base.forEach((c,i)=>b.setProperty('--tb'+(i+1), c));
+  document.body.classList.toggle('tt-bold', t.id==='bold');
+}
+function tileThemeRow(){
+  const cur=(TILE_THEMES.find(x=>x.id===settings.tileTheme && ownsTheme(x))||TILE_THEMES[0]).id;
+  return TILE_THEMES.map(t=>{ const own=ownsTheme(t);
+    return `<button class="tsw${t.id===cur?' on':''}${own?'':' lock'}" data-tt="${t.id}"><span class="tchip" style="background:linear-gradient(165deg,${t.face.join(',')});border-bottom-color:${t.base[1]}"></span><small>${t.name}<br>${own?(t.id===cur?'✓ Using':'Owned'):`⭐ ${num(t.price)}`}</small></button>` }).join('');
+}
+let ttPending=null;
+$('#tileThemes').addEventListener('click', e=>{
+  const b=e.target.closest('[data-tt]'); if(!b) return; const t=TILE_THEMES.find(x=>x.id===b.dataset.tt);
+  if(!ownsTheme(t)){
+    if(stats.stars<t.price){ toast(`${t.name} costs ${num(t.price)} ⭐. You have ${num(stats.stars)}.`); return }
+    if(!ttPending || ttPending.id!==t.id || Date.now()-ttPending.at>4000){ ttPending={id:t.id, at:Date.now()}; toast(`Tap again to buy ${t.name} for ${num(t.price)} ⭐`); return }
+    ttPending=null; stats.stars-=t.price; stats.tileThemes=Object.assign({}, stats.tileThemes, {[t.id]:true}); saveStats(); sfx.win(); toast(`🎉 ${t.name} tiles are yours!`);
+  }
+  settings.tileTheme=t.id; saveSettings(); applyTileTheme(); buildOptions(); render();
+});
+
+// Pinch to zoom on the board (two fingers), drag to look around while zoomed, and a Fit button to zoom back out.
+// Board taps fire when the finger lifts, and only if it wasn't a pinch or a drag, so a pinch never grabs a tile.
+const zoom={s:1,x:0,y:0}, ptrs=new Map(); let gesture=null, downEv=null, downAt=0, gestureUsed=false;
+function applyZoom(anim){
+  const bd=$('#board'); bd.style.transition=anim?'transform .25s ease':''; bd.style.transformOrigin='0 0';
+  bd.style.transform = zoom.s>1.001 ? `translate(${zoom.x}px,${zoom.y}px) scale(${zoom.s})` : '';
+  $('#fitBtn').classList.toggle('on', zoom.s>1.05);
+}
+function resetZoom(anim){ zoom.s=1; zoom.x=0; zoom.y=0; applyZoom(anim) }
+function clampZoom(){
+  const bd=$('#board'), st=$('#stage').getBoundingClientRect(), w=bd.offsetWidth, h=bd.offsetHeight;
+  const ox=bd.offsetLeft, oy=bd.offsetTop;   // where the unzoomed board sits inside the stage
+  const minX=Math.min(0, st.width-ox-w*zoom.s-12), maxX=Math.max(0, 12-ox), minY=Math.min(0, st.height-oy-h*zoom.s-12), maxY=Math.max(0, 12-oy);
+  zoom.x=Math.min(maxX, Math.max(minX, zoom.x)); zoom.y=Math.min(maxY, Math.max(minY, zoom.y));
+}
+function boardOrigin(){ const r=$('#board').getBoundingClientRect(); return {x:r.left-zoom.x, y:r.top-zoom.y} }
+const mid=()=>{ const p=[...ptrs.values()]; return {x:(p[0].x+p[1].x)/2, y:(p[0].y+p[1].y)/2, d:Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y)} };
+$('#stage').addEventListener('pointerdown', e=>{
+  if(e.target.closest('#fitBtn')) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(ptrs.size===1){ downEv=e; downAt=Date.now(); gestureUsed=false; gesture={type:'maybe', sx:e.clientX, sy:e.clientY, zx:zoom.x, zy:zoom.y} }
+  else if(ptrs.size===2){ const m=mid(), o=boardOrigin(); gestureUsed=true; downEv=null;
+    gesture={type:'pinch', d0:Math.max(20,m.d), s0:zoom.s, px:(m.x-o.x-zoom.x)/zoom.s, py:(m.y-o.y-zoom.y)/zoom.s} }
+});
+window.addEventListener('pointermove', e=>{
+  if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(!gesture) return;
+  if(gesture.type==='pinch' && ptrs.size>=2){ const m=mid(), o=boardOrigin();
+    zoom.s=Math.min(3, Math.max(1, gesture.s0*m.d/gesture.d0));
+    zoom.x=m.x-o.x-zoom.s*gesture.px; zoom.y=m.y-o.y-zoom.s*gesture.py; clampZoom(); applyZoom(); return }
+  if(gesture.type==='maybe' && zoom.s>1.05 && Math.hypot(e.clientX-gesture.sx, e.clientY-gesture.sy)>10){ gesture.type='pan'; gestureUsed=true; downEv=null }
+  if(gesture.type==='pan'){ zoom.x=gesture.zx+e.clientX-gesture.sx; zoom.y=gesture.zy+e.clientY-gesture.sy; clampZoom(); applyZoom() }
+});
+function ptrEnd(e){
+  if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+  if(e.type==='pointerup' && ptrs.size===0 && downEv && !gestureUsed && Date.now()-downAt<900){
+    // The board may have been redrawn since the finger went down, so look up what's under that spot now.
+    const d=downEv; downEv=null; const el=document.elementFromPoint(d.clientX, d.clientY) || d.target;
+    onTap({button:d.button||0, target:el, clientX:d.clientX, clientY:d.clientY}) }
+  if(ptrs.size===0){ gesture=null; if(zoom.s<1.05) resetZoom(true) }
+  else if(ptrs.size===1 && gesture && gesture.type==='pinch'){ const p=[...ptrs.values()][0]; gesture={type:'pan', sx:p.x, sy:p.y, zx:zoom.x, zy:zoom.y} }
+}
+window.addEventListener('pointerup', ptrEnd);
+window.addEventListener('pointercancel', ptrEnd);
+$('#fitBtn').addEventListener('click', ()=>resetZoom(true));
+
+// Monthly Daily Challenge cups: bronze at 10 daily wins in a month, silver at 20, gold for every day of the month.
+const CUPS=[['b','🥉','Bronze',10,1000],['s','🥈','Silver',20,2500],['g','🥇','Gold',0,5000]];
+const daysIn = ym => new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate();
+const monthName = ym => new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 15).toLocaleDateString(undefined,{month:'long'});
+if(!stats.dailyDays){ stats.dailyDays={}; (stats.games||[]).forEach(g=>{ if(g.dl && g.d) stats.dailyDays[g.d]=true }); if(stats.lastDaily) stats.dailyDays[stats.lastDaily]=true; saveStats() }
+function cupWin(out){
+  const d=today(), ym=d.slice(0,7); stats.dailyDays=stats.dailyDays||{}; stats.dailyDays[d]=true; stats.cups=stats.cups||{};
+  const n=Object.keys(stats.dailyDays).filter(k=>k.startsWith(ym)).length;
+  CUPS.forEach(([k,icon,name,need,stars])=>{ const goal=need||daysIn(ym);
+    if(n>=goal && !stats.cups[ym+'-'+k]){ stats.cups[ym+'-'+k]=true; stats.stars+=stars;
+      out.push(`${icon} ${name} cup for ${monthName(ym)}! +${num(stars)}`);
+      pendingNotices.push({html:`<h2>${icon} ${name} Cup!</h2><p class="big-num">🏆</p><p style="font-size:19px"><b>${goal} Daily Challenges</b> in ${monthName(ym)}.<br>+${num(stars)} stars. It's on your trophy shelf.</p>`, btn:'Yay! 🏆'}) } });
+}
+function cupCalendarHTML(){
+  const d=today(), ym=d.slice(0,7), y=+ym.slice(0,4), m=+ym.slice(5,7), first=new Date(y,m-1,1).getDay(), nd=daysIn(ym), dd=stats.dailyDays||{};
+  const n=Object.keys(dd).filter(k=>k.startsWith(ym)).length, cups=stats.cups||{};
+  let h=`<div class="mcal">${['S','M','T','W','T','F','S'].map(w=>`<b>${w}</b>`).join('')}${'<i></i>'.repeat(first)}`;
+  for(let i=1;i<=nd;i++){ const k=`${ym}-${String(i).padStart(2,'0')}`, won=dd[k], isT=k===d, fut=k>d;
+    h+=`<span class="${won?'won':''}${isT?' today':''}${fut?' fut':''}">${won?'⭐':i}</span>` }
+  h+=`</div><div class="cupRow">${CUPS.map(([k,icon,name,need])=>{ const goal=need||nd, got=cups[ym+'-'+k];
+    return `<span class="cup${got?' got':''}">${icon}<small>${name}<br>${got?'Won!':`${Math.min(n,goal)}/${goal}`}</small></span>` }).join('')}</div>`;
+  const past=Object.keys(cups).filter(k=>!k.startsWith(ym)).sort().reverse();
+  if(past.length) h+=`<p style="font-size:14px;margin:6px 0 0;opacity:.85">Your cups: ${past.map(k=>{ const c=CUPS.find(x=>x[0]===k.slice(8)); return `${c[1]} ${monthName(k.slice(0,7)).slice(0,3)} ${k.slice(0,4)}` }).join(' · ')}</p>`;
+  return h;
+}
+
+applyTileTheme();
 
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
@@ -2918,7 +3174,7 @@ function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classLis
 const isOpen = () => titleUp || !!document.querySelector('.overlay.open');
 
 const OPTS = [
-  ['sound','Sound'], ['vibrate','Vibration'],
+  ['sound','Sound effects'], ['music','Music','Calm background music'], ['vibrate','Vibration'],
   ['tray','Use the tray','Tiles go to a tray first. Turn off to match two tiles directly.'],
   ['autoComplete','Auto complete','Finishes the board for you at the end'],
   ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free']
@@ -2930,10 +3186,12 @@ function buildOptions(){
   $('#swatches').innerHTML = SCENES.map(sc=>{ const ok=sc.need<=sceneProgress();
     return `<button class="swatch ${cur.id===sc.id?'on':''} ${ok?'':'lock'}" data-scene="${sc.id}" style="background:radial-gradient(${sc.f1},${sc.f2})" aria-label="${sc.name}" title="${ok?sc.name:sc.name+' (unlocks at '+sc.need+' wins)'}"></button>` }).join('');
   $('#howTray').style.display = settings.tray ? '' : 'none';
+  $('#tileThemes').innerHTML = tileThemeRow();
 }
 $('#optRows').addEventListener('click', e=>{
   const b=e.target.closest('.switch'); if(!b) return;
   const k=b.dataset.k; settings[k]=!settings[k]; saveSettings(); buildOptions();
+  if(k==='music'){ if(settings.music) musicStart(); else musicStop() }
   if(k==='tray'){
     if(!settings.tray && G.tray.length){ G.tray.forEach(id=>{ byId(id).where='board' }); G.tray=[]; history=[] }
     selected=null; measure();
@@ -2948,7 +3206,8 @@ $('#swatches').addEventListener('click', e=>{
 });
 
 /* ---------- wiring ---------- */
-$('#board').addEventListener('pointerdown', onTap);
+// Board taps are handled by the pinch-zoom code (they fire when the finger lifts).
+document.addEventListener('gesturestart', e=>e.preventDefault());
 $('#undoBtn').addEventListener('click', ()=>undo());
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
