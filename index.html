@@ -535,6 +535,128 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 .cup{display:flex;align-items:center;gap:6px;font-size:28px;opacity:.45;filter:grayscale(1)}
 .cup.got{opacity:1;filter:none}
 .cup small{font-size:12px;font-weight:800;line-height:1.2}
+
+/* Waddles: livelier idle, new moves, level-start scenes, home page */
+.peng .peyes{animation:pblink var(--blink,4.2s) var(--bd,0s) infinite}
+.peng.b2 .peyes{animation-name:pblink2}
+@keyframes pblink2{0%,86%,100%{transform:scaleY(1)}88%{transform:scaleY(.1)}90%{transform:scaleY(1)}93%{transform:scaleY(.1)}96%{transform:scaleY(1)}}
+.peng .pflipL{animation:pdriftL 3.7s ease-in-out infinite}
+.peng .pflipR{animation:pdriftR 4.3s ease-in-out infinite}
+@keyframes pdriftL{50%{transform:rotate(5deg)}}
+@keyframes pdriftR{50%{transform:rotate(-5deg)}}
+.peng .phead{animation:pheadIdle 5.3s ease-in-out infinite}
+@keyframes pheadIdle{30%{transform:rotate(-2deg)}70%{transform:rotate(2.2deg) translateY(-1px)}}
+.peng .plook{transition:transform .35s ease}
+.peng .pbeakL{transform-origin:100px 117px}
+.peng.m-stretch .pflipL{animation:pstretchL 2.4s ease-in-out}
+.peng.m-stretch .pflipR{animation:pstretchR 2.4s ease-in-out}
+.peng.m-stretch .pbody{animation:pstretchB 2.4s ease-in-out}
+.peng.m-stretch .peyes,.peng.m-yawn .peyes{animation:pclose 2.4s ease-in-out}
+.peng.m-stretch .pbeakL,.peng.m-yawn .pbeakL{animation:pyawnB 2.2s ease-in-out}
+@keyframes pstretchL{25%,65%{transform:rotate(125deg)}}
+@keyframes pstretchR{25%,65%{transform:rotate(-125deg)}}
+@keyframes pstretchB{25%,65%{transform:scale(.97,1.05) translateY(-3px)}}
+@keyframes pclose{20%,70%{transform:scaleY(.12)}}
+@keyframes pyawnB{25%,60%{transform:translateY(4px) scaleY(1.6)}}
+.peng.m-yawn .phead{animation:pyawnH 2.2s ease-in-out}
+@keyframes pyawnH{25%,60%{transform:rotate(-6deg) translateY(-2px)}}
+.peng.m-preen .phead{animation:ppreen 2.2s ease-in-out}
+.peng.m-preen .pflipL{animation:ppreenF 2.2s ease-in-out}
+@keyframes ppreen{20%,40%,60%{transform:rotate(-24deg) translate(-8px,8px)}30%,50%{transform:rotate(-19deg) translate(-7px,7px)}80%{transform:none}}
+@keyframes ppreenF{20%,60%{transform:rotate(24deg)}}
+.peng.m-fluff .pbody{animation:pfluff .9s ease-in-out}
+.peng.m-fluff .ptorso{animation:ppuff .9s ease-in-out}
+@keyframes pfluff{10%,30%,50%,70%{transform:rotate(-4deg)}20%,40%,60%,80%{transform:rotate(4deg)}}
+@keyframes ppuff{15%,75%{transform:scale(1.05,1.03)}}
+.peng.m-nod .phead{animation:pnod 2.2s ease-in-out}
+.peng.m-nod .peyes{animation:psquint 2.2s ease-in-out}
+@keyframes pnod{20%,55%{transform:rotate(7deg) translateY(4px)}35%,75%{transform:none}}
+@keyframes psquint{15%,75%{transform:scaleY(.45)}}
+.peng.m-chirp .pbeakL{animation:pchirp .18s ease-in-out 4 alternate}
+.peng.m-chirp .phead{animation:pchirpH .8s ease-in-out}
+@keyframes pchirp{to{transform:translateY(3.5px) scaleY(1.4)}}
+@keyframes pchirpH{30%{transform:translateY(-4px) rotate(-4deg)}60%{transform:translateY(-2px) rotate(3deg)}}
+.wscene{width:100%;height:100%;display:block}
+.peng.lounge .pbody{animation:psway 6.5s ease-in-out infinite}
+.peng.lounge .ptorso{animation:pbreath 4.6s ease-in-out infinite}
+.peng.lounge .pfootL{animation:ptoes 3.1s ease-in-out infinite}
+.peng.lounge .pfootR{animation:ptoes 3.1s ease-in-out .5s infinite}
+@keyframes ptoes{40%,60%{transform:rotate(-12deg)}}
+.peng.lounge .pflipR{animation:psip 7s ease-in-out infinite}
+@keyframes psip{0%,60%,100%{transform:rotate(0)}70%,85%{transform:rotate(26deg) translateY(-6px)}}
+.peng.lounge .phead{animation:pchill 7s ease-in-out infinite}
+@keyframes pchill{0%,60%,100%{transform:none}70%,85%{transform:rotate(7deg)}}
+.peng.lounge .pflipL{animation:pdriftL 5s ease-in-out infinite}
+.wsSun{animation:wsSpin 24s linear infinite;transform-origin:252px 40px}
+@keyframes wsSpin{to{transform:rotate(360deg)}}
+.wsWave{animation:wsWave 3s linear infinite}
+@keyframes wsWave{to{transform:translateX(20px)}}
+.peng.run .pbody{animation:runBob calc(var(--rp)/2) ease-in-out infinite alternate}
+@keyframes runBob{from{transform:translateY(0)}to{transform:translateY(-7px) scaleY(1.02)}}
+.peng.run .pfootL{animation:runFoot var(--rp) linear infinite}
+.peng.run .pfootR{animation:runFoot var(--rp) linear calc(var(--rp)/-2) infinite}
+@keyframes runFoot{0%,100%{transform:translate(5px,0)}25%{transform:translate(0,-12px) rotate(-14deg)}50%{transform:translate(-5px,0)}75%{transform:translate(0,0)}}
+.peng.run .pflipL{animation:runArmL var(--rp) ease-in-out infinite}
+.peng.run .pflipR{animation:runArmR var(--rp) ease-in-out infinite}
+@keyframes runArmL{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(28deg)}}
+@keyframes runArmR{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(22deg)}}
+.peng.run .phead{animation:runHead calc(var(--rp)/2) ease-in-out infinite alternate}
+@keyframes runHead{to{transform:rotate(2deg) translateY(1px)}}
+.peng.run .ptorso{animation:pbreath calc(var(--rp)*2) ease-in-out infinite}
+.peng.run.k1 .pbeakL,.peng.run.k2 .pbeakL{animation:pchirp var(--rp) ease-in-out infinite alternate}
+.peng.run.k2 .peyes{animation:none;transform:scaleY(.7)}
+.peng.run .psweat{animation:sweat calc(var(--rp)*2.2) ease-out infinite}
+@keyframes sweat{0%{transform:translate(0,0);opacity:1}100%{transform:translate(5px,-12px);opacity:0}}
+.peng.run .hrdot{animation:hrBlink .6s steps(1) infinite}
+@keyframes hrBlink{50%{opacity:.2}}
+.wsBelt{animation:wsBelt calc(var(--rp)/1.3) linear infinite}
+@keyframes wsBelt{to{stroke-dashoffset:17}}
+.wsHeart{animation:wsBeat .42s ease-in-out infinite alternate}
+@keyframes wsBeat{to{opacity:.35}}
+.wsZone{animation:wsZone 1s ease-in-out infinite alternate}
+@keyframes wsZone{to{opacity:.55}}
+.wsPulse{animation:wsPulse 1.6s ease-in-out infinite alternate}
+@keyframes wsPulse{to{opacity:.55}}
+.overlay.entry{align-items:flex-start;overflow-y:auto}
+.overlay.entry .entryCard{margin:auto}
+.eIcon.scn{font-size:0;line-height:0;height:min(18vh,160px);width:auto;max-width:100%;aspect-ratio:300/190;margin:8px auto 6px;position:relative;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.eIcon .eBadge{position:absolute;left:-10px;top:-14px;font-size:36px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+#titleCard .tcPeng{position:relative;width:118px;height:138px;margin-top:6px;animation:tcPop .7s cubic-bezier(.3,1.6,.5,1) 1.4s both}
+#titleCard .tcPeng svg{width:100%;height:100%}
+@keyframes tcPop{from{transform:translateY(50px) scale(.4);opacity:0}}
+#pengPop{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 98px);z-index:2000;background:#fff;color:#3a2a10;font-weight:900;font-size:16px;padding:8px 12px;border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transform:translateY(8px) scale(.8);transform-origin:80% 100%;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#pengPop.show{opacity:1;transform:none}
+#pengPop::after{content:'';position:absolute;right:26px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+#home{position:fixed;inset:0;z-index:29000;display:none;flex-direction:column;align-items:center;justify-content:space-evenly;color:#fff;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 40%,var(--felt1,#1b7a55),var(--felt2,#0b3d2c));animation:hmIn .4s ease-out}
+#home.show{display:flex}
+#home.out{opacity:0;transition:opacity .3s}
+@keyframes hmIn{from{opacity:0}}
+.hmTop{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px}
+.hmStars{background:rgba(0,0,0,.3);padding:6px 12px;border-radius:20px;font-weight:900;font-size:17px}
+.hmTitle{text-align:center;line-height:1;margin-top:18px}
+.hmTitle .a{display:block;font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-weight:700;font-size:38px;color:#fdebc8;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.hmTitle .b{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:46px;letter-spacing:4px;color:#ffe08a;text-shadow:0 3px 0 #8a5a12,0 6px 14px rgba(0,0,0,.45)}
+.hmStage{position:relative;display:flex;flex-direction:column;align-items:center;max-width:92vw}
+.hmBubble{position:relative;background:#fff;color:#3a2a10;font-weight:800;font-size:18px;padding:10px 16px;border-radius:18px;margin-bottom:8px;max-width:86vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.hmBubble::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.hmBubble.pop{animation:bubPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bubPop{from{transform:scale(.6);opacity:0}}
+.hmPeng{width:min(52vw,210px);height:min(60vw,240px);position:relative;z-index:2;cursor:pointer}
+.hmPeng svg{width:100%;height:100%}
+.hmIce{width:min(62vw,250px);height:34px;margin-top:-28px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#fff,#d7eef9 60%,#a6d2e6);box-shadow:0 6px 0 #7fb3cc,0 12px 20px rgba(0,0,0,.35)}
+.hmName{margin-top:14px;font-weight:900;font-size:17px;opacity:.85;letter-spacing:1px}
+.hmGo{border:none;border-radius:26px;padding:12px 46px 12px;min-width:min(80vw,300px);font:inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(#62d36b,#2e9a3c);box-shadow:0 6px 0 #1d6b28,0 10px 22px rgba(0,0,0,.35);animation:hmPulse 1.8s ease-in-out infinite}
+.hmGo .t{display:block;font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hmGo .s{display:block;font-size:17px;font-weight:800;opacity:.92}
+.hmGo:active{transform:translateY(4px);box-shadow:0 2px 0 #1d6b28}
+@keyframes hmPulse{50%{transform:scale(1.04)}}
+.hmRow{display:flex;gap:12px}
+.hmRow button{width:68px;height:68px;border:none;border-radius:20px;background:rgba(0,0,0,.28);color:#fff;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;line-height:1.1}
+.hmRow small{font-size:12px;font-weight:800;margin-top:3px}
 </style>
 </head>
 <body>
@@ -563,6 +685,15 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 </div>
 
 <div id="toast"></div>
+<div id="pengPop"></div>
+<div id="home">
+  <div class="hmTop"><span class="hmStars" id="hmStars">⭐ 0</span></div>
+  <div class="hmTitle"><span class="a">Made of</span><span class="b">MAHJONG</span></div>
+  <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><div class="hmName" id="hmName">Waddles</div></div>
+  <button class="hmGo" id="hmGo"><span class="t">Mahjong!</span><span class="s" id="hmLevel">Level 1</span></button>
+  <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Closet</small></button><button data-hm="trophies">🏆<small>Trophies</small></button></div>
+</div>
+
 <div id="tileDefs"></div>
 <div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
 
@@ -577,6 +708,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <div class="row"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
   <div class="row" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
+    <button class="btn" id="homeBtn">🏠 Home</button>
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
   </div>
@@ -695,7 +827,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.23';
+const APP_VERSION = '2026.11.29.24';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1877,7 +2009,7 @@ function showEntry(){
   const t=TIERS[G.tier], o=$('#entry');
   o.style.setProperty('--tc', t.color);
   $('#eLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
-  $('#eIcon').textContent=t.icon; $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
+  $('#eIcon').innerHTML=entryScene(G.tier)+`<span class="eBadge">${t.icon}</span>`; $('#eIcon').classList.add('scn'); $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
   $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}${G.challenge?' · ✨ ×1.5':''}`;
   $('#eChal').style.display = (G.challenge || G.gravity || G.lightning) ? 'block' : 'none';
   $('#eChal').innerHTML = G.lightning ? `<b>⚡ Lightning Round</b><br>Clear the board in <b>${fmt(G.lightning.limit)}</b>. Every second left is bonus stars. The clock starts when you tap Let's go!`
@@ -1976,6 +2108,7 @@ function showNotices(done){
   open('#notice');
 }
 function praise(txt){
+  try{ pengCheer() }catch(e){}
   const d=document.createElement('div'); d.className='praise'; d.textContent=txt;
   document.body.appendChild(d); setTimeout(()=>d.remove(), 1300);
   tone(880,0.12,'sine',0.1); tone(1320,0.18,'sine',0.08,0.08);
@@ -2208,8 +2341,8 @@ function openDaily(){
   if(G.daily) h+=`<button class="btn wood" id="dBack">Back to Level ${num(G.level)}</button>`;
   h+='</div>';
   $('#dailyBody').innerHTML=h; open('#daily');
-  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); if(!G.daily) startDaily() };
-  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); save(); resumeRegular() };
+  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); hideHome(); if(!G.daily) startDaily() };
+  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); hideHome(); save(); resumeRegular() };
 }
 
 /* ---------- Prize Wheel ---------- */
@@ -2285,34 +2418,37 @@ function waddlesNote(level){
 const PENG_LINES=["You've got this, Beth! 💪",'I love my {item}!','Do you like my {item}?','One more level? 🥺',"You're so good at this!",'I choose you! 💛','Waddle waddle 🐧',"Is it 4 o'clock yet?","How's your book going?",'You look great today!','Proud of you!','*happy flapping*'];
 // Waddles is drawn in parts so each can move: feet, body, flippers (the held item moves with the right one),
 // and a head group (face, eyes, beak, glasses, hat). Idle moves come from the classes in PENG_MOVES.
-function pengSVG(wear, extra=''){
+function pengSVG(wear, extra='', o={}){
   const L=slot=>wear[slot] ? (itemById(wear[slot])||{svg:''}).svg : '';
-  return `<svg class="peng${wear.hold?' holding':''}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">${L('bg')}<ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
+  const hold = o.hold!=null ? o.hold : L('hold'), eyes = o.eyes!=null ? o.eyes : L('eyes'), hat = o.hat!=null ? o.hat : L('hat');
+  // Each Waddles blinks on his own rhythm (some double-blink), so two on screen never blink in sync.
+  const bl=(3+Math.random()*3.5).toFixed(2), bd=(Math.random()*4).toFixed(2), b2=Math.random()<.35?' b2':'';
+  return `<svg class="peng${hold?' holding':''}${b2}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" style="--blink:${bl}s;--bd:-${bd}s">${o.noBg?'':L('bg')}<ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
   <g class="pbody">
-   <g class="pfootL"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/></g>
-   <g class="ptorso"><ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/>${L('body')}</g>
-   <g class="pflipL"><ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/></g>
+   <g class="pfootL"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M66 219 l-3 3 M78 221 v3.5 M90 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M110 219 l-3 3 M122 221 v3.5 M134 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g>
+   <g class="ptorso"><ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/><path d="M76 120 q24 10 48 0" stroke="#e9e2d2" stroke-width="2" fill="none" opacity=".7"/>${L('body')}</g>
+   <g class="pflipL"><ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/>${o.flipL||''}</g>
    ${L('neck')}
    <g class="phead">
     <circle cx="84" cy="106" r="22" fill="#fbf7ee"/><circle cx="116" cy="106" r="22" fill="#fbf7ee"/><ellipse cx="100" cy="122" rx="26" ry="14" fill="#fbf7ee"/>
-    <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><g class="ppupils"><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/></g></g>
+    <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><g class="plook"><g class="ppupils"><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/><circle cx="84.5" cy="107" r="1.1" fill="#fff" opacity=".6"/><circle cx="112.5" cy="107" r="1.1" fill="#fff" opacity=".6"/></g></g></g>
     <ellipse class="pcheek" cx="70" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/><ellipse class="pcheek" cx="130" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/>
-    <path d="M91 116 Q100 111 109 116 Q100 127 91 116Z" fill="#f5a623"/>${L('eyes')}${L('hat')}
+    <path class="pbeakL" d="M91.5 116.5 Q100 119.5 108.5 116.5 Q100 127 91.5 116.5Z" fill="#e08c14"/><path class="pbeakU" d="M91 116 Q100 111 109 116 Q100 120 91 116Z" fill="#f5a623"/>${eyes}${hat}${o.head||''}
    </g>
-   <g class="pflipR"><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>${L('hold')}</g>
+   <g class="pflipR"><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>${hold}</g>
   </g></svg>`;
 }
 // Random idle moves, played now and then on any Waddles on screen.
-const PENG_MOVES=['wave','flap','look','tilt','hop','dance','wave','look'];
+const PENG_MOVES=['wave','flap','look','tilt','hop','dance','wave','look','stretch','yawn','preen','fluff','nod','chirp','look','preen'];
 function pengMove(svg, mv){
   if(!svg || svg.classList.contains('shadow')) return;
   PENG_MOVES.forEach(m=>svg.classList.remove('m-'+m)); svg.classList.remove('happy'); void svg.getBoundingClientRect();
-  svg.classList.add('m-'+mv); clearTimeout(svg._mt); svg._mt=setTimeout(()=>svg.classList.remove('m-'+mv), 2200);
+  svg.classList.add('m-'+mv); clearTimeout(svg._mt); svg._mt=setTimeout(()=>svg.classList.remove('m-'+mv), 2700);
 }
 setInterval(()=>{
   if(document.hidden) return;
   document.querySelectorAll('svg.peng:not(.shadow)').forEach(svg=>{
-    if(svg.closest('.cItem') || !svg.getClientRects().length || Math.random()<.45) return;
+    if(svg.closest('.cItem') || svg.classList.contains('scene') || !svg.getClientRects().length || Math.random()<.45) return;
     pengMove(svg, pick(PENG_MOVES));
   });
 }, 3200);
@@ -2668,8 +2804,8 @@ function openToday(){
   { const a=albumState(); h+=`<button class="btn big" id="tAlbum" style="width:100%;margin-bottom:8px">🧩 Picture Album <small style="opacity:.8">(${a.have}/${ALBUM_PIECES})</small></button>` }
   h+=`<button class="btn wood big" id="tMap">🗺️ See your journey</button>`;
   $('#dailyBody').innerHTML=h; closeAll(); open('#daily');
-  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); if(!G.daily) startDaily() };
-  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); save(); resumeRegular() };
+  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); hideHome(); if(!G.daily) startDaily() };
+  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); hideHome(); save(); resumeRegular() };
   $('#tMap').onclick=openJourney;
   $('#tAlbum').onclick=()=>openAlbum();
   $('#dailyBody .advent').onclick=e=>{ const b=e.target.closest('.door'); if(!b || b.classList.contains('locked') || b.classList.contains('open')) return; openDoor(+b.dataset.n) };
@@ -2722,10 +2858,11 @@ function showTitle(){
   const el=document.createElement('div'); el.id='titleCard';
   el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
     <div class="tcTiles">${t('F4')}${t('F5')}${t('F3')}</div>
-    <h1><span class="a">Made of</span><span class="b">MAHJONG</span></h1><div class="for">for Beth 💛</div><div class="tap">Tap to play</div>`;
+    <h1><span class="a">Made of</span><span class="b">MAHJONG</span></h1><div class="for">for Beth 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
   document.body.appendChild(el); titleUp=true;
   [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));
-  const go=()=>{ if(!titleUp) return; titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
+  const go=()=>{ if(!titleUp) return; showHome(); titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
+  setTimeout(()=>{ const s=el.querySelector('.tcPeng svg'); if(s && titleUp) pengMove(s,'wave') }, 2000);
   el.addEventListener('click', go);
   setTimeout(go, 3600);
 }
@@ -3020,6 +3157,115 @@ function cupCalendarHTML(){
 
 applyTileTheme();
 
+/* ---------- Waddles everywhere: level-start scenes, the home page, livelier moves ---------- */
+const pengWear = () => Object.assign({}, (P()&&P().wear)||{}, {bg:null});
+const pengCls = () => adopted() ? '' : ' shadow';
+// Props drawn in Waddles' own 200x240 space.
+const SHADES=`<g><path d="M72 99 Q86 94 98 99 L96 110 Q85 116 75 110Z" fill="#1d1d24"/><path d="M102 99 Q114 94 128 99 L125 110 Q115 116 104 110Z" fill="#1d1d24"/><path d="M98 101 Q100 99 102 101" stroke="#1d1d24" stroke-width="2.5" fill="none"/><path d="M77 101 l7 -2" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/><path d="M106 101 l7 -2" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/></g>`;
+const BEACH_DRINK=`<g class="pdrink"><path d="M150 142 L178 142 L168 166 L166 184 L174 188 L154 188 L162 184 L160 166Z" fill="rgba(255,255,255,.6)" stroke="#9ad" stroke-width="1.2"/><path d="M152.5 147 L175.5 147 L167.5 164 L160.5 164Z" fill="#ff8a65"/><path d="M155 147 L173 147 L170 153 L158 153Z" fill="#ffd54f"/><path d="M171 146 L180 124" stroke="#e53935" stroke-width="2.4" stroke-linecap="round"/><path d="M152 136 Q160 126 170 136Z" fill="#4dd0e1"/><path d="M161 133 L161 146" stroke="#8d6e63" stroke-width="1.5"/><circle cx="176" cy="143" r="4.5" fill="#8bc34a"/></g>`;
+const ARMBAND=`<g transform="rotate(18 40 150)"><rect x="27" y="120" width="26" height="14" rx="4" fill="#ff6a13" stroke="#c94a00" stroke-width="1"/><rect x="27" y="120" width="26" height="4" rx="2" fill="#ff9a52"/><rect x="33.5" y="122" width="13" height="9.5" rx="2.2" fill="#26262c"/><circle class="hrdot" cx="40" cy="126.8" r="2" fill="#ff3b30"/></g>`;
+const SWEAT=`<g class="psweat"><path d="M62 86 q-4 6 0 8 q4 -2 0 -8Z" fill="#7fd3ff"/><path d="M140 80 q-4 6 0 8 q4 -2 0 -8Z" fill="#7fd3ff"/><path d="M146 98 q-3 5 0 6.5 q3 -1.5 0 -6.5Z" fill="#7fd3ff"/></g>`;
+const HEADBAND=`<g><path d="M58 82 Q100 62 142 82" stroke="#ff6a13" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58 82 Q100 62 142 82" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 5" opacity=".7"/><path d="M60 82 l-12 6 M60 83 l-10 11" stroke="#ff6a13" stroke-width="5" stroke-linecap="round"/></g>`;
+// A beach lounger for EZ PZ and CHILL levels: Waddles kicked back in shades with a fruity drink.
+function waddlesLounge(){
+  const w=pengWear();
+  const peng=pengSVG(w, ' scene lounge'+pengCls(), {eyes:SHADES, hold:BEACH_DRINK, noBg:true});
+  const inner=peng.replace(/^<svg([^>]*)>/, (m,a)=>`<svg x="100" y="34" width="120" height="144"${a.replace(/ viewBox="[^"]*"/,'').replace(/ preserveAspectRatio="[^"]*"/,'')} viewBox="0 0 200 240" overflow="visible">`);
+  return `<svg class="wscene" viewBox="0 0 300 190"><defs><clipPath id="wsClipL"><rect width="300" height="190" rx="22"/></clipPath>
+    <linearGradient id="wsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0fb"/><stop offset="1" stop-color="#e3f6ff"/></linearGradient></defs>
+    <g clip-path="url(#wsClipL)"><rect width="300" height="190" fill="url(#wsSky)"/>
+    <g class="wsSun"><circle cx="252" cy="40" r="19" fill="#ffd54a"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M252 40 m${(Math.cos(a*Math.PI/180)*25).toFixed(1)} ${(Math.sin(a*Math.PI/180)*25).toFixed(1)} l${(Math.cos(a*Math.PI/180)*8).toFixed(1)} ${(Math.sin(a*Math.PI/180)*8).toFixed(1)}" stroke="#ffd54a" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>
+    <path d="M200 30 q6 -5 12 0 q6 -5 12 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+    <rect y="108" width="300" height="26" fill="#3fb3e0"/><path class="wsWave" d="M-20 114 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M0 128 Q150 116 300 128 V190 H0Z" fill="#f3d9a0"/><g fill="#e6c27e"><circle cx="40" cy="160" r="2"/><circle cx="250" cy="170" r="2"/><circle cx="270" cy="150" r="1.5"/><circle cx="20" cy="178" r="1.5"/></g>
+    <path d="M34 182 L56 42" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>
+    <path d="M6 66 Q52 6 106 50 Z" fill="#fff"/><path d="M6 66 Q16 38 38 26 L56 42Z" fill="#ef5350"/><path d="M56 42 L72 26 Q94 32 106 50Z" fill="#ef5350"/><path d="M6 66 Q52 6 106 50" fill="none" stroke="#c62828" stroke-width="1.5"/>
+    <g stroke="#a1887f" stroke-width="4" stroke-linecap="round"><path d="M118 168 L110 184"/><path d="M200 168 L208 184"/><path d="M236 172 L244 184"/></g>
+    <path d="M100 166 L150 166 L232 166 L256 176" stroke="#fff" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M100 166 L150 166 L232 166 L256 176" stroke="#26a69a" stroke-width="15" fill="none" stroke-dasharray="11 11" stroke-linejoin="round"/>
+    <path d="M104 166 L70 96" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M104 166 L70 96" stroke="#26a69a" stroke-width="15" stroke-dasharray="11 11"/>
+    <g transform="rotate(-38 160 162)">${inner}</g>
+    </g></svg>`;
+}
+// A treadmill for TRICKY, HARD, and UNBEATABLE: steeper and faster the harder the level, with an orange
+// heart-rate armband on his flipper and the console glowing in the orange zone.
+function waddlesRun(tier){
+  const k=Math.max(0, Math.min(2, tier-2)), ang=[5,10,15][k], pace=[.52,.42,.34][k], hr=[138,156,174][k], inc=[4,8,12][k];
+  const w=pengWear(), extraHead=(k>=1?SWEAT:'')+(k===2 && !w.hat?HEADBAND:'');
+  const peng=pengSVG(w, ' scene run k'+k+pengCls(), {hold:'', flipL:ARMBAND, head:extraHead, noBg:true});
+  const inner=peng.replace(/^<svg([^>]*)>/, (m,a)=>`<svg x="70" y="38" width="112" height="134"${a.replace(/ viewBox="[^"]*"/,'').replace(/ preserveAspectRatio="[^"]*"/,'')} viewBox="0 0 200 240" overflow="visible">`);
+  const zones=['#9e9e9e','#42a5f5','#66bb6a','#ff8a00','#e53935'];
+  return `<svg class="wscene" viewBox="0 0 300 190" style="--rp:${pace}s"><defs><clipPath id="wsClipR${k}"><rect width="300" height="190" rx="22"/></clipPath>
+    <linearGradient id="wsGym" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a3f"/><stop offset="1" stop-color="#1c1621"/></linearGradient>
+    <radialGradient id="wsGlow" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#ff6a13" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a13" stop-opacity="0"/></radialGradient></defs>
+    <g clip-path="url(#wsClipR${k})"><rect width="300" height="190" fill="url(#wsGym)"/><rect width="300" height="190" fill="url(#wsGlow)" class="wsPulse"/>
+    <g opacity=".35" fill="#fff"><rect x="18" y="22" width="40" height="5" rx="2.5"/><rect x="120" y="16" width="60" height="5" rx="2.5"/><rect x="236" y="22" width="40" height="5" rx="2.5"/></g>
+    <rect y="174" width="300" height="16" fill="#120e15"/>
+    <g transform="rotate(${-ang} 34 172)">
+      <path d="M44 176 L40 184 M222 176 L226 184" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+      <rect x="30" y="158" width="210" height="18" rx="9" fill="#2a2a31"/><rect x="36" y="155" width="196" height="8" rx="4" fill="#44444e"/>
+      <line class="wsBelt" x1="40" y1="159" x2="228" y2="159" stroke="#7b7b88" stroke-width="2.4" stroke-dasharray="7 10"/>
+      <rect x="226" y="148" width="26" height="28" rx="8" fill="#ff6a13"/><rect x="230" y="152" width="18" height="4" rx="2" fill="#ffb27a"/>
+      <path d="M244 150 L254 ${70+k*14}" stroke="#3c3c46" stroke-width="7" stroke-linecap="round"/>
+      <path d="M190 ${112+k*6} L250 ${98+k*8}" stroke="#55555f" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(0 ${k*14}) rotate(${ang} 254 70)"><rect x="214" y="40" width="74" height="44" rx="9" fill="#18181d" stroke="#ff6a13" stroke-width="2"/>
+        <text x="222" y="60" font-size="15" font-weight="900" fill="#ff6a13" font-family="Arial,sans-serif"><tspan class="wsHeart">♥</tspan> ${hr}</text>
+        <text x="270" y="58" font-size="8" font-weight="800" fill="#bbb" font-family="Arial,sans-serif" text-anchor="middle">${inc}%</text>
+        <text x="270" y="66" font-size="6" font-weight="800" fill="#888" font-family="Arial,sans-serif" text-anchor="middle">INCLINE</text>
+        ${zones.map((c,i)=>`<rect x="${222+i*12}" y="70" width="10" height="6" rx="2" fill="${c}" opacity="${i===3?1:.35}"${i===3?' class="wsZone"':''}/>`).join('')}</g>
+      <g transform="rotate(${ang+4} 126 156)">${inner}</g>
+    </g></g></svg>`;
+}
+function entryScene(tier){ return tier>=2 ? waddlesRun(tier) : waddlesLounge() }
+
+// Lifelike touches: he looks toward wherever you tap, and he reacts when you tap him.
+function pengsOnScreen(){ return [...document.querySelectorAll('svg.peng:not(.shadow)')].filter(s=>!s.closest('.cItem') && s.getClientRects().length) }
+document.addEventListener('pointerdown', e=>{
+  pengsOnScreen().forEach(s=>{ const lk=s.querySelector('.plook'); if(!lk) return; const r=s.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height*.43, dx=e.clientX-cx, dy=e.clientY-cy, d=Math.hypot(dx,dy)||1;
+    lk.style.transform=`translate(${(dx/d*3.2).toFixed(2)}px,${(dy/d*2.4).toFixed(2)}px)`; clearTimeout(s._lk); s._lk=setTimeout(()=>{ lk.style.transform='' }, 1600) });
+  const pg=e.target.closest && e.target.closest('svg.peng'); if(!pg || pg.closest('.closetPanel') || pg.closest('#pengBtnIcon') || pg.classList.contains('scene')) return;
+  pengMove(pg, pick(['chirp','hop','tilt','chirp'])); tone(1250,0.06,'sine',0.09); tone(1550,0.08,'sine',0.07,0.07);
+  if(pg.closest('#home')) homeSay();
+}, true);
+
+// Waddles in the footer cheers when the game cheers (combos, hot tiles, lids lifted).
+const CHEERS=['Woohoo! 🐧','Yesss!','Go Beth go!','Flap flap! 🎉','So good!','Whee!','Did you see that?!','Combo queen 👑'];
+let cheerAt=0, cheerT=null;
+function pengCheer(){
+  if(!adopted() || Date.now()-cheerAt<5000) return; cheerAt=Date.now();
+  const s=$('#pengBtnIcon svg'); if(s) pengMove(s, pick(['hop','flap','dance']));
+  const b=$('#pengPop'); b.textContent=pick(CHEERS); b.classList.add('show'); clearTimeout(cheerT); cheerT=setTimeout(()=>b.classList.remove('show'), 1900);
+}
+
+// The home page: Waddles, a hello, and the big Mahjong! button.
+let homeUp=false;
+function fillItem(txt){ const on=Object.values((P()&&P().wear)||{}).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
+  return txt.includes('{item}') ? (on.length ? txt.replace('{item}', pick(on).name.toLowerCase()) : "You're the best, Beth!") : txt }
+function homeSay(first){
+  let t;
+  if(!adopted()) t=pick(['...peep? 🥚','*shuffles shyly*',`Adopt me in the Closet! ⭐ ${num(ADOPT_PRICE)}`]);
+  else if(first){ const h=now().getHours();
+    t = h<5||h>=22 ? 'Up late? Me too. 🌙' : h<11 ? 'Good morning, Beth! ☀️' : h<17 ? 'Hi Beth! 💛' : 'Evening, Beth! 🌙'; }
+  else { const m=P().mood??70; t=fillItem(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) }
+  const b=$('#hmBubble'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}
+function showHome(){
+  homeUp=true; const h=$('#home');
+  $('#hmStars').textContent='⭐ '+num(stats.stars);
+  $('#hmLevel').textContent = G && G.daily ? 'Daily Challenge' : `Level ${num(G ? G.level : 1)}`;
+  $('#hmPeng').innerHTML = pengSVG(pengWear(), ' happy'+pengCls());
+  $('#hmName').textContent = adopted() ? P().name : '???';
+  h.classList.remove('out'); h.classList.add('show'); homeSay(true);
+  setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
+}
+function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.classList.add('out'); setTimeout(()=>{ if(!homeUp) h.classList.remove('show','out') }, 350) }
+$('#hmGo').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
+  setTimeout(()=>{ const s=$('#pengBtnIcon svg'); if(s) pengMove(s,'wave') }, 700) });
+$('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
+  ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies})[b.dataset.hm]() });
+$('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
+
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
@@ -3171,7 +3417,7 @@ function floatText(txt, el){
 function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` }
 function open(sel){ $(sel).classList.add('open') }
 function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')) }
-const isOpen = () => titleUp || !!document.querySelector('.overlay.open');
+const isOpen = () => titleUp || homeUp || !!document.querySelector('.overlay.open');
 
 const OPTS = [
   ['sound','Sound effects'], ['music','Music','Calm background music'], ['vibrate','Vibration'],

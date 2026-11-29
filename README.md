@@ -34,6 +34,9 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Hot tiles:** on about half the levels from CHILL up, one pair glows hot; clear both within a move countdown for bonus stars.
 - **Call it:** bet stars on the entry screen that you'll finish with no Hint, Shuffle, or Undo. Pays x1.5 (EZ PZ) to x5 (UNBEATABLE).
 - **Lightning rounds:** about 1 in 3 EZ PZ and CHILL levels have a clock; beat it for bonus stars per second left.
+- **Home page:** after the title card, Waddles waves hello from his ice floe with a greeting, above a big **Mahjong!** button that starts her level, plus quick buttons for Today, Album, Closet, and Trophies. Options has a Home button to come back.
+- **Waddles on every level:** each level's start screen shows him kicked back in a beach chair with shades and a fruity drink on EZ PZ and CHILL levels, or running on a treadmill on TRICKY, HARD, and UNBEATABLE, steeper and faster each tier, with an orange heart-rate armband and a console glowing in the orange zone. He's on the title card too, and cheers from the footer on combos.
+- **Lifelike Waddles:** each one blinks on his own rhythm, breathes, sways, drifts his flippers, looks toward wherever you tap, chirps when tapped, and now and then stretches, yawns, preens, fluffs his feathers, or nods off.
 - **Penguin closet:** adopt Waddles the penguin for 30,000 stars, then spend stars on 30 items (hats, glasses, neckwear, things to hold, outfits, places) with try-on before buying. Waddles shows up on the win screen in today's outfit.
 - **Today screen:** Daily Challenge (with streak freezes), 3 daily goals, a treasure chest that opens every 5 wins, and a December advent calendar with holiday items for Waddles.
 - **Journey map:** tap the level number to see a winding path of levels with Waddles on her spot, upcoming difficulty and special levels, and milestone rewards every 25 levels.

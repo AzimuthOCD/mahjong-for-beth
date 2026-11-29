@@ -41,6 +41,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   tile styles (`TILE_THEMES`, owned in `stats.tileThemes`, chosen in `settings.tileTheme`, applied as `--tf*`/`--tb*` CSS vars),
   pinch zoom (`zoom`, `resetZoom` from `measure`), and monthly cups (`stats.dailyDays`, `stats.cups`, `cupWin`). Board taps fire on
   pointer up from the pinch-zoom handlers (not pointerdown on #board) so a pinch never grabs a tile.
+- Waddles everywhere (block before `openTrophies`): `pengSVG(wear, extra, o)` takes overrides (`o.eyes`, `o.hold`, `o.hat`,
+  `o.head`, `o.flipL`, `o.noBg`); `entryScene(tier)` draws him in a beach chair (tiers 0-1) or on a treadmill (2-4, steeper each tier)
+  on the level-start screen; the home page (`showHome`/`hideHome`, `homeUp` counts as open in `isOpen`) follows the title card;
+  `pengCheer` reacts from the footer whenever `praise` fires. Scene penguins carry class `scene` and skip the random idle moves.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
