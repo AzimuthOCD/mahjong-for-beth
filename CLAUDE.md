@@ -42,7 +42,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   pinch zoom (`zoom`, `resetZoom` from `measure`), and monthly cups (`stats.dailyDays`, `stats.cups`, `cupWin`). Board taps fire on
   pointer up from the pinch-zoom handlers (not pointerdown on #board) so a pinch never grabs a tile.
 - Waddles everywhere (block before `openTrophies`): `pengSVG(wear, extra, o)` takes overrides (`o.eyes`, `o.hold`, `o.hat`,
-  `o.head`, `o.flipL`, `o.noBg`); `entryScene(tier)` draws him in a beach chair (tiers 0-1) or on a treadmill (2-4, steeper each tier)
+  `o.head`, `o.flipL`, `o.noBg`); `entryScene(tier, G)` draws him in a beach chair (tiers 0-1) or on a treadmill (2-4) whose incline, pace, and heart
+  rate come from `runIntensity` (tier, board size and depth, how stingy the deal is via `dealEase`, special level types)
   on the level-start screen; the home page (`showHome`/`hideHome`, `homeUp` counts as open in `isOpen`) follows the title card;
   `pengCheer` reacts from the footer whenever `praise` fires. Scene penguins carry class `scene` and skip the random idle moves.
 - "Was this level fun?" (`funReset` in `win`, `openFunTrack`): answers live in `stats.fun` (merged by timestamp in `mergeStats`),
