@@ -31,6 +31,11 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   bonus stars, running out just ends the bonus.
 - Penguin closet (`ITEMS`, `pengSVG`, `stats.penguin`): an original penguin she adopts for `ADOPT_PRICE` (30,000) stars, then dresses with stars. Item art is drawn
   in the penguin's 200x240 box (head top ~y60, eyes y104, neck y132, right flipper ~x160).
+- Retention features (one block before `openTrophies`): daily goals (`GOAL_POOL`, `ensureGoals`), treasure chest
+  (gems per win), Waddles' mood and postcards (`checkPostcard`), the December advent calendar (`ADVENT`, holiday
+  `ITEMS`), the journey map (`openJourney`, milestones every 25 levels), and notes from Lukas (`DATED_NOTES` by
+  MM-DD, `SURPRISE_NOTES` on about 1 in 4 days). All of it runs through `winExtras` on a win and `returnChecks` on open.
+  `now()` is the game clock; tests can set `window.__now` to pretend it's another date.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

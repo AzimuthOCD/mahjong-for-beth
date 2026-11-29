@@ -30,6 +30,10 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Call it:** bet stars on the entry screen that you'll finish with no Hint, Shuffle, or Undo. Pays x1.5 (EZ PZ) to x5 (UNBEATABLE).
 - **Lightning rounds:** about 1 in 3 EZ PZ and CHILL levels have a clock; beat it for bonus stars per second left.
 - **Penguin closet:** adopt Waddles the penguin for 30,000 stars, then spend stars on 30 items (hats, glasses, neckwear, things to hold, outfits, places) with try-on before buying. Waddles shows up on the win screen in today's outfit.
+- **Today screen:** Daily Challenge (with streak freezes), 3 daily goals, a treasure chest that opens every 5 wins, and a December advent calendar with holiday items for Waddles.
+- **Journey map:** tap the level number to see a winding path of levels with Waddles on her spot, upcoming difficulty and special levels, and milestone rewards every 25 levels.
+- **Waddles' moods and postcards:** Waddles gets happier as she plays and sends a postcard with a gift every day or two.
+- **Notes from Lukas:** surprise notes on random days, and notes tied to special dates.
 - **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
 - **Personal records:** every win is saved on her phone, and the win screen shows a real comparison with her own history (new personal bests per board, top-3 times, faster than X% of her games, best combo ever). The Trophy Room lists her best time on each board.
 - **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels

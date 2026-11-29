@@ -249,6 +249,72 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 @keyframes revealPeng{0%{filter:brightness(0) opacity(.55)}55%{filter:brightness(3) opacity(1)}100%{filter:none}}
 .notePeng svg{width:100%;height:100%}
 
+/* Today screen */
+.todayPanel{max-width:440px;text-align:left;padding:16px 14px 18px}
+.todayPanel h2{text-align:center}
+.tSec{background:#fff6e6;border-radius:14px;padding:10px 12px 12px;margin-bottom:10px}
+.tHead{font-size:18px;font-weight:900;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.tHead small{font-size:13px;font-weight:700;opacity:.7}
+.tSec p{margin:0 0 8px;font-size:16px;line-height:1.35}
+.goal{display:grid;grid-template-columns:26px 1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px dashed #e6d4b0}
+.goal:first-of-type{border-top:none}
+.goal .ck{font-size:20px}
+.goal .gt{font-size:16px;font-weight:700}
+.goal .rw{font-size:14px;font-weight:900;color:#a3743a}
+.goal.done .gt{opacity:.55;text-decoration:line-through}
+.goal .bar{grid-column:2/4;height:8px;border-color:#d8c3a0;background:#eadbc0;margin:0}
+.gems{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}
+.gem{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:24px;background:#eadbc0;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.gem.on{background:linear-gradient(#b3e5fc,#4fc3f7);box-shadow:0 0 10px #4fc3f7}
+.advent{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.door{aspect-ratio:1;border:none;border-radius:10px;font:inherit;font-size:18px;font-weight:900;color:#fff;cursor:pointer;
+  background:linear-gradient(145deg,#c62828,#8e1414);box-shadow:inset 0 0 0 2px rgba(255,215,100,.5),0 2px 0 #5a0c0c}
+.door:nth-child(even){background:linear-gradient(145deg,#2e7d32,#1b4f1f);box-shadow:inset 0 0 0 2px rgba(255,215,100,.5),0 2px 0 #0f2e12}
+.door.locked{opacity:.45;cursor:default}
+.door.today{animation:doorGlow 1s ease-in-out infinite alternate}
+@keyframes doorGlow{to{box-shadow:inset 0 0 0 2px #ffd54f,0 0 14px #ffd54f}}
+.door.open{background:#fff8e1;color:#a3743a;font-size:22px;box-shadow:inset 0 0 0 2px #f0d9a8}
+.freeze{font-size:14px;font-weight:700;opacity:.8}
+/* chest, envelope, postcard */
+.chestArt{width:150px;height:130px;margin:0 auto 6px;display:block;overflow:visible}
+.chestArt .lid{transform-origin:20px 52px;animation:lidPop .6s cubic-bezier(.3,1.6,.5,1) .7s both}
+.chestArt .box{animation:chestShake .5s ease-in-out 0s 1}
+.chestArt .rays{opacity:0;transform-origin:75px 55px;animation:rayIn .6s ease-out .8s forwards,raysSpin 10s linear infinite}
+@keyframes lidPop{from{transform:rotate(0)}to{transform:rotate(-38deg) translate(-4px,-14px)}}
+@keyframes chestShake{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@keyframes rayIn{to{opacity:1}}
+.envelope{width:170px;height:120px;margin:0 auto 8px;display:block}
+.envelope .flap{transform-origin:85px 22px;animation:flapOpen .7s ease-out .4s both}
+@keyframes flapOpen{to{transform:scaleY(-1)}}
+.letter{background:#fffdf5;border-radius:10px;padding:14px 16px;font-size:19px;line-height:1.45;font-weight:700;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.12);
+  font-family:"Segoe Print","Bradley Hand","Snell Roundhand",cursive;animation:fadeUp .6s ease-out .9s both}
+.letter small{display:block;text-align:right;margin-top:8px;font-size:16px}
+.postcard{position:relative;background:#fffdf5;border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.2);transform:rotate(-2deg);margin:0 4px 12px}
+.postcard .pic{height:170px;border-radius:6px;overflow:hidden;display:flex;justify-content:center;background:#cfe6f7}
+.postcard .pic svg{height:100%;width:auto}
+.postcard .stamp{position:absolute;right:14px;top:14px;width:44px;height:52px;background:#fff;border:3px dashed #e57373;display:grid;place-items:center;font-size:24px;transform:rotate(6deg)}
+.postcard .from{font-family:"Segoe Print","Bradley Hand",cursive;font-size:20px;font-weight:700;margin:8px 4px 0}
+.moodRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:8px 0 0;font-size:15px;font-weight:800;text-align:center}
+.moodRow>span{white-space:nowrap}
+.moodRow .hearts{font-size:18px;letter-spacing:1px}
+/* journey map */
+.journeyPanel{max-width:440px;padding:14px 10px 12px;background:linear-gradient(#e9f7ef,#cdebd8)}
+.jScroll{height:min(64vh,560px);overflow-y:auto;border-radius:14px;background:linear-gradient(#bfe3cf,#9fd3b4);position:relative}
+.jWrap{position:relative}
+.jWrap svg.path{position:absolute;inset:0}
+.jNode{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;
+  color:#fff;background:#9e9e9e;box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.4)}
+.jNode.done{background:linear-gradient(#ffd54f,#f0a500);color:#5a3a08}
+.jNode.cur{background:#fff;color:var(--ink);box-shadow:0 0 0 4px #ff7043,0 0 18px #ff7043;width:64px;height:64px;margin:-32px 0 0 -32px}
+.jNode .ic{position:absolute;top:-12px;right:-8px;font-size:18px}
+.jNode .mile{position:absolute;left:-30px;top:-6px;font-size:22px}
+.jPeng{position:absolute;width:62px;height:74px;margin:-50px 0 0 30px;pointer-events:none;animation:pbob 2.4s ease-in-out infinite}
+.jPeng svg{width:100%;height:100%}
+.jLegend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;font-weight:700;margin:8px 0 0}
+#festive{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#festive svg{width:100%;height:100%}
+#levelLabel{cursor:pointer}
+
 /* Level entry screen */
 .title,.title small{white-space:nowrap}
 .tierTag{display:inline-block;color:#fff;font-size:.92em;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -359,6 +425,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 </head>
 <body>
 <div id="scenery"></div>
+<div id="festive"></div>
 <div id="app">
   <header>
     <div class="hleft">
@@ -405,6 +472,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <p><b>What matches:</b> identical tiles match. Each <b>picture tile</b> (the tulips, bluebonnets, daisies, bicycle, kangaroos, rose, Greek ship, and butterflies) only matches the very same picture.</p>
   <p><b>Special Challenges:</b> some tiles are face-down. Tap a free one to peek at it. Only 2 stay face-up at a time, so remember what you saw! Bamboo <b>steamers</b> cover tiles; clear the tiles sitting on a steamer's lid to lift it off.</p>
   <p><b>🌶️ Hot tiles</b> glow orange. Once you can reach one, a countdown starts: clear both hot tiles before it hits zero for bonus stars.</p>
+  <p><b>📅 Today</b> (the calendar button): the Daily Challenge, 3 daily goals, the treasure chest (a gem per win, 5 opens it), and in December the advent calendar. Tap the <b>level number</b> to see your journey map.</p>
   <p><b>⚡ Lightning rounds</b> have a clock. Clear the board before it runs out for bonus stars, more for every second left. If time runs out, just finish for regular stars.</p>
   <p><b>🎲 Call it:</b> before a level, bet stars that you'll finish with no Hint, Shuffle, or Undo. Harder levels pay more. Using one of those asks you to tap twice, so you never lose a bet by accident.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
@@ -442,9 +510,9 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <button class="btn big" id="nextBtn">Level 2</button>
 </div></div>
 
-<div class="overlay" id="daily"><div class="panel center">
+<div class="overlay" id="daily"><div class="panel todayPanel">
   <button class="close" data-close>&times;</button>
-  <h2>Daily Challenge</h2>
+  <h2>Today</h2>
   <div id="dailyBody"></div>
 </div></div>
 
@@ -478,9 +546,16 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
   <button class="close" data-close>&times;</button>
   <div class="cTop"><button class="cName" id="cName">Waddles ✏️</button><div class="cStars" id="cStars">⭐ 0</div></div>
   <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div></div>
+  <div class="moodRow" id="cMood"></div>
   <div class="cAction" id="cAction"></div>
   <div class="cTabs" id="cTabs"></div>
   <div class="cGrid" id="cGrid"></div>
+</div></div>
+
+<div class="overlay" id="journey"><div class="panel journeyPanel">
+  <button class="close" data-close>&times;</button>
+  <h2 style="margin-bottom:2px">🗺️ Your Journey</h2><p id="jTitle" style="text-align:center;margin:0 0 8px;font-weight:700;opacity:.75"></p>
+  <div id="journeyBody"></div>
 </div></div>
 
 <div class="overlay" id="notice"><div class="panel center">
@@ -493,7 +568,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.28.25';
+const APP_VERSION = '2026.11.29.1';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -521,10 +596,13 @@ function saveSettings(){ store.set('mfb.settings', settings) }
 const stats = Object.assign({
   wins:0, dailyWins:0, streak:0, bestStreak:0, lastDaily:'', stars:0, bestCombo:0, perfect:0, noHelp:0,
   tilesCleared:0, jokerMagic:0, spins:0, jackpots:0, sceneBoost:0, golden:0, night:0, early:0, pyramid:0,
-  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0, boltWon:0
+  fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0, boltWon:0,
+  freezes:1, gems:0, chests:0, goalDays:0, advent:{}, milestones:{}
 }, store.get('mfb.stats', {}));
 function saveStats(){ store.set('mfb.stats', stats) }
-const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
+// now() is the game's clock. Tests can set window.__now to pretend it's another day.
+const now = () => window.__now ? new Date(window.__now) : new Date();
+const today = () => { const d=now(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
 const dayDiff = (a,b) => Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const num = n => Math.round(n).toLocaleString();
 // Compact numbers for the header: 9,876 stays as is; 12,345 becomes 12.3k; 123,456 becomes 123k.
@@ -643,7 +721,12 @@ const TROPHIES = [
   {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]},
   {id:'bolt5',    icon:'⚡', name:'Lightning Fast',   desc:'Beat the clock in 5 lightning rounds',      goal:s=>[s.boltWon||0,5]},
   {id:'fashion',  icon:'👗', name:'Fashionista',      desc:'Own 10 items for your penguin',             goal:s=>[s.penguin?s.penguin.owned.length:0,10]},
-  {id:'dressed',  icon:'🐧', name:'Best Dressed',     desc:'Dress your penguin in every slot at once',  goal:s=>[s.penguin?Object.values(s.penguin.wear).filter(Boolean).length:0,6]}
+  {id:'dressed',  icon:'🐧', name:'Best Dressed',     desc:'Dress your penguin in every slot at once',  goal:s=>[s.penguin?Object.values(s.penguin.wear).filter(Boolean).length:0,6]},
+  {id:'goals7',   icon:'🎯', name:'Goal Getter',      desc:'Finish all daily goals on 7 days',          goal:s=>[s.goalDays||0,7]},
+  {id:'chest10',  icon:'🎁', name:'Treasure Hunter',  desc:'Open 10 treasure chests',                   goal:s=>[s.chests||0,10]},
+  {id:'postcard', icon:'✉️', name:'Pen Pals',         desc:'Get 10 postcards from your penguin',        goal:s=>[s.penguin&&s.penguin.postcards||0,10]},
+  {id:'advent',   icon:'🎄', name:'Advent Complete',  desc:'Open all 25 advent calendar doors',         goal:s=>[s.adventOpened||0,25]},
+  {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
 ];
 function checkTrophies(){
   const fresh=[];
@@ -1388,7 +1471,7 @@ function render(){
   fitTitle();
   lightningTick.call(null);
   refreshPengBtn();
-  $('#dailyDot').classList.toggle('on', stats.lastDaily!==today());
+  $('#dailyDot').classList.toggle('on', todayDot());
 }
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
 const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
@@ -1654,11 +1737,16 @@ function win(){
   if(G.daily){
     const d=today();
     if(stats.lastDaily!==d){
-      stats.streak = stats.lastDaily && dayDiff(stats.lastDaily,d)===1 ? stats.streak+1 : 1;
+      const gap = stats.lastDaily ? dayDiff(stats.lastDaily,d) : 99;
+      if(gap===1) stats.streak++;
+      else if(gap===2 && (stats.freezes??1)>0){ stats.freezes=(stats.freezes??1)-1; stats.streak++; streakFroze=true }
+      else stats.streak=1;
+      if(stats.streak>0 && stats.streak%7===0) stats.freezes=Math.min(2,(stats.freezes??1)+1);
       stats.lastDaily=d; stats.dailyWins++; stats.bestStreak=Math.max(stats.bestStreak,stats.streak); spinNow=true;
     }
   } else stats.maxLevel=Math.max(stats.maxLevel, G.level+1);
   const mine=recordGame(spt, earned, perfect);
+  const extraChips=winExtras({earned, perfect, noHelp, tiles, tier:G.tier, daily:!!G.daily, elapsed:G.elapsed, combo:G.bestCombo, level:G.level});
   const fresh=checkTrophies();
   const newScenes=SCENES.filter(sc=>prevProg<sc.need && sc.need<=sceneProgress());
   if(newScenes.length) settings.scene=null, saveSettings();
@@ -1684,6 +1772,7 @@ function win(){
   if(boltBonus) chips.push(`⚡ Beat the clock with ${boltLeft}s left! +${num(boltBonus)}`);
   if(G.daily || wasGolden) chips.push(`✨ ×${(G.daily?2:1)*(wasGolden?2:1)} stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
   if(perfect) chips.push('💎 Perfect game');
+  chips.push(...extraChips);
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
   if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
   if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Open the Closet' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
@@ -2111,7 +2200,7 @@ function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet');
   setTimeout(()=>pengSay(adopted() ? `Hi Beth! ${pick(['Want to play dress-up?','I missed you!','Look at me! 🐧'])}` : pick(['Is someone there? 👀','...peep?','*tiny waddling sounds*'])), 300) }
 function renderAdopt(){
   const have=Math.min(stats.stars, ADOPT_PRICE), pct=100*have/ADOPT_PRICE, ok=stats.stars>=ADOPT_PRICE;
-  $('#cName').textContent='A little friend';
+  $('#cName').textContent='A little friend'; $('#cMood').innerHTML='';
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG({},' shadow');
   $('#cAction').innerHTML=`<div class="adopt"><p>Someone's waiting to meet you… 🥚<br>Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them!</p>
@@ -2123,7 +2212,7 @@ function adoptPenguin(){
   if(stats.stars<ADOPT_PRICE || adopted()) return;
   stats.stars-=ADOPT_PRICE; P().adopted=true;
   if(!P().owned.includes('beanie')) P().owned.push('beanie');
-  P().wear.hat='beanie'; saveStats();
+  P().wear.hat='beanie'; P().mood=90; P().lastSeen=nowMs(); P().nextPostcard=nowMs()+20*3.6e6; saveStats();
   renderCloset(); render();
   $('#cStage').classList.add('reveal'); setTimeout(()=>$('#cStage').classList.remove('reveal'), 1500);
   confetti(140); sfx.win(); buzz([30,60,30,60,90]);
@@ -2135,10 +2224,12 @@ function renderCloset(){
   $('.closetPanel').classList.toggle('locked', !adopted());
   if(!adopted()) return renderAdopt();
   $('#cName').textContent=pg.name+' ✏️';
+  const m=pg.mood??70, eta=(pg.nextPostcard||0)-nowMs();
+  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span><span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`;
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG(wearing());
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
-  $('#cGrid').innerHTML=ITEMS.filter(i=>i.slot===cTab).map(i=>{
+  $('#cGrid').innerHTML=shopItems(cTab).map(i=>{
     const own=pg.owned.includes(i.id), on=pg.wear[i.slot]===i.id, w={}; w[i.slot]=i.id;
     return `<button class="cItem${own?' owned':''}${on?' wearing':''}${tryOn===i.id?' trying':''}${!own&&i.price>stats.stars?' poor':''}" data-id="${i.id}">${pengSVG(w)}<b>${i.name}</b><span class="pr">${on?'Wearing':own?'Owned':'⭐ '+num(i.price)}</span></button>`;
   }).join('');
@@ -2151,7 +2242,7 @@ function renderCloset(){
 }
 function buyItem(it){
   if(stats.stars<it.price) return;
-  stats.stars-=it.price; P().owned.push(it.id); P().wear[it.slot]=it.id; tryOn=null;
+  stats.stars-=it.price; P().owned.push(it.id); P().wear[it.slot]=it.id; tryOn=null; moodUp(15);
   const fresh=checkTrophies(); saveStats(); renderCloset(); render();
   const pe=$('#cPeng svg'); if(pe) pe.classList.add('happy');
   confetti(50); sfx.win(); pengSay(pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${it.name.toLowerCase()} ever!`]));
@@ -2172,7 +2263,8 @@ $('#cGrid').addEventListener('click', e=>{
   renderCloset(); tone(880,0.05,'triangle',0.06);
 });
 $('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } const s=$('#cPeng svg'); s.classList.remove('happy'); void s.getBoundingClientRect(); s.classList.add('happy');
-  tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); pengSay(pick(PENG_LINES)) });
+  tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); moodUp(1); saveStats();
+  const m=P().mood??70; pengSay(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) });
 $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
@@ -2180,7 +2272,7 @@ let pengBtnKey='';
 function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted(); if(k===pengBtnKey) return; pengBtnKey=k;
   $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w) : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
-function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars).sort((a,b)=>b.price-a.price)[0] }
+function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
 
 let wheelRot=0, spinning=false, spun=false;
 function drawWheel(){
@@ -2228,6 +2320,260 @@ function award(p){
 }
 
 /* ---------- Trophy Room ---------- */
+/* ==========================================================================================
+   Daily goals, treasure chest, Waddles' moods and postcards, Christmas advent calendar,
+   journey map, and notes from Lukas.
+   ========================================================================================== */
+const isDecember = () => now().getMonth()===11;
+const nowMs = () => +now();
+
+/* ---------- Christmas items (shown in the shop in December, and given by the advent calendar) ---------- */
+ITEMS.push(
+  {id:'antlers', slot:'hat', name:'Reindeer Antlers', price:1500, holiday:true, svg:`<path d="M58 84 Q100 52 142 84" stroke="#c62828" stroke-width="7" fill="none" stroke-linecap="round"/>`+
+    [[1,70],[-1,130]].map(([d,x])=>`<g stroke="#8d5a22" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} 66 Q${x-d*6} 44 ${x-d*14} 22"/><path d="M${x-d*4} 50 Q${x-d*16} 44 ${x-d*22} 34"/><path d="M${x-d*9} 36 Q${x+d*2} 26 ${x+d*2} 16"/></g>`).join('')},
+  {id:'lights', slot:'neck', name:'String Lights', price:1800, holiday:true, svg:`<path d="M54 130 Q100 154 146 130" stroke="#2e7d32" stroke-width="2.5" fill="none"/>`+
+    Array.from({length:9},(_,i)=>{const t=(i+.5)/9,x=54+t*92,y=130+Math.sin(t*Math.PI)*18;return `<ellipse cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" rx="3.6" ry="5.4" fill="${['#e53935','#fdd835','#43a047','#1e88e5','#ec407a'][i%5]}" stroke="rgba(0,0,0,.2)"/>`}).join('')},
+  {id:'candycane', slot:'hold', name:'Candy Cane', price:800, holiday:true, svg:`<path d="M164 198 L164 142 Q164 124 150 124 Q138 124 138 136" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M164 198 L164 142 Q164 124 150 124 Q138 124 138 136" stroke="#e53935" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="7 7"/>`},
+  {id:'cocoa', slot:'hold', name:'Hot Cocoa', price:1000, holiday:true, svg:`<path d="M146 150 h30 v30 q0 10 -10 10 h-10 q-10 0 -10 -10Z" fill="#c62828"/><path d="M176 158 q12 0 12 10 t-12 10" stroke="#c62828" stroke-width="5" fill="none"/><ellipse cx="161" cy="151" rx="15" ry="4" fill="#6d4c41"/><circle cx="155" cy="149" r="4" fill="#fff"/><circle cx="165" cy="148" r="4" fill="#fff"/><path d="M154 140 q-4 -6 0 -12 M166 140 q-4 -6 0 -12" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/><path d="M150 166 l22 0" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/>`},
+  {id:'xmastree', slot:'bg', name:'Christmas Eve', price:4000, holiday:true, svg:`<rect width="200" height="240" fill="#2d3e64"/><rect x="136" y="20" width="52" height="60" rx="3" fill="#0f1c3a" stroke="#c99a6b" stroke-width="4"/>`+Array.from({length:8},(_,i)=>`<circle cx="${142+(i*13)%44}" cy="${28+(i*17)%46}" r="1.6" fill="#fff"/>`).join('')+
+    `<rect y="190" width="200" height="50" fill="#8d5a3a"/><path d="M2 186 L18 120 L34 186Z M5 160 L18 104 L31 160Z M8 136 L18 92 L28 136Z" fill="#2e7d32"/><polygon points="18,80 21,88 30,88 23,93 26,102 18,96 10,102 13,93 6,88 15,88" fill="#ffd54f"/>`+
+    [[12,170,'#e53935'],[24,150,'#fdd835'],[14,130,'#42a5f5'],[26,176,'#ec407a'],[20,118,'#e53935']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')+
+    `<rect x="172" y="196" width="24" height="18" fill="#e53935"/><path d="M184 196 v18 M172 205 h24" stroke="#fdd835" stroke-width="3"/><rect x="176" y="214" width="20" height="14" fill="#1e88e5"/><path d="M186 214 v14" stroke="#fff" stroke-width="3"/>`}
+);
+const shopItems = slot => ITEMS.filter(i=>i.slot===slot && (!i.holiday || isDecember() || P().owned.includes(i.id)));
+
+/* ---------- 1. Daily goals ---------- */
+const GOAL_POOL=[
+  {id:'win2',   text:'Win 2 games',                        target:2,    kind:'wins'},
+  {id:'win3',   text:'Win 3 games',                        target:3,    kind:'wins'},
+  {id:'combo10',text:'Make a 10 combo',                    target:10,   kind:'combo'},
+  {id:'combo15',text:'Make a 15 combo',                    target:15,   kind:'combo'},
+  {id:'tricky', text:'Beat a TRICKY or harder level',      target:1,    kind:'tricky'},
+  {id:'nohelp', text:'Win with no Hint, Shuffle, or Undo', target:1,    kind:'nohelp'},
+  {id:'daily',  text:"Beat today's Daily Challenge",       target:1,    kind:'daily'},
+  {id:'stars',  text:'Earn 3,000 stars from wins',         target:3000, kind:'stars'},
+  {id:'tiles',  text:'Clear 150 tiles',                    target:150,  kind:'tiles'},
+  {id:'fast',   text:'Win a level in under 2 minutes',     target:1,    kind:'fast'},
+  {id:'perfect',text:'Win without tapping a locked tile or using Undo', target:1, kind:'perfect'}
+];
+const GOAL_STARS=300, GOAL_BONUS=1000;
+function ensureGoals(){
+  const d=today();
+  if(stats.goals && stats.goals.date===d) return stats.goals;
+  const r=mulberry32(hashStr('goals-'+d)), pool=GOAL_POOL.slice(), ids=[];
+  while(ids.length<3){ const g=pool.splice(Math.floor(r()*pool.length),1)[0];
+    if((g.id==='win2'&&ids.includes('win3'))||(g.id==='win3'&&ids.includes('win2'))||(g.kind==='combo'&&ids.some(i=>i.startsWith('combo')))) continue;
+    ids.push(g.id) }
+  stats.goals={date:d, ids, prog:{}, done:{}, bonus:false}; saveStats();
+  return stats.goals;
+}
+function goalProgress(w){
+  const gs=ensureGoals(), out=[];
+  gs.ids.forEach(id=>{ if(gs.done[id]) return; const g=GOAL_POOL.find(x=>x.id===id); let p=gs.prog[id]||0;
+    if(g.kind==='wins') p++; else if(g.kind==='combo') p=Math.max(p,w.combo); else if(g.kind==='stars') p+=w.earned; else if(g.kind==='tiles') p+=w.tiles;
+    else if(g.kind==='tricky'&&w.tier>=2) p=1; else if(g.kind==='nohelp'&&w.noHelp) p=1; else if(g.kind==='daily'&&w.daily) p=1;
+    else if(g.kind==='fast'&&w.elapsed<120) p=1; else if(g.kind==='perfect'&&w.perfect) p=1;
+    gs.prog[id]=Math.min(p,g.target);
+    if(p>=g.target){ gs.done[id]=true; stats.stars+=GOAL_STARS; out.push(`✅ Goal: ${g.text} +${GOAL_STARS}`) } });
+  if(!gs.bonus && gs.ids.every(id=>gs.done[id])){ gs.bonus=true; stats.stars+=GOAL_BONUS; stats.goalDays=(stats.goalDays||0)+1; moodUp(10);
+    out.push(`🎯 All 3 daily goals! +${num(GOAL_BONUS)}`); setTimeout(()=>confetti(80), 900) }
+  return out;
+}
+
+/* ---------- 3. Treasure chest: a gem per win, 5 gems opens it ---------- */
+function chestReward(){
+  const r=Math.random(), cheap=ITEMS.filter(i=>!i.holiday && !P().owned.includes(i.id) && i.price<=2500);
+  if(r<.15 && adopted() && cheap.length){ const it=pick(cheap); P().owned.push(it.id); return {icon:'🎁', text:`A ${it.name} for ${P().name}!`, item:it} }
+  if(r<.32){ stats.golden+=2; applyScene(); return {icon:'✨', text:'Golden Tiles! Double stars for your next 2 games.'} }
+  const s=pick([500,750,1000,1000,1500,2000]); stats.stars+=s; return {icon:'⭐', text:`${num(s)} stars!`};
+}
+const CHEST_SVG=`<svg class="chestArt" viewBox="0 0 150 130"><g class="rays">${Array.from({length:12},(_,i)=>`<path d="M75 55 L${(75+Math.cos(i*Math.PI/6)*90).toFixed(0)} ${(55+Math.sin(i*Math.PI/6)*90).toFixed(0)}" stroke="#ffe08a" stroke-width="9" opacity=".55"/>`).join('')}</g>
+  <g class="box"><rect x="20" y="58" width="110" height="62" rx="8" fill="#a0632e" stroke="#5d3510" stroke-width="3"/><rect x="20" y="78" width="110" height="10" fill="#d4a017"/><rect x="66" y="70" width="18" height="24" rx="3" fill="#ffd54f" stroke="#a07800" stroke-width="2"/>
+  <g class="lid"><path d="M20 58 Q20 26 75 26 Q130 26 130 58Z" fill="#b8733a" stroke="#5d3510" stroke-width="3"/><path d="M22 50 h106" stroke="#d4a017" stroke-width="8"/></g></g></svg>`;
+function chestNotice(rw){ return {html:`${CHEST_SVG}<h2>Treasure Chest!</h2><p class="big-num" style="font-size:44px">${rw.icon}</p><p style="font-size:20px"><b>${rw.text}</b></p>`, btn:'Yay! 🎉', after:()=>{ confetti(90); sfx.win() }} }
+
+/* ---------- 2. Waddles' mood and postcards ---------- */
+function moodUp(n){ if(!adopted()) return; P().mood=Math.min(100,(P().mood??70)+n) }
+function moodDecay(){ if(!adopted()) return; const p=P(), last=p.lastSeen||nowMs(), hrs=(nowMs()-last)/3.6e6;
+  p.mood=Math.max(35, Math.round((p.mood??70)-Math.max(0,hrs)*1.2)); p.lastSeen=nowMs(); saveStats() }
+const moodHearts = m => { const n=Math.max(1,Math.round(m/20)); return '💛'.repeat(n)+'🤍'.repeat(5-n) };
+const moodWord = m => m>=85?'Over the moon':m>=65?'Happy':m>=50?'Content':'Missing you';
+const MOOD_LINES={high:['Best. Day. Ever. 💛','I love you, Beth!','*happy flapping intensifies*'], low:['I missed you! 🥺','Yay, you\'re back!','Play with me? 🐧']};
+const POSTCARDS=[
+  {place:'Iceberg Bay', bg:'snow', msg:'I slid down a whole iceberg on my belly! Found this for you:'},
+  {place:'the Bluebonnet Field', bg:'garden', msg:'Texas has the prettiest blue flowers. I picked you something!'},
+  {place:'the Beach', bg:'beach', msg:'I built a sandcastle and named it after you. 🏰'},
+  {place:'the Library', bg:'cozy', msg:'I read three whole books! Well, I looked at the pictures.'},
+  {place:'a Coffee Shop', bg:'cozy', msg:'They had $1 iced coffee. I thought of you right away. ☕'},
+  {place:'a Stargazing Hill', bg:'night', msg:'I counted the stars. I lost count, so I brought you one. ⭐'},
+  {place:'the Aquarium', bg:'beach', msg:'I made friends with a fish. It was a little awkward.'},
+  {place:'a 5K Fun Run', bg:'garden', msg:'I ran a whole 5K! Okay, I waddled. Still counts.'}
+];
+const XMAS_POSTCARDS=[{place:'the Christmas Market', bg:'xmastree', msg:'Everything is sparkly here! I got you a treat. 🎄'},{place:'the North Pole', bg:'snow', msg:'Santa says you\'re definitely on the nice list. 🎅'}];
+function checkPostcard(){
+  if(!adopted()) return false;
+  const p=P(); if(!p.nextPostcard){ p.nextPostcard=nowMs()+20*3.6e6; saveStats(); return false }
+  if(nowMs()<p.nextPostcard) return false;
+  const pc=pick(isDecember()?[...POSTCARDS,...XMAS_POSTCARDS,...XMAS_POSTCARDS]:POSTCARDS);
+  let gift, cheap=ITEMS.filter(i=>!i.holiday && !p.owned.includes(i.id) && i.price<=2500);
+  if(Math.random()<.4 && cheap.length){ const it=pick(cheap); p.owned.push(it.id); gift=`a <b>${it.name}</b>! It's in your Closet.` }
+  else { const s=pick([400,500,750,1000,1200]); stats.stars+=s; gift=`<b>${num(s)} stars</b>! ⭐` }
+  p.nextPostcard=nowMs()+(30+Math.random()*24)*3.6e6; p.postcards=(p.postcards||0)+1; moodUp(8); saveStats();
+  const look=Object.assign({}, p.wear, {bg:pc.bg});
+  pendingNotices.push({html:`<div class="postcard"><div class="stamp">🐧</div><div class="pic">${pengSVG(look,' happy')}</div>
+    <div class="from">Greetings from ${pc.place}!</div></div><p style="font-size:18px">“${pc.msg}”<br>${p.name} brought you ${gift}</p>`, btn:`Thanks, ${p.name}! 💛`});
+  return true;
+}
+
+/* ---------- 6. Notes from Lukas ---------- */
+// Dated notes: shown the first time she opens the game on that day (MM-DD). Add birthdays and anniversaries here.
+const DATED_NOTES=[
+  {date:'12-25', text:"Merry Christmas, Beth. You ARE the Christmas magic. Every year you make it feel like home for all of us. I choose you, today and every day. 🎄💛"}
+];
+// Surprise notes: on about 1 in 4 days, her first win of the day comes with one of these.
+const SURPRISE_NOTES=[...LOVE_NOTES,
+  "Random Tuesday reminder: you're my favorite person. That's it. That's the note. 💛",
+  "I hope your book is good and your coffee is cold. Love you bb.",
+  "If you're reading this, you just won. Obviously. You always do.",
+  "You make every ordinary day better. Thank you for being you."];
+const ENVELOPE=`<svg class="envelope" viewBox="0 0 170 120"><rect x="5" y="22" width="160" height="94" rx="8" fill="#f8bbd0" stroke="#d81b60" stroke-width="2"/><path d="M5 116 L85 64 L165 116" fill="none" stroke="#d81b60" stroke-width="2"/>
+  <path class="flap" d="M5 26 L85 80 L165 26 Z" fill="#f48fb1" stroke="#d81b60" stroke-width="2"/><path d="M78 56 c-6 -10 -18 -2 -10 6 l10 9 l10 -9 c8 -8 -4 -16 -10 -6Z" fill="#e53935"/></svg>`;
+const noteNotice = (title,text) => ({html:`${ENVELOPE}<h2>${title}</h2><div class="letter">${text}<small>Love, Lukas</small></div>`, btn:'💛', after:()=>{ confetti(40) }});
+function checkDatedNotes(){
+  const d=now(), md=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, key=d.getFullYear()+'-'+md;
+  stats.notesSeen=stats.notesSeen||{};
+  const n=DATED_NOTES.find(x=>x.date===md);
+  if(!n || stats.notesSeen[key]) return false;
+  stats.notesSeen[key]=true; saveStats(); pendingNotices.push(noteNotice('💌 A note for today', n.text)); return true;
+}
+
+/* ---------- 5. Journey milestones ---------- */
+const MILESTONE_EVERY=25, MILESTONE_STARS=1500;
+
+/* ---------- Everything that happens on a win ---------- */
+let streakFroze=false;
+function winExtras(w){
+  const out=[];
+  out.push(...goalProgress(w));
+  // treasure chest
+  stats.gems=(stats.gems||0)+1;
+  if(stats.gems>=5){ stats.gems=0; stats.chests=(stats.chests||0)+1; const rw=chestReward(); pendingNotices.unshift(chestNotice(rw)); out.push('🎁 Treasure chest unlocked!') }
+  else out.push(`💎 Chest gem ${stats.gems}/5`);
+  // milestone
+  stats.milestones=stats.milestones||{};
+  if(!w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
+    stats.milestones[w.level]=true; stats.stars+=MILESTONE_STARS; out.push(`🏁 Milestone: Level ${num(w.level)}! +${num(MILESTONE_STARS)}`) }
+  if(streakFroze){ out.push('🧊 A streak freeze saved your streak!'); streakFroze=false }
+  // Waddles
+  if(adopted()){ moodUp(6); P().lastSeen=nowMs() }
+  // a surprise note, on about 1 in 4 days, with her first win that day
+  const d=today();
+  if(stats.noteDay!==d){ stats.noteDay=d;
+    if(hashStr('surprise-'+d)%4===0){ const r=mulberry32(hashStr('snote-'+d)); pendingNotices.push(noteNotice('💌 A surprise note!', SURPRISE_NOTES[Math.floor(r()*SURPRISE_NOTES.length)])) } }
+  const fresh=checkTrophies();
+  fresh.forEach(t=>out.push(`${t.icon} Trophy: ${t.name}`));
+  saveStats();
+  return out;
+}
+
+/* ---------- 4. Advent calendar ---------- */
+const ADVENT=[null,500,'golden',750,'note','antlers',1000,'golden',750,'note','lights',1000,1500,'golden','note','candycane',1000,1500,'golden','note','cocoa',2000,1500,'golden','xmastree','christmas'];
+function adventDay(){ const d=now(); return d.getMonth()===11 ? d.getDate() : 0 }
+function openDoor(n){
+  stats.advent=stats.advent||{};
+  if(!isDecember() || n>adventDay() || stats.advent[n]) return;
+  stats.advent[n]=true; const r=ADVENT[n]; let html;
+  if(typeof r==='number'){ stats.stars+=r; html=`<p class="big-num">⭐</p><p style="font-size:20px"><b>${num(r)} stars!</b></p>` }
+  else if(r==='golden'){ stats.golden+=2; applyScene(); html=`<p class="big-num">✨</p><p style="font-size:20px"><b>Golden Tiles!</b><br>Double stars for your next 2 games.</p>` }
+  else if(r==='note'){ const t=LOVE_NOTES[(n*7)%LOVE_NOTES.length]; html=`${ENVELOPE}<div class="letter">${t}<small>Love, Lukas</small></div>` }
+  else if(r==='christmas'){ stats.stars+=5000; html=`<p class="big-num">🎄</p><p style="font-size:20px"><b>Merry Christmas! +5,000 stars</b></p><div class="letter">${DATED_NOTES[0].text}<small>Love, Lukas</small></div>` }
+  else { const it=itemById(r); if(!P().owned.includes(r)) P().owned.push(r);
+    html=`<div class="scenebig" style="background:#cfe6f7">${pengSVG(Object.assign({}, it.slot==='bg'?{}:{}, {[it.slot]:r}),' happy')}</div><p style="font-size:20px"><b>${it.name}!</b><br>${adopted()?`It's waiting in ${P().name}'s Closet.`:'Saved for your penguin friend.'}</p>` }
+  stats.adventOpened=Object.keys(stats.advent).length;
+  const fresh=checkTrophies(); saveStats(); render();
+  pendingNotices.push({html:`<h2>🎄 December ${n}</h2>${html}`, btn:'Merry! 🎁', after:()=>{ confetti(70); fresh.forEach(t=>setTimeout(()=>toast(`${t.icon} Trophy: ${t.name}`),600)); setTimeout(openToday, 80) }});
+  sfx.win(); showNotices();
+}
+function festive(){
+  const on=isDecember(), el=$('#festive');
+  if(!on){ el.innerHTML=''; return }
+  if(el.innerHTML) return;
+  const r=mulberry32(7);
+  el.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${Array.from({length:46},()=>{const x=r()*400;return `<g class="fall" style="animation-duration:${(9+r()*12).toFixed(1)}s;animation-delay:-${(r()*20).toFixed(1)}s"><circle cx="${x.toFixed(0)}" cy="0" r="${(1.5+r()*3).toFixed(1)}" fill="#fff" opacity=".85"/></g>`}).join('')}</svg>`;
+}
+
+/* ---------- The Today screen ---------- */
+function openToday(){
+  const d=today(), done=stats.lastDaily===d, gap=stats.lastDaily?dayDiff(stats.lastDaily,d):99, fz=stats.freezes??1;
+  const alive = gap<=1 || (gap===2 && fz>0) ? stats.streak : 0;
+  const pretty=now().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  let h=`<p style="text-align:center;margin:-8px 0 10px;font-weight:700;opacity:.75">${pretty}</p>`;
+  // Daily Challenge
+  h+=`<div class="tSec"><div class="tHead">🗓️ Daily Challenge <small>🔥 ${alive} day streak${stats.bestStreak>1?` · best ${stats.bestStreak}`:''}</small></div>`;
+  h+= done ? `<p><b>✅ You beat today's puzzle!</b> New one tomorrow.</p>` : `<p>Win today's puzzle for <b>double stars</b> and a spin of the <b>Prize Wheel</b>! 🎡</p><button class="btn" id="dPlay" style="width:100%">${G.daily?'Keep Playing':"Play Today's Puzzle"}</button>`;
+  h+=`<div class="freeze" style="margin-top:8px">🧊 Streak freezes: ${fz} <span style="opacity:.75">(saves your streak if you miss a day; earn one every 7 days)</span></div>`;
+  if(G.daily) h+=`<button class="btn wood" id="dBack" style="width:100%;margin-top:8px">Back to Level ${num(G.level)}</button>`;
+  h+=`</div>`;
+  // Goals
+  const gs=ensureGoals();
+  h+=`<div class="tSec"><div class="tHead">🎯 Today's Goals <small>${gs.ids.filter(i=>gs.done[i]).length}/3</small></div>`+
+    gs.ids.map(id=>{ const g=GOAL_POOL.find(x=>x.id===id), p=gs.prog[id]||0, dn=gs.done[id];
+      return `<div class="goal${dn?' done':''}"><span class="ck">${dn?'✅':'⬜'}</span><span class="gt">${g.text}</span><span class="rw">+${GOAL_STARS}</span>${g.target>1&&!dn?`<div class="bar"><i style="width:${100*p/g.target}%"></i></div>`:''}</div>` }).join('')+
+    `<p style="margin:8px 0 0;font-size:15px">${gs.bonus?'🎉 All done! Bonus collected.':`Finish all 3 for a <b>+${num(GOAL_BONUS)}</b> bonus.`}</p></div>`;
+  // Chest
+  const g=stats.gems||0;
+  h+=`<div class="tSec"><div class="tHead">💎 Treasure Chest <small>${5-g} more win${5-g>1?'s':''} to open</small></div><div class="gems">${[0,1,2,3,4].map(i=>`<div class="gem${i<g?' on':''}">${i<g?'💎':''}</div>`).join('')}</div></div>`;
+  // Advent
+  const ad=adventDay(), op=stats.advent||{};
+  h+=`<div class="tSec"><div class="tHead">🎄 Advent Calendar <small>${ad?`${Object.keys(op).length}/25 opened`:'Opens December 1'}</small></div>`;
+  if(!isDecember()) h+=`<p>A little gift behind a door every day from December 1 to Christmas, including holiday outfits for your penguin. 🎁</p>`;
+  h+=`<div class="advent">${Array.from({length:25},(_,i)=>{const n=i+1, o=op[n], can=ad&&n<=ad&&!o;
+      return `<button class="door${o?' open':''}${!o&&!can?' locked':''}${can&&n===ad?' today':''}" data-n="${n}">${o?'🎁':n}</button>`}).join('')}</div></div>`;
+  h+=`<button class="btn wood big" id="tMap">🗺️ See your journey</button>`;
+  $('#dailyBody').innerHTML=h; closeAll(); open('#daily');
+  const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); if(!G.daily) startDaily() };
+  const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); save(); resumeRegular() };
+  $('#tMap').onclick=openJourney;
+  $('#dailyBody .advent').onclick=e=>{ const b=e.target.closest('.door'); if(!b || b.classList.contains('locked') || b.classList.contains('open')) return; openDoor(+b.dataset.n) };
+}
+function todayDot(){ const d=today(), ad=adventDay(); return stats.lastDaily!==d || (ad && !(stats.advent||{})[ad]) }
+
+/* ---------- 5. Journey map ---------- */
+function openJourney(){
+  closeAll();
+  const cur=G.daily ? G.level : G.level, from=Math.max(LAYOUTS.length+1, cur-10), to=cur+16, STEP=82, W=Math.min(400, innerWidth-40);
+  const lv=[]; for(let l=to;l>=from;l--) lv.push(l);
+  const pos=lv.map((l,i)=>({l, x:W/2+Math.sin(l*0.75)*W*0.3, y:50+i*STEP}));
+  const pathD=pos.map((p,i)=>(i?'L':'M')+p.x.toFixed(0)+' '+p.y).join(' ');
+  let nodes='';
+  pos.forEach(p=>{ const l=p.l, t=TIERS[tierFor(l)], done=l<cur, c=l===cur;
+    const ic = isChallengeLevel(l)?'✨':isGravityLevel(l)?'🌊':isLightningLevel(l)?'⚡':'';
+    nodes+=`<div class="jNode${done?' done':''}${c?' cur':''}" style="left:${p.x}px;top:${p.y}px;${!done&&!c?`background:${t.color}`:''}">${done?'✓':num(l)}${!done&&!c?`<span class="ic">${ic||t.icon}</span>`:''}${l%MILESTONE_EVERY===0?'<span class="mile">🏁</span>':''}</div>`;
+    if(c) nodes+=`<div class="jPeng" style="left:${p.x}px;top:${p.y}px">${adopted()?pengSVG(Object.assign({},P().wear,{bg:null})):'<div style="font-size:48px;text-align:center;margin-top:30px">🥚</div>'}</div>`;
+  });
+  const next=Math.ceil((cur+ (cur%MILESTONE_EVERY===0?0:0))/MILESTONE_EVERY)*MILESTONE_EVERY;
+  $('#journeyBody').innerHTML=`<div class="jScroll"><div class="jWrap" style="height:${pos.length*STEP+40}px;width:${W}px;margin:0 auto">
+    <svg class="path" width="${W}" height="${pos.length*STEP+40}"><path d="${pathD}" stroke="#fff8e1" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="1 24" opacity=".9"/><path d="${pathD}" stroke="rgba(255,255,255,.35)" stroke-width="30" fill="none" stroke-linecap="round"/></svg>${nodes}</div></div>
+    <div class="jLegend"><span>🏁 Milestone: +${num(MILESTONE_STARS)} ⭐ (next: ${num(next)})</span><span>✨ Challenge</span><span>🌊 Gravity</span><span>⚡ Lightning</span></div>`;
+  $('#jTitle').textContent=`Level ${num(cur)} · ${num(stats.wins)} wins`;
+  open('#journey');
+  const sc=$('.jScroll'), cp=pos.find(p=>p.l===cur); sc.scrollTop=cp.y-sc.clientHeight/2;
+}
+
+/* ---------- On open / coming back to the app ---------- */
+function returnChecks(){
+  ensureGoals(); moodDecay(); festive();
+  let any=false;
+  if(checkDatedNotes()) any=true;
+  if(checkPostcard()) any=true;
+  return any;
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ if(adopted()){ P().lastSeen=nowMs(); saveStats() } return }
+  if(returnChecks() && !isOpen()) showNotices(()=>{});
+  render();
+});
+
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
@@ -2423,7 +2769,8 @@ $('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo(true) });
 $('#fullRestart').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
 $('#nextBtn').addEventListener('click', ()=>{ closeAll(); const f=winNext; winNext=null; f && f() });
 $('#trophyBtn').addEventListener('click', openTrophies);
-$('#dailyBtn').addEventListener('click', openDaily);
+$('#dailyBtn').addEventListener('click', openToday);
+$('#levelLabel').addEventListener('click', openJourney);
 $('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry'].includes(o.id)) closeAll() }));
@@ -2504,6 +2851,9 @@ applyScene();
       <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
     setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
   } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
+  const extrasQueued = returnChecks();
+  if(extrasQueued && stats.welcomed && !firstTime && !newPenguin && !relocked) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
+  render();
   if(newPenguin || relocked){
     pendingNotices.push({html:`<div class="scenebig" style="background:radial-gradient(circle at 50% 45%,#fff6d6,#e9d9b2 70%)">${pengSVG({},' shadow')}</div><h2>A little friend is waiting…</h2>
       <p>Someone wants to meet you! Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them in the <b>Closet</b> (bottom right).</p><p>Then you can dress them up in hats, glasses, outfits, and more. 🥚</p>`, btn:'I can\'t wait! 🥚', after:()=>setTimeout(openCloset, 60)});
