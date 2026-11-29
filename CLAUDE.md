@@ -41,6 +41,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
 - On iPhone, the Home Screen app and Safari have separate storage. Options has Copy/Paste my progress
   (`exportCode`, `importCode`, which merges with `mergeStats`). Keep new saved fields mergeable there.
+- Live notes: edit `message.json` (new `id` each time, plus `title`, `text`, optional `stars`) and push to both
+  branches. Open games check it every minute and show a tap-to-read banner. No APP_VERSION bump needed for a note.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
