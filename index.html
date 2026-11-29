@@ -227,13 +227,52 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .cItem.wearing{box-shadow:0 0 0 3px #2e8b3e}
 .cItem.trying{box-shadow:0 0 0 3px #ffb300}
 .cItem.poor .pr{color:#b0a089}
-.peng .pbody{animation:pbob 2.6s ease-in-out infinite;transform-origin:100px 220px}
-@keyframes pbob{50%{transform:translateY(-3px) scaleY(1.015)}}
+.peng g{transform-box:view-box}
+.peng .pbody{animation:psway 4.6s ease-in-out infinite;transform-origin:100px 222px}
+@keyframes psway{0%,100%{transform:rotate(-1.6deg) translateY(0)}25%{transform:rotate(0) translateY(-2.5px) scaleY(1.012)}50%{transform:rotate(1.6deg) translateY(0)}75%{transform:rotate(0) translateY(-2.5px) scaleY(1.012)}}
+.peng .ptorso{animation:pbreath 3.2s ease-in-out infinite;transform-origin:100px 220px}
+@keyframes pbreath{50%{transform:scale(1.012,1.022)}}
 .peng .peyes{animation:pblink 4.2s infinite;transform-origin:100px 104px}
 @keyframes pblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.peng.happy .pbody{animation:phop .5s ease-out 2}
-@keyframes phop{40%{transform:translateY(-16px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
-.cItem .peng .pbody,.cItem .peng .peyes{animation:none}
+.peng .ppupils{animation:pglance 7s ease-in-out infinite}
+@keyframes pglance{0%,40%,100%{transform:translate(0,0)}45%,60%{transform:translate(-2.5px,.5px)}65%,80%{transform:translate(2.5px,.5px)}}
+.peng .phead{transform-origin:100px 132px}
+.peng .pflipL{transform-origin:46px 122px}
+.peng .pflipR{transform-origin:154px 122px}
+.peng .pfootL{transform-origin:78px 220px}.peng .pfootR{transform-origin:122px 220px}
+/* idle moves */
+.peng.m-wave .pflipR{animation:pwave 1.6s ease-in-out}
+@keyframes pwave{15%{transform:rotate(-150deg)}30%{transform:rotate(-128deg)}45%{transform:rotate(-155deg)}60%{transform:rotate(-128deg)}75%{transform:rotate(-150deg)}100%{transform:rotate(0)}}
+svg.peng{overflow:visible}
+/* holding something: raise it for a little "cheers" instead of a full wave, so nothing spills */
+.peng.holding.m-wave .pflipR{animation:pcheers 1.6s ease-in-out}
+@keyframes pcheers{20%,35%{transform:rotate(-48deg) translateY(-6px)}50%{transform:rotate(-30deg)}65%,80%{transform:rotate(-48deg) translateY(-6px)}100%{transform:rotate(0)}}
+.peng.holding.m-hop .pflipR,.peng.holding.happy .pflipR,.peng.holding.m-flap .pflipR{animation:pflapHold .18s ease-in-out 6 alternate}
+@keyframes pflapHold{to{transform:rotate(-16deg)}}
+.peng.m-flap .pflipL{animation:pflapL .22s ease-in-out 6 alternate}
+.peng.m-flap .pflipR{animation:pflapR .22s ease-in-out 6 alternate}
+@keyframes pflapL{to{transform:rotate(38deg)}}
+@keyframes pflapR{to{transform:rotate(-38deg)}}
+.peng.m-look .phead{animation:plook 2s ease-in-out}
+.peng.m-look .ppupils{animation:plookEyes 2s ease-in-out}
+@keyframes plook{20%,40%{transform:rotate(-9deg) translateX(-3px)}60%,80%{transform:rotate(9deg) translateX(3px)}}
+@keyframes plookEyes{20%,40%{transform:translateX(-3px)}60%,80%{transform:translateX(3px)}}
+.peng.m-tilt .phead{animation:ptilt 1.8s ease-in-out}
+@keyframes ptilt{20%,70%{transform:rotate(13deg)}}
+.peng.m-tilt .pcheek{animation:pblush 1.8s ease-in-out}
+@keyframes pblush{20%,70%{opacity:1}}
+.peng.m-hop .pbody,.peng.happy .pbody{animation:phop .55s cubic-bezier(.3,0,.4,1) 2}
+@keyframes phop{0%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-20px) scale(.96,1.05)}75%{transform:translateY(0) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
+.peng.m-hop .pflipL,.peng.happy .pflipL{animation:pflapL .14s ease-in-out 8 alternate}
+.peng.m-hop .pflipR,.peng.happy .pflipR{animation:pflapR .14s ease-in-out 8 alternate}
+.peng.m-dance .pbody{animation:pdance 2s ease-in-out}
+@keyframes pdance{12%,37%,62%,87%{transform:rotate(-6deg) translateY(-3px)}25%,50%,75%{transform:rotate(6deg) translateY(-3px)}}
+.peng.m-dance .pfootL{animation:pstep .25s ease-in-out 8 alternate}
+.peng.m-dance .pfootR{animation:pstep .25s ease-in-out .25s 8 alternate}
+@keyframes pstep{to{transform:translateY(-6px) rotate(-8deg)}}
+.peng.m-dance .pflipL{animation:pflapL .5s ease-in-out 4 alternate}
+.peng.m-dance .pflipR{animation:pflapR .5s ease-in-out .25s 4 alternate}
+.cItem .peng *,.cItem .peng{animation:none!important}
 .notePeng{float:right;width:64px;height:76px;margin:-6px -6px 0 6px}
 .peng.shadow{filter:brightness(0) opacity(.55)}
 .peng.shadow .pbody{animation:pbob 3.4s ease-in-out infinite}
@@ -611,7 +650,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.11';
+const APP_VERSION = '2026.11.29.13';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1822,7 +1861,8 @@ function win(){
   const fresh=checkTrophies();
   const newScenes=SCENES.filter(sc=>prevProg<sc.need && sc.need<=sceneProgress());
   if(newScenes.length) settings.scene=null, saveSettings();
-  const note=nextNote(G.level);
+  const fromWaddles = adopted() && Math.random()<.34;
+  const note = fromWaddles ? waddlesNote(G.level) : nextNote(G.level);
   saveStats();
 
   const pct=fasterThan(spt);
@@ -1850,7 +1890,7 @@ function win(){
   if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Open the Closet' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
   else { const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`) }
   $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
-  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>`:'')+`“${note}”<small>Love, Lukas</small>`;
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>`:'')+`“${note}”<small>Love, ${fromWaddles ? P().name+' 🐧' : 'Lukas'}</small>`;
   $('#winMsg').textContent = perfect ? 'You never tapped a locked tile, and every move counted!' : '';
   $('#winMsg').style.display = perfect ? '' : 'none';
   $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
@@ -2251,18 +2291,63 @@ const ITEMS=[
       +`<rect x="56" y="173" width="88" height="10" rx="5" fill="#d81b60"/>`+flowerDot(100,178,6,'#fff')}
 ];
 const itemById = id => ITEMS.find(i=>i.id===id);
+// Notes from Waddles, shown in place of Lukas's note on about 1 in 3 wins once he's adopted.
+const WADDLES_NOTES=[
+  "You did it!! I flapped the whole time. 🐧",
+  "That was SO fast. I almost dropped my {item}.",
+  "I told all the other penguins about you. They're very impressed.",
+  "Can we do one more? Pleeease? 🥺",
+  "I was going to give you a fish but I ate it. Proud of you though!",
+  "You're my favorite human. Don't tell the others. 💛",
+  "I tried to count the tiles. I lost count at 12. You didn't!",
+  "I wore my {item} for good luck. It worked!",
+  "Level {level}! I'm doing a happy waddle right now.",
+  "Every time you win, I get a little fluffier. Science.",
+  "Is it 4 o'clock yet? Asking for a penguin.",
+  "Waddle waddle waddle. That means 'great job' in penguin.",
+  "You make it look easy. I can't even hold a tile. Flippers.",
+  "I saved you a spot on my iceberg. 🧊",
+  "Okay, that one was impressive. I'm writing it in my diary."
+];
+function waddlesNote(level){
+  const on=Object.values(P().wear).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
+  let pool=WADDLES_NOTES.filter(t=>!t.includes('{item}') || on.length);
+  return pick(pool).replace('{item}', on.length ? pick(on).name.toLowerCase() : '').replace('{level}', num(level));
+}
 const PENG_LINES=["You've got this, Beth! 💪",'I love my {item}!','Do you like my {item}?','One more level? 🥺',"You're so good at this!",'I choose you! 💛','Waddle waddle 🐧',"Is it 4 o'clock yet?","How's your book going?",'You look great today!','Proud of you!','*happy flapping*'];
+// Waddles is drawn in parts so each can move: feet, body, flippers (the held item moves with the right one),
+// and a head group (face, eyes, beak, glasses, hat). Idle moves come from the classes in PENG_MOVES.
 function pengSVG(wear, extra=''){
   const L=slot=>wear[slot] ? (itemById(wear[slot])||{svg:''}).svg : '';
-  return `<svg class="peng${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">${L('bg')}<ellipse cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
-  <g class="pbody"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/>
-  <ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/>${L('body')}
-  <ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>
-  <circle cx="84" cy="106" r="22" fill="#fbf7ee"/><circle cx="116" cy="106" r="22" fill="#fbf7ee"/><ellipse cx="100" cy="122" rx="26" ry="14" fill="#fbf7ee"/>
-  <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/></g>
-  <ellipse cx="70" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/><ellipse cx="130" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/>
-  <path d="M91 116 Q100 111 109 116 Q100 127 91 116Z" fill="#f5a623"/>${L('neck')}${L('eyes')}${L('hat')}${L('hold')}</g></svg>`;
+  return `<svg class="peng${wear.hold?' holding':''}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet">${L('bg')}<ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
+  <g class="pbody">
+   <g class="pfootL"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/></g>
+   <g class="ptorso"><ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/>${L('body')}</g>
+   <g class="pflipL"><ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/></g>
+   ${L('neck')}
+   <g class="phead">
+    <circle cx="84" cy="106" r="22" fill="#fbf7ee"/><circle cx="116" cy="106" r="22" fill="#fbf7ee"/><ellipse cx="100" cy="122" rx="26" ry="14" fill="#fbf7ee"/>
+    <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><g class="ppupils"><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/></g></g>
+    <ellipse class="pcheek" cx="70" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/><ellipse class="pcheek" cx="130" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/>
+    <path d="M91 116 Q100 111 109 116 Q100 127 91 116Z" fill="#f5a623"/>${L('eyes')}${L('hat')}
+   </g>
+   <g class="pflipR"><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>${L('hold')}</g>
+  </g></svg>`;
 }
+// Random idle moves, played now and then on any Waddles on screen.
+const PENG_MOVES=['wave','flap','look','tilt','hop','dance','wave','look'];
+function pengMove(svg, mv){
+  if(!svg || svg.classList.contains('shadow')) return;
+  PENG_MOVES.forEach(m=>svg.classList.remove('m-'+m)); svg.classList.remove('happy'); void svg.getBoundingClientRect();
+  svg.classList.add('m-'+mv); clearTimeout(svg._mt); svg._mt=setTimeout(()=>svg.classList.remove('m-'+mv), 2200);
+}
+setInterval(()=>{
+  if(document.hidden) return;
+  document.querySelectorAll('svg.peng:not(.shadow)').forEach(svg=>{
+    if(svg.closest('.cItem') || !svg.getClientRects().length || Math.random()<.45) return;
+    pengMove(svg, pick(PENG_MOVES));
+  });
+}, 3200);
 const P = () => stats.penguin;
 let cTab='hat', tryOn=null, bubbleT=null;
 // Waddles has to be adopted first, for 30,000 stars.
@@ -2334,7 +2419,7 @@ $('#cGrid').addEventListener('click', e=>{
   else tryOn = tryOn===it.id ? null : it.id;
   renderCloset(); tone(880,0.05,'triangle',0.06);
 });
-$('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } const s=$('#cPeng svg'); s.classList.remove('happy'); void s.getBoundingClientRect(); s.classList.add('happy');
+$('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } pengMove($('#cPeng svg'), 'hop');
   tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); moodUp(1); saveStats();
   const m=P().mood??70; pengSay(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) });
 $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
