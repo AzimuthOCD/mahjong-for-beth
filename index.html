@@ -348,6 +348,9 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .bfly .w{transform-origin:23px 20px;animation:flap .32s ease-in-out infinite alternate}
 @keyframes flap{to{transform:scaleX(.35)}}
 @keyframes bflyPath{0%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(40px,-50px) rotate(10deg)}50%{transform:translate(-10px,-90px) rotate(-6deg)}75%{transform:translate(-50px,-40px) rotate(8deg)}100%{transform:translate(0,0) rotate(-8deg)}}
+.btn.quiet{background:#eadfc8;color:var(--ink);box-shadow:0 3px 0 #cdb98f;font-size:19px;padding:12px}
+.movebox{background:#e3f2e8;box-shadow:inset 0 0 0 2px #7cc596}
+.moveBtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .saveRow .btn{flex:1 1 140px;font-size:16px;padding:10px 12px}
 .saveRow .sub{flex-basis:100%}
 
@@ -491,15 +494,15 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 <div class="overlay" id="options"><div class="panel">
   <button class="close" data-close>&times;</button>
   <h2>Options</h2>
+  <div class="row saveRow movebox" style="gap:8px;flex-wrap:wrap"><span>Move my progress<span class="sub">Playing in both Safari and the Home Screen app? Copy your progress in one and paste it in the other. Nothing is lost: the best of both is kept.</span></span>
+    <button class="btn wood" id="copySave">📤 Copy my progress</button>
+    <button class="btn" id="pasteSave">📥 Paste my progress</button>
+  </div>
   <div id="optRows"></div>
   <div class="row"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
-  </div>
-  <div class="row saveRow" style="gap:8px;flex-wrap:wrap"><span>Move my progress<span class="sub">Playing in both Safari and the Home Screen app? Copy your progress in one and paste it in the other. Nothing is lost: the best of both is kept.</span></span>
-    <button class="btn wood" id="copySave">📤 Copy my progress</button>
-    <button class="btn" id="pasteSave">📥 Paste my progress</button>
   </div>
 </div></div>
 
@@ -608,7 +611,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.4';
+const APP_VERSION = '2026.11.29.5';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1960,7 +1963,7 @@ function showNotices(done){
   closeAll();
   const n=pendingNotices.shift();
   if(!n){ done && done(); return }
-  $('#noticeBody').innerHTML=n.html; $('#noticeBtn').textContent=n.btn||'OK';
+  $('#noticeBody').innerHTML=n.html; $('#noticeBtn').textContent=n.btn||'OK'; $('#noticeBtn').classList.toggle('quiet', !!n.quiet);
   $('#noticeBtn').onclick=()=>{ $('#notice').classList.remove('open'); n.after && n.after(); showNotices(done) };
   open('#notice');
 }
@@ -2709,6 +2712,29 @@ function importCode(code){
   toast('✅ Progress moved! Reloading…');
   setTimeout(()=>location.reload(), 1200);
 }
+// Where the game is running: the Home Screen app (standalone) or a browser tab.
+const isStandalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+const isIPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+// One-time nudges so moving progress is easy to find.
+function moveProgressNudge(){
+  if(store.get('mfb.moveNudged', false)) return false;
+  if(isStandalone() && (stats.wins||0)<5){
+    store.set('mfb.moveNudged', true);
+    pendingNotices.push({html:`<div class="big-num">📲</div><h2>Welcome to the app!</h2><p>Played <b>Made of Mahjong</b> in Safari before? Bring your level, stars, and trophies over here.</p>
+      <p style="font-size:15px;opacity:.8">First, in Safari: ☰ → <b>📤 Copy my progress</b>. Then tap below.</p>
+      <div class="moveBtns"><button class="btn big" data-act="paste">📥 Paste my progress</button></div>`, btn:"No thanks, I'm new", quiet:true});
+    return true;
+  }
+  if(!isStandalone() && isIPhone() && (stats.wins||0)>=1){
+    store.set('mfb.moveNudged', true);
+    pendingNotices.push({html:`<div class="big-num">📲</div><h2>Using the Home Screen app?</h2><p>The Home Screen version keeps its own save. To bring your progress there, copy it here, then open the app and tap ☰ → <b>📥 Paste my progress</b>.</p>
+      <div class="moveBtns"><button class="btn big wood" data-act="copy">📤 Copy my progress</button></div>`, btn:'Not now', quiet:true});
+    return true;
+  }
+  return false;
+}
+$('#noticeBody').addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='paste') pasteProgress(); else copyProgress() });
 async function copyProgress(){
   const code=exportCode();
   try{ await navigator.clipboard.writeText(code); toast('📤 Copied! Now open the game from your Home Screen: ☰ → Paste my progress', 5000); return }catch(e){}
@@ -3003,7 +3029,7 @@ showTitle();
       <p>Win to earn stars, climb the ranks, unlock new scenes, and collect trophies. Play the <b>Daily Challenge</b> every day to spin the <b>Prize Wheel</b>! 🎡</p>`, btn:"Let's play!"});
     setTimeout(()=>showNotices(()=>{ if(firstTime){ store.set('mfb.seenHowTo', true); open('#how') } }), 500);
   } else if(firstTime){ store.set('mfb.seenHowTo', true); setTimeout(()=>open('#how'), 600) }
-  const extrasQueued = returnChecks();
+  const extrasQueued = returnChecks() | moveProgressNudge();
   if(extrasQueued && stats.welcomed && !firstTime && !newPenguin && !relocked) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
   render();
   if(newPenguin || relocked){
