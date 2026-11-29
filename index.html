@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mahjong">
+<meta name="apple-mobile-web-app-title" content="Made of Mahjong">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0e4a37">
-<title>Mahjong for Beth</title>
+<title>Made of Mahjong</title>
 <style>
 :root{
   --felt1:#1b7a55; --felt2:#0b3d2c;
@@ -315,6 +316,41 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 #festive svg{width:100%;height:100%}
 #levelLabel{cursor:pointer}
 
+/* Title card */
+#titleCard{position:fixed;inset:0;z-index:60000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 38%,#2a8f67 0%,#0f4a36 55%,#072a1f 100%);transition:opacity .55s ease,transform .55s ease}
+#titleCard.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#titleCard .tcRays{position:absolute;left:50%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.16) 0 8deg,transparent 8deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:raysSpin 40s linear infinite}
+.tcTiles{position:relative;width:240px;height:150px;margin-bottom:8px}
+.tcTile{position:absolute;left:50%;top:10px;width:86px;height:112px;margin-left:-43px;border-radius:12px;background:#2f8a57;
+  box-shadow:0 10px 20px rgba(0,0,0,.4);animation:tcDrop .7s cubic-bezier(.3,1.4,.5,1) both}
+.tcTile .f{position:absolute;inset:0 4px 8px 0;border-radius:11px;background:linear-gradient(165deg,#fffefa,#f1ead8);box-shadow:inset 0 2px 0 #fff}
+.tcTile svg{width:100%;height:100%}
+.tcTile:nth-child(1){--r:-16deg;--x:-62px;animation-delay:.15s}
+.tcTile:nth-child(2){--r:0deg;--x:0px;top:0;z-index:2;animation-delay:.35s}
+.tcTile:nth-child(3){--r:16deg;--x:62px;animation-delay:.55s}
+.tcTile{transform:translateX(var(--x)) rotate(var(--r))}
+@keyframes tcDrop{from{transform:translate(var(--x),-320px) rotate(calc(var(--r) * 3));opacity:0}}
+#titleCard h1{position:relative;margin:4px 0 0;text-align:center;line-height:1;color:#fff;animation:fadeUp .7s ease-out .85s both}
+#titleCard h1 .a{display:block;font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-weight:700;font-size:46px;color:#fdebc8;
+  text-shadow:0 2px 6px rgba(0,0,0,.4);margin-bottom:-4px}
+#titleCard h1 .b{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:54px;letter-spacing:4px;
+  background:linear-gradient(90deg,#f6c445 0%,#fff4d0 25%,#f6c445 50%,#ffe08a 75%,#f6c445 100%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a4a10) drop-shadow(0 0 14px rgba(255,200,80,.45));
+  animation:shimmer 3.2s linear 1.4s infinite}
+#titleCard .for{position:relative;margin:14px 0 0;font-size:20px;font-weight:700;color:#d9f2e4;letter-spacing:1px;animation:fadeUp .6s ease-out 1.25s both}
+#titleCard .tap{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 46px);font-size:16px;font-weight:800;color:#bfe6cf;letter-spacing:2px;text-transform:uppercase;
+  animation:fadeUp .6s ease-out 1.8s both,tapPulse 1.4s ease-in-out 2.4s infinite alternate}
+@keyframes tapPulse{to{opacity:.45}}
+.bfly{position:absolute;width:46px;height:40px;pointer-events:none;animation:bflyPath 9s ease-in-out infinite}
+.bfly .w{transform-origin:23px 20px;animation:flap .32s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.35)}}
+@keyframes bflyPath{0%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(40px,-50px) rotate(10deg)}50%{transform:translate(-10px,-90px) rotate(-6deg)}75%{transform:translate(-50px,-40px) rotate(8deg)}100%{transform:translate(0,0) rotate(-8deg)}}
+.saveRow .btn{flex:1 1 140px;font-size:16px;padding:10px 12px}
+.saveRow .sub{flex-basis:100%}
+
 /* Level entry screen */
 .title,.title small{white-space:nowrap}
 .tierTag{display:inline-block;color:#fff;font-size:.92em;font-weight:900;letter-spacing:.5px;padding:1px 8px 2px;border-radius:10px;margin-right:4px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -461,11 +497,15 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
   </div>
+  <div class="row saveRow" style="gap:8px;flex-wrap:wrap"><span>Move my progress<span class="sub">Playing in both Safari and the Home Screen app? Copy your progress in one and paste it in the other. Nothing is lost: the best of both is kept.</span></span>
+    <button class="btn wood" id="copySave">📤 Copy my progress</button>
+    <button class="btn" id="pasteSave">📥 Paste my progress</button>
+  </div>
 </div></div>
 
 <div class="overlay" id="how"><div class="panel howto">
   <button class="close" data-close>&times;</button>
-  <h2>How to Play</h2>
+  <h2>How to Play Made of Mahjong</h2>
   <p><b>Clear every tile from the board.</b></p>
   <p>You can only pick up a <b>free</b> tile: nothing stacked on top of it, and nothing touching it on the left <i>or</i> the right. Turn on <b>Shade locked tiles</b> in Options if you'd like the tiles you can't take yet to look a little darker.</p>
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
@@ -568,7 +608,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.3';
+const APP_VERSION = '2026.11.29.4';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2603,6 +2643,86 @@ document.addEventListener('visibilitychange', ()=>{
   render();
 });
 
+/* ---------- Title card ---------- */
+let titleUp=false;
+function showTitle(){
+  const bf=(x,y,s,d)=>`<svg class="bfly" style="left:${x};top:${y};transform:scale(${s});animation-delay:-${d}s;animation-duration:${8+d}s" viewBox="0 0 46 40"><g class="w" fill="rgba(255,255,255,.9)" stroke="#173a2c" stroke-width="1.2">
+    <path d="M23 20 C19 8 4 4 4 14 C4 20 14 22 23 20Z"/><path d="M23 20 C27 8 42 4 42 14 C42 20 32 22 23 20Z"/><path d="M23 21 C20 28 10 34 10 27 C10 23 17 22 23 21Z"/><path d="M23 21 C26 28 36 34 36 27 C36 23 29 22 23 21Z"/></g>
+    <ellipse cx="23" cy="21" rx="1.6" ry="7" fill="#173a2c"/></svg>`;
+  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`;
+  const el=document.createElement('div'); el.id='titleCard';
+  el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
+    <div class="tcTiles">${t('F4')}${t('F5')}${t('F3')}</div>
+    <h1><span class="a">Made of</span><span class="b">MAHJONG</span></h1><div class="for">for Beth 💛</div><div class="tap">Tap to play</div>`;
+  document.body.appendChild(el); titleUp=true;
+  [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));
+  const go=()=>{ if(!titleUp) return; titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
+  el.addEventListener('click', go);
+  setTimeout(go, 3600);
+}
+
+/* ---------- Moving progress between Safari and the Home Screen app ----------
+   On iPhone, a game saved to the Home Screen gets its own storage, separate from Safari. These copy the
+   whole save as a code and paste it back, merging with whatever is already there. */
+const SAVE_KEYS=['mfb.stats','mfb.settings','mfb.game','mfb.level','mfb.dailyGame','mfb.seenHowTo'];
+function exportCode(){
+  try{ if(G) save(); saveStats(); saveSettings() }catch(e){}
+  const o={}; SAVE_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) o[k]=JSON.parse(v) });
+  if(o['mfb.stats'] && o['mfb.stats'].games) o['mfb.stats'].games=o['mfb.stats'].games.slice(-300);
+  return 'MOM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+function mergeStats(a, b){
+  // a = what's here, b = what's coming in. Keep the best of both.
+  const out=Object.assign({}, a);
+  Object.keys(b).forEach(k=>{
+    const x=a[k], y=b[k];
+    if(x===undefined){ out[k]=y; return }
+    if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
+    if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
+    if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
+    if(k==='penguin'){
+      const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
+      out[k]=Object.assign({}, main, {adopted:ad, owned:[...new Set([...(x.owned||[]),...(y.owned||[])])], mood:Math.max(x.mood||0,y.mood||0)||main.mood,
+        postcards:Math.max(x.postcards||0,y.postcards||0)}); return }
+    if(typeof x==='number' && typeof y==='number'){ out[k]=Math.max(x,y); return }
+    if(typeof x==='string' && typeof y==='string'){ out[k]= y>x ? y : x; return }
+    if(typeof x==='boolean'){ out[k]=x||y; return }
+    if(Array.isArray(x)){ out[k]= y.length>x.length ? y : x; return }
+    if(x && typeof x==='object'){ out[k]=Object.assign({}, y, x); return }
+  });
+  return out;
+}
+function importCode(code){
+  code=(code||'').trim();
+  if(!code.startsWith('MOM1:')){ toast("That doesn't look like a progress code"); return }
+  let o; try{ o=JSON.parse(decodeURIComponent(escape(atob(code.slice(5))))) }catch(e){ toast("That code didn't work. Try copying it again."); return }
+  try{ if(G) save(); saveStats() }catch(e){}
+  const cur=k=>{ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
+  // stats: merged
+  store.set('mfb.stats', mergeStats(cur('mfb.stats')||{}, o['mfb.stats']||{}));
+  // the game in progress: whichever save is further along
+  const lvl=g=>g&&g.tiles ? g.level+(g.won?1:0) : 0;
+  const here=Math.max(lvl(cur('mfb.game')), cur('mfb.level')||0), there=Math.max(lvl(o['mfb.game']), o['mfb.level']||0);
+  if(there>here){ if(o['mfb.game']) store.set('mfb.game', o['mfb.game']); store.set('mfb.level', o['mfb.level']||there) }
+  if(o['mfb.settings']) store.set('mfb.settings', Object.assign({}, cur('mfb.settings')||{}, o['mfb.settings']));
+  store.set('mfb.seenHowTo', true);
+  toast('✅ Progress moved! Reloading…');
+  setTimeout(()=>location.reload(), 1200);
+}
+async function copyProgress(){
+  const code=exportCode();
+  try{ await navigator.clipboard.writeText(code); toast('📤 Copied! Now open the game from your Home Screen: ☰ → Paste my progress', 5000); return }catch(e){}
+  closeAll();
+  pendingNotices.push({html:`<h2>Your progress code</h2><p>Copy all of this, then paste it in the other copy of the game.</p><textarea id="codeBox" style="width:100%;height:120px;font-size:12px" readonly>${code}</textarea>`, btn:'Done'});
+  showNotices(); setTimeout(()=>{ const t=$('#codeBox'); if(t){ t.focus(); t.select() } }, 100);
+}
+async function pasteProgress(){
+  let txt='';
+  try{ txt=await navigator.clipboard.readText() }catch(e){}
+  if(!txt || !txt.trim().startsWith('MOM1:')) txt=prompt('Paste your progress code here:')||'';
+  if(txt) importCode(txt);
+}
+
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
@@ -2744,7 +2864,7 @@ function reshuffle(){
 
 /* ---------- ui bits ---------- */
 let toastTimer=null;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2200) }
+function toast(msg, ms=2200){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
   const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
@@ -2754,7 +2874,7 @@ function floatText(txt, el){
 function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` }
 function open(sel){ $(sel).classList.add('open') }
 function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')) }
-const isOpen = () => !!document.querySelector('.overlay.open');
+const isOpen = () => titleUp || !!document.querySelector('.overlay.open');
 
 const OPTS = [
   ['sound','Sound'], ['vibrate','Vibration'],
@@ -2793,6 +2913,8 @@ $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
 $('#howBtn').addEventListener('click', ()=>{ closeAll(); open('#how') });
+$('#copySave').addEventListener('click', copyProgress);
+$('#pasteSave').addEventListener('click', pasteProgress);
 $('#restartBtn').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
 $('#fullUndo').addEventListener('click', ()=>{ closeAll(); undo(true) });
 $('#fullRestart').addEventListener('click', ()=>{ closeAll(); restartCurrent() });
@@ -2855,6 +2977,7 @@ else if(stats.penguin.adopted===undefined){
   saveStats();
 }
 applyScene();
+showTitle();
 (function start(){
   const saved=store.get('mfb.game', null);
   // ?level=1500 in the link jumps straight to that level.

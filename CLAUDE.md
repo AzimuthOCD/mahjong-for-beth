@@ -1,4 +1,4 @@
-# Mahjong for Beth
+# Made of Mahjong (for Beth)
 
 A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the `gh-pages` branch.
 
@@ -39,6 +39,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
+- On iPhone, the Home Screen app and Safari have separate storage. Options has Copy/Paste my progress
+  (`exportCode`, `importCode`, which merges with `mergeStats`). Keep new saved fields mergeable there.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.

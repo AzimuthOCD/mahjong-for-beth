@@ -1,6 +1,6 @@
-# Mahjong for Beth
+# Made of Mahjong
 
-A solitaire mahjong game made for Beth. It runs in any web browser, on a phone, tablet, or computer, with nothing to install.
+Made of Mahjong: a solitaire mahjong game made for Beth. It runs in any web browser, on a phone, tablet, or computer, with nothing to install.
 
 ## How to play
 
