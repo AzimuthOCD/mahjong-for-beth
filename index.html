@@ -611,7 +611,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.5';
+const APP_VERSION = '2026.11.29.6';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2716,18 +2716,18 @@ function importCode(code){
 const isStandalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 const isIPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 // One-time nudges so moving progress is easy to find.
+const MOVE_NOTE=`<div class="letter" style="font-size:17px;margin:4px 0 12px">Your levels didn't disappear, they're just stuck in Safari! Open the game in Safari, tap ☰ → Copy my progress. Then open it from your Home Screen, tap ☰ → Paste my progress. From then on, just use the Home Screen one 💛<small>Love, Lukas</small></div>`;
 function moveProgressNudge(){
   if(store.get('mfb.moveNudged', false)) return false;
   if(isStandalone() && (stats.wins||0)<5){
     store.set('mfb.moveNudged', true);
-    pendingNotices.push({html:`<div class="big-num">📲</div><h2>Welcome to the app!</h2><p>Played <b>Made of Mahjong</b> in Safari before? Bring your level, stars, and trophies over here.</p>
-      <p style="font-size:15px;opacity:.8">First, in Safari: ☰ → <b>📤 Copy my progress</b>. Then tap below.</p>
+    pendingNotices.push({html:`<h2>💌 A note about your levels</h2>${MOVE_NOTE}
       <div class="moveBtns"><button class="btn big" data-act="paste">📥 Paste my progress</button></div>`, btn:"No thanks, I'm new", quiet:true});
     return true;
   }
   if(!isStandalone() && isIPhone() && (stats.wins||0)>=1){
     store.set('mfb.moveNudged', true);
-    pendingNotices.push({html:`<div class="big-num">📲</div><h2>Using the Home Screen app?</h2><p>The Home Screen version keeps its own save. To bring your progress there, copy it here, then open the app and tap ☰ → <b>📥 Paste my progress</b>.</p>
+    pendingNotices.push({html:`<h2>💌 A note about your levels</h2>${MOVE_NOTE}
       <div class="moveBtns"><button class="btn big wood" data-act="copy">📤 Copy my progress</button></div>`, btn:'Not now', quiet:true});
     return true;
   }
