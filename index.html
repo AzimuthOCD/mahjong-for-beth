@@ -568,7 +568,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.1';
+const APP_VERSION = '2026.11.29.3';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1419,7 +1419,9 @@ function fitTitle(){
   });
 }
 window.addEventListener('resize', ()=>{ if(G) fitTitle() });
-let lastPos=null;
+let lastPos=null, fallAnims={};
+// How far above its resting spot a falling tile is drawn right now (in px), so a new fall can continue from there.
+function fallOffset(f){ const e=performance.now()-f.start; if(e<f.hes) return f.dy; if(e>=f.hes+f.drop) return 0; const k=(e-f.hes)/f.drop; return f.dy*(1-k*k) }
 function render(){
   document.body.classList.toggle('nodim', !settings.dimLocked);
   if(G.gravity){ const b=boardTiles(); if(b.length){ b.forEach(t=>{ t.oy0=Math.max(...G.tiles.map(q=>q.oy)) }); settle(b) } }
@@ -1445,14 +1447,41 @@ function render(){
   // Tiles whose spot changed since the last draw (gravity) drop into place with a little bounce.
   const pos={}; let fell=0;
   live.forEach(t=>{ pos[t.id]=t.y });
-  if(lastPos && lastPos.g===G) live.forEach(t=>{
-    const before=lastPos.pos[t.id];
-    if(before!=null && before<t.y){ const el=boardEl(t.id); if(!el) return; const dy=(t.y-before)*AR*U; fell++;
-      el.animate([{transform:`translateY(${-dy}px)`},{transform:'translateY(0)',offset:.75},{transform:'translateY(-5px)',offset:.88},{transform:'translateY(0)'}],
-        {duration:300+Math.sqrt(dy)*14, easing:'cubic-bezier(.5,0,.9,.55)'}) }
+  // Gravity: tiles that need to drop hesitate first (a little wobble, like they're deciding), then fall
+  // with a bounce. In each column the lowest tile goes first and the ones above follow just after.
+  // Falls in progress are remembered in fallAnims, so a redraw partway through picks them up where they were.
+  if(!lastPos || lastPos.g!==G) fallAnims={};
+  if(lastPos && lastPos.g===G){
+    const fallers=live.filter(t=>{ const b=lastPos.pos[t.id]; return b!=null && b<t.y });
+    const rank={}; fallers.slice().sort((a,b)=>b.y-a.y).forEach(t=>{ rank[t.x]=(rank[t.x]??-1)+1; t._fr=rank[t.x] });
+    let land=0;
+    fallers.forEach(t=>{
+      const dy=(t.y-lastPos.pos[t.id])*AR*U, hes=320+t._fr*70, drop=240+Math.sqrt(dy)*14;
+      // if it was already falling, start from wherever it is on screen now
+      const prev=fallAnims[t.id], extra=prev ? fallOffset(prev) : 0;
+      fallAnims[t.id]={dy:dy+extra, hes, drop, total:hes+drop+120, start:performance.now()};
+      land=Math.max(land, hes+drop); delete t._fr; fell++;
+    });
+    if(fell) setTimeout(()=>{ tone(110,0.12,'sine',0.18); tone(165,0.08,'triangle',0.06,0.03); buzz(12) }, land);
+  }
+  const tnow=performance.now();
+  Object.entries(fallAnims).forEach(([id,f])=>{
+    const el=boardEl(+id), elapsed=tnow-f.start;
+    if(!el || elapsed>=f.total){ delete fallAnims[id]; return }
+    const h=f.hes/f.total, fp=(f.hes+f.drop)/f.total, up=`translateY(${-f.dy}px)`;
+    const an=el.animate([
+      {transform:up},
+      {transform:`${up} rotate(-2.5deg)`, offset:h*.25},
+      {transform:`${up} rotate(2.5deg)`, offset:h*.55},
+      {transform:`${up} translateY(-3px) rotate(0)`, offset:h*.8},
+      {transform:up, offset:h, easing:'cubic-bezier(.55,0,.95,.6)'},
+      {transform:'translateY(0)', offset:fp},
+      {transform:'translateY(-6px)', offset:fp+(1-fp)*.45},
+      {transform:'translateY(0)'}
+    ], {duration:f.total});
+    an.currentTime=elapsed;
   });
   lastPos={g:G, pos};
-  if(fell) setTimeout(()=>{ tone(110,0.12,'sine',0.18); tone(165,0.08,'triangle',0.06,0.03) }, 280);
   const tray=$('#tray');
   tray.classList.toggle('hidden', !settings.tray);
   let th='';
