@@ -396,12 +396,6 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
   background:var(--cream);color:var(--ink);font-weight:800;font-size:17px;padding:8px 8px 8px 16px;border-radius:30px;
   box-shadow:0 0 0 3px var(--wood),0 8px 24px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
 #update.show{transform:translate(-50%,0)}
-#msgBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);z-index:40001;cursor:pointer;
-  background:linear-gradient(#ff8fb4,#e0507f);color:#fff;font-weight:800;font-size:17px;padding:12px 18px;border-radius:30px;white-space:nowrap;
-  box-shadow:0 0 0 3px #fff,0 8px 24px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
-#msgBanner.show{transform:translate(-50%,0);animation:msgWiggle 1.2s ease-in-out .6s 3}
-#msgBanner b{background:rgba(255,255,255,.25);padding:3px 9px;border-radius:12px;margin-left:4px}
-@keyframes msgWiggle{25%{transform:translate(-50%,0) rotate(-2deg)}75%{transform:translate(-50%,0) rotate(2deg)}}
 #update .btn{padding:8px 18px;font-size:17px}
 
 /* Scenes */
@@ -495,7 +489,6 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 
 <div id="toast"></div>
 <div id="tileDefs"></div>
-<div id="msgBanner">💌 <span>Lukas sent you a note!</span> <b>Tap to read</b></div>
 <div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
 
 <div class="overlay" id="options"><div class="panel">
@@ -618,7 +611,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.8';
+const APP_VERSION = '2026.11.29.11';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2987,30 +2980,6 @@ function lightningTick(){
   if(left<=0){ Lg.done=true; save(); bar.classList.remove('on','warn'); document.body.classList.remove('timeWarn');
     sfx.bad(); toast("⏰ Time's up! Finish for regular stars") }
 }
-
-/* ---------- live notes from Lukas ----------
-   message.json on the site holds the latest note: {"id": "...", "title": "...", "text": "...", "stars": 0}.
-   The game checks it every minute while open; a new id slides down a banner she can tap to read. */
-let liveMsg=null;
-async function checkMessage(){
-  try{
-    const res=await fetch('message.json?t='+Date.now(), {cache:'no-store'}); if(!res.ok) return;
-    const m=await res.json(); if(!m || !m.id || !m.text || m.id===store.get('mfb.lastMsg', null)) return;
-    liveMsg=m; $('#msgBanner').classList.add('show'); tone(988,0.12,'sine',0.1); tone(1319,0.18,'sine',0.09,0.1); buzz([20,60,20]);
-  }catch(e){}
-}
-$('#msgBanner').addEventListener('click', ()=>{
-  const m=liveMsg; if(!m) return; liveMsg=null; $('#msgBanner').classList.remove('show');
-  store.set('mfb.lastMsg', m.id);
-  if(m.stars){ stats.stars+=m.stars; saveStats(); render() }
-  const nn=noteNotice(m.title||'💌 A note from Lukas', m.text+(m.stars?`<br><br><b>🎁 +${num(m.stars)} stars</b>`:''));
-  nn.btn='💛'; pendingNotices.unshift(nn);
-  const back=$('#entry').classList.contains('open') ? null : 1;
-  showNotices(()=>{ if(!back) setTimeout(showEntry,200) });
-});
-setTimeout(checkMessage, 5000);
-setInterval(()=>{ if(!document.hidden) checkMessage() }, 60*1000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkMessage() });
 
 /* ---------- update check ---------- */
 async function checkForUpdate(){
