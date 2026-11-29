@@ -611,7 +611,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.6';
+const APP_VERSION = '2026.11.29.7';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2499,8 +2499,11 @@ function checkPostcard(){
 
 /* ---------- 6. Notes from Lukas ---------- */
 // Dated notes: shown the first time she opens the game on that day (MM-DD). Add birthdays and anniversaries here.
+// Personal dates are stored as a hash of the day (key) so the code doesn't show them; see hashStr('mom-MM-DD').
 const DATED_NOTES=[
-  {date:'12-25', text:"Merry Christmas, Beth. You ARE the Christmas magic. Every year you make it feel like home for all of us. I choose you, today and every day. 🎄💛"}
+  {date:'12-25', text:"Merry Christmas, Beth. You ARE the Christmas magic. Every year you make it feel like home for all of us. I choose you, today and every day. 🎄💛"},
+  {key:3061164720, title:'🎂 Happy Birthday, Beth!', stars:2500, text:"Happy birthday, beautiful! 🎂 Another year of you being the smartest, kindest, most amazing person I know, and the best mom and wife in the world. I'm so lucky I get to celebrate you. Here's a little birthday treat. Go beat a level, then go eat cake. I choose you, today and every day. 💛"},
+  {key:2943780637, title:'🩵 Happy Anniversary, bb', stars:2500, text:"Happy anniversary, bb 🩵 Somehow we always end up in the silliest situations every anniversary, and I wouldn't trade a single one. You are and always have been the love of my life. I'm all in, always. I choose you, every single day."}
 ];
 // Surprise notes: on about 1 in 4 days, her first win of the day comes with one of these.
 const SURPRISE_NOTES=[...LOVE_NOTES,
@@ -2514,9 +2517,14 @@ const noteNotice = (title,text) => ({html:`${ENVELOPE}<h2>${title}</h2><div clas
 function checkDatedNotes(){
   const d=now(), md=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, key=d.getFullYear()+'-'+md;
   stats.notesSeen=stats.notesSeen||{};
-  const n=DATED_NOTES.find(x=>x.date===md);
+  const n=DATED_NOTES.find(x=>x.date===md || x.key===hashStr('mom-'+md));
   if(!n || stats.notesSeen[key]) return false;
-  stats.notesSeen[key]=true; saveStats(); pendingNotices.push(noteNotice('💌 A note for today', n.text)); return true;
+  stats.notesSeen[key]=true;
+  if(n.stars) stats.stars+=n.stars;
+  saveStats();
+  const nn=noteNotice(n.title||'💌 A note for today', n.text+(n.stars?`<br><br><b>🎁 +${num(n.stars)} stars</b>`:''));
+  if(n.stars){ nn.btn='I love you too 💛'; nn.after=()=>{ confetti(160); setTimeout(()=>confetti(120),700); sfx.win() } }
+  pendingNotices.push(nn); return true;
 }
 
 /* ---------- 5. Journey milestones ---------- */
