@@ -618,7 +618,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.9';
+const APP_VERSION = '2026.11.29.8';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1359,7 +1359,6 @@ function makeGame(L, extra, cfg){
   history=[]; selected=null; cancelFlights(); applyScene();
 }
 function newGame(level){
-  if(pendingUpdate && !updating){ store.set('mfb.level', level); doUpdate(); return }
   const L = layoutFor(level);
   const tier=tierFor(level);
   makeGame(L, {level, tier, challenge:!!L.steamers, look:lookFor('level-'+level)}, TIERS[tier].deal);
@@ -3014,33 +3013,21 @@ setInterval(()=>{ if(!document.hidden) checkMessage() }, 60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkMessage() });
 
 /* ---------- update check ---------- */
-// Updates install themselves at natural breaks, so she never has to tap anything:
-// when she comes back to the game, before the first move of a level, or when she heads to the next level.
-let pendingUpdate=null, returnedAt=0, updating=false;
 async function checkForUpdate(){
   try{
     const res=await fetch(location.pathname+'?check='+Date.now(), {cache:'no-store'});
     if(!res.ok) return;
     const m=(await res.text()).match(/const APP_VERSION = '([^']+)'/);
-    if(m && m[1]!==APP_VERSION){ pendingUpdate=m[1]; maybeAutoUpdate() }
+    if(m && m[1]!==APP_VERSION){ $('#update').classList.add('show'); $('#updateBtn').dataset.v=m[1] }
   }catch(e){}
 }
-function updateIsSafe(){
-  if(!G) return true;
-  if(Date.now()-returnedAt<8000) return true;                       // she just came back to the game
-  if(!titleUp && !isOpen() && G.matches===0 && !G.tray.length && !flights.size) return true;   // nothing played yet this level
-  return false;
-}
-function maybeAutoUpdate(force){ if(pendingUpdate && (force || updateIsSafe())) doUpdate() }
-function doUpdate(){
-  if(updating) return; updating=true;
+$('#updateBtn').addEventListener('click', ()=>{
   try{ if(G) save(); saveStats(); saveSettings() }catch(e){}
-  toast('✨ Updating…');
-  setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(pendingUpdate||Date.now())), 500);
-}
+  location.replace(location.pathname+'?v='+encodeURIComponent($('#updateBtn').dataset.v||Date.now()));
+});
 setTimeout(checkForUpdate, 4000);
-setInterval(checkForUpdate, 2*60*1000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ returnedAt=Date.now(); if(pendingUpdate) maybeAutoUpdate(true); else checkForUpdate() } });
+setInterval(checkForUpdate, 5*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate() });
 
 /* ---------- start ---------- */
 $('#tileDefs').innerHTML=TILE_DEFS;
