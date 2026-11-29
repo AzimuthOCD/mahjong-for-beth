@@ -16,7 +16,7 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `dealTray`: harder deals that need the tray, guaranteed winnable with at most `MAX_OPEN` (2) tiles waiting.
   Shuffle falls back to laying tiles out flat if stacking leaves no way out.
 - Difficulty: each level has a fixed tier from `tierFor` (EZ PZ, CHILL, TRICKY, HARD, UNBEATABLE). Levels come in
-  streaks of 3 to 7 that start at EZ PZ and climb to HARD or UNBEATABLE. Each tier in `TIERS` sets its boards,
+  streaks of 3 to 7 that start at EZ PZ or CHILL and climb fast to HARD or (about 2 in 3) UNBEATABLE. Each tier in `TIERS` sets its boards,
   deal settings (`maxOpen`, `pOpen`, `pEasy`, `tries`), star multiplier, and entry-screen line.
 - Special Challenges (`isChallengeLevel`, the Daily Challenge, `CHALLENGE` boards): steamers block the tiles under
   them (`ub`) until the tiles on their lid (`ob`) are gone, enforced inside `isFree`; about a third of tiles are

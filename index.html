@@ -827,7 +827,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.24';
+const APP_VERSION = '2026.11.29.25';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1290,7 +1290,7 @@ const CHALLENGE = [
      P1(2)([[3,3],[5,3],[3,5],[5,5]]), [[4,4,3]])}
 ];
 const ALL_LAYOUTS=[...LAYOUTS, ...BIG, ...CHALLENGE];   // GRAVITY boards are added right after they're defined
-const isChallengeLevel = level => level>LAYOUTS.length && tierFor(level)>=2 && hashStr('challenge-'+level)%4===0;
+const isChallengeLevel = level => level>LAYOUTS.length && tierFor(level)>=2 && hashStr('challenge-'+level)%3===0;
 // Gravity boards: one layer of tiles in columns. Clear a tile and everything above it in that column falls.
 const columns = heights => { const top=Math.max(...heights), a=[]; heights.forEach((h,c)=>{ for(let k=0;k<h;k++) a.push([c*2, (top-1-k)*2, 0]) }); return a };
 const GRAVITY = [
@@ -1300,7 +1300,7 @@ const GRAVITY = [
 ];
 ALL_LAYOUTS.push(...GRAVITY);
 // Lightning rounds: timed levels on about 1 in 3 EZ PZ and CHILL levels, on the smaller, gentler boards.
-const isLightningLevel = level => level>LAYOUTS.length && tierFor(level)<=1 && hashStr('bolt-'+level)%3===0;
+const isLightningLevel = level => level>LAYOUTS.length && tierFor(level)<=1 && hashStr('bolt-'+level)%2===0;
 const isGravityLevel = level => level>LAYOUTS.length && tierFor(level)>=1 && !isChallengeLevel(level) && hashStr('gravity-'+level)%5===0;
 // Let every tile in a gravity board settle to the bottom of its column, keeping their order.
 function settle(list){
@@ -1324,15 +1324,15 @@ const START_LEVEL = 1476;
    and climbs, peaking at HARD or, about half the time, UNBEATABLE. Then it starts over. */
 const TIERS=[
   {name:'EZ PZ',      icon:'😌', color:'#4caf50', line:'Focus on your book and turn off your brain.', mult:1,
-   boards:['Little Butterfly','Deep Diamond','Lotus','Crown'],                         deal:null},
+   boards:['Crown','Lotus','Deep Diamond','Castle'],                                   deal:{maxOpen:1, pOpen:.3, pEasy:.85, tries:1}},
   {name:'CHILL',      icon:'☕', color:'#29b6f6', line:'Coffee in one hand, tiles in the other.',     mult:1.25,
-   boards:['Crown','Castle','Twin Peaks','Lotus','Jade Pyramid'],                       deal:{maxOpen:1, pOpen:.4, pEasy:.93, tries:1}},
+   boards:['Jade Pyramid','Twin Peaks','Castle','Lotus','Stepping Stones'],             deal:{maxOpen:1, pOpen:.5, pEasy:.7, tries:2}},
   {name:'TRICKY',     icon:'🤔', color:'#ffb300', line:'Okay, eyes up for this one.',                mult:1.5,
-   boards:['Jade Pyramid','Stepping Stones','Twin Peaks','Castle'],                     deal:{maxOpen:2, pOpen:.45, pEasy:.6, tries:1}},
+   boards:['Stepping Stones','Tower','Jade Pyramid','Mountain'],                        deal:{maxOpen:2, pOpen:.55, pEasy:.35, tries:4}},
   {name:'HARD',       icon:'🔥', color:'#ff7043', line:'Put the book down. Seriously.',              mult:2,
-   boards:['Stepping Stones','Tower','Mountain','Jade Pyramid'],                        deal:{maxOpen:2, pOpen:.55, pEasy:.2, tries:12}},
+   boards:['Tower','Mountain','Grand Tower','Stepping Stones'],                         deal:{maxOpen:2, pOpen:.65, pEasy:.05, tries:16}},
   {name:'UNBEATABLE', icon:'💀', color:'#e53935', line:'Better hit pause and focus up.',             mult:3,
-   boards:['Mountain','Grand Tower','Tower'],                                            deal:{maxOpen:3, pOpen:.65, pEasy:0, tries:16}}
+   boards:['Grand Tower','Mountain','Tower'],                                            deal:{maxOpen:3, pOpen:.85, pEasy:0, tries:32}}
 ];
 const tierCache=new Map();
 function tierFor(level){
@@ -1340,8 +1340,10 @@ function tierFor(level){
   if(tierCache.has(level)) return tierCache.get(level);
   let start=LAYOUTS.length+1, c=0;
   for(;;){
-    const r=mulberry32(hashStr('streak-'+c)), len=3+Math.floor(r()*5), peak=r()<.5 ? 4 : 3;
-    if(level<start+len){ const t=Math.round((level-start)/(len-1)*peak); tierCache.set(level,t); return t }
+    // Streaks open at EZ PZ or CHILL and climb fast, spending most of their levels near the top:
+    // about two thirds of them peak at UNBEATABLE.
+    const r=mulberry32(hashStr('streak2-'+c)), len=3+Math.floor(r()*5), peak=r()<.65 ? 4 : 3, base=r()<.4 ? 0 : 1;
+    if(level<start+len){ const t=base+Math.round(Math.pow((level-start)/(len-1),.7)*(peak-base)); tierCache.set(level,t); return t }
     start+=len; c++;
   }
 }
@@ -1484,7 +1486,7 @@ function makeGame(L, extra, cfg){
   }
   best.forEach((f,t)=>{ t.face=f });
   // Special Challenge: about a third of the tiles start face-down.
-  if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.32) t.hidden=true });
+  if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.38) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[], gravity:grav}, extra);
   history=[]; selected=null; cancelFlights(); applyScene();
@@ -1498,7 +1500,7 @@ function newGame(level){
   save(); measure(); render();
   if(isLightningLevel(level)){
     // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
-    G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?2.2:2)+15), done:false, beat:false};
+    G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?1.85:1.65)+10), done:false, beat:false};
     save(); render();
   } else setupHot(level);
   showEntry();

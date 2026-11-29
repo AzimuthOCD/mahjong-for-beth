@@ -14,7 +14,7 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 
 ## Features
 
-- **Difficulty tiers:** every level is EZ PZ, CHILL, TRICKY, HARD, or UNBEATABLE. Difficulty builds over streaks of about 5 levels (3 to 7), then resets. Each level opens with an animated screen announcing its tier ("EZ PZ: Focus on your book and turn off your brain" up to "UNBEATABLE: Better hit pause and focus up"). Harder tiers use bigger boards and tighter deals, and pay up to 3x stars.
+- **Difficulty tiers:** every level is EZ PZ, CHILL, TRICKY, HARD, or UNBEATABLE. Difficulty builds fast over streaks of about 5 levels (3 to 7), most of them peaking at UNBEATABLE, then resets. Each level opens with an animated screen announcing its tier ("EZ PZ: Focus on your book and turn off your brain" up to "UNBEATABLE: Better hit pause and focus up"). Harder tiers use bigger boards and tighter deals, and pay up to 3x stars.
 
 - Classic tile set: Dots, Bams, Craks, Winds, and Dragons, plus 8 personal picture tiles in place of flowers, several drawn after Beth's tattoos: tulips, bluebonnets, two daisies with crossed stems traced from her arm tattoo, a bicycle from her arm tattoo with a basket of purple flowers, a mama kangaroo traced from her arm tattoo, snout down to her joey reaching up from the pouch, a watercolor rose, a Greek ship traced from her thigh tattoo like an engraving, and three butterflies over leaf blades traced from her back tattoo. Each picture only matches itself. No Jokers
 - Big, easy-to-see tiles: from Level 14 on (where Beth plays), boards are only 5 tiles wide and about 5 rows tall and stack deeper instead, so tiles draw about 15% larger than Vita Mahjong's. 9 big-tile boards (Jade Pyramid, Twin Peaks, Lotus, Tower, Stepping Stones, Castle, Crown, Little Butterfly, Deep Diamond)
@@ -28,12 +28,12 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Monthly cups:** the Today screen shows a calendar of Daily Challenge wins; 10 in a month earns a bronze cup, 20 silver, every day gold
 - **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
-- **Special Challenges:** about 1 in 4 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.
+- **Special Challenges:** about 1 in 3 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.
 - **Gravity levels:** about 1 in 5 levels from CHILL up stand tiles in columns; clear one and everything above it falls.
 - **Every level looks a little different:** its own tile edge color, table shade, decoration pattern, and sometimes a mirrored board.
 - **Hot tiles:** on about half the levels from CHILL up, one pair glows hot; clear both within a move countdown for bonus stars.
 - **Call it:** bet stars on the entry screen that you'll finish with no Hint, Shuffle, or Undo. Pays x1.5 (EZ PZ) to x5 (UNBEATABLE).
-- **Lightning rounds:** about 1 in 3 EZ PZ and CHILL levels have a clock; beat it for bonus stars per second left.
+- **Lightning rounds:** about half of EZ PZ and CHILL levels have a tight clock; beat it for bonus stars per second left.
 - **Home page:** after the title card, Waddles waves hello from his ice floe with a greeting, above a big **Mahjong!** button that starts her level, plus quick buttons for Today, Album, Closet, and Trophies. Options has a Home button to come back.
 - **Waddles on every level:** each level's start screen shows him kicked back in a beach chair with shades and a fruity drink on EZ PZ and CHILL levels, or running on a treadmill on TRICKY, HARD, and UNBEATABLE, steeper and faster each tier, with an orange heart-rate armband and a console glowing in the orange zone. He's on the title card too, and cheers from the footer on combos.
 - **Lifelike Waddles:** each one blinks on his own rhythm, breathes, sways, drifts his flippers, looks toward wherever you tap, chirps when tapped, and now and then stretches, yawns, preens, fluffs his feathers, or nods off.
