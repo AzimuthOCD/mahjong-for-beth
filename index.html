@@ -650,7 +650,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.16';
+const APP_VERSION = '2026.11.29.17';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -983,29 +983,28 @@ const FLOWERS = [
         [47.8,26.3],[50.3,27.3],[51.5,29.5],[50.7,31.8],[48.2,32.9]];
       B.forEach(([x,y],i)=>{ g+=flower(x,y, i%2?'#f9a825':'#fb8c00') });
       return g})(),
-  // Kangaroos in fine line art, like her arm tattoo: mama tips her head down and the joey peeks out of her
-  // pouch to touch noses. Head drawing faces right with its nose at (34,19.5); the body is in the same frame.
-  ()=>{const ink='#262626', L=`fill="#fff" stroke="${ink}" stroke-width=".95" stroke-linejoin="round" stroke-linecap="round"`, N=`fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round"`;
-    const head=`<ellipse cx="12" cy="8.5" rx="3.3" ry="8.5" ${L} transform="rotate(-18 12 8.5)"/><path d="M11.4 4 C10.6 7 10.8 10 11.6 13" ${N} transform="rotate(-18 12 8.5)"/>
-      <ellipse cx="17.5" cy="7.5" rx="3.3" ry="8.5" ${L} transform="rotate(10 17.5 7.5)"/><path d="M17 3 C16.2 6 16.4 9 17.2 12" ${N} transform="rotate(10 17.5 7.5)"/>
-      <path d="M8 22 C6 14 12 9.5 18 10.5 C23 11.5 25 14 29 16 C33 17.5 35.5 19.5 34 21.8 C32.5 24 29 24 25 25 C20 27 10 29 8 22Z" ${L}/>
-      <path d="M25 22.6 C28 22.6 31 22.4 33 21.6" ${N}/><circle cx="33.6" cy="19.6" r="1.4" fill="${ink}"/>
-      <path d="M16.5 17.5 Q19 15 21.5 17.5" ${N} stroke-width="1"/>`;
-    const body=`<path d="M8 50 C3 54 -1 58 -3 61.5 L2.5 61.5 C5 58.5 8.5 56 13 54Z" ${L}/>
-      <path d="M10 26 C2 32 2 50 8 56 C12 60.5 22 60.5 25 55 C28 48 26 36 20 28Z" ${L}/>
-      <ellipse cx="19" cy="59" rx="11" ry="2.8" ${L}/>`;
-    return `<path d="M-2 71.5 H62" ${N}/>
-      <g transform="translate(5 8) scale(1.08)">${body}
-        <path d="M13 37 C11.5 41 11.8 45 13 47" ${N}/>
-        <path d="M20.5 30 C23 31 24.8 32.8 25.6 35.4" ${L} fill="none"/>
-        <g transform="rotate(22 14 24)">${head}</g>
-      </g>
-      <path d="M30.5 42.5 C38.5 41.5 44 45.5 43 51.5 C42 57.5 34.5 59.5 28.5 58" ${L}/>
-      <path d="M48 40 C44.5 41.8 40.5 44 37.2 46.8 L43 47.2 C46 45 50 43.2 55 41.2Z" ${L}/>
-      <g transform="translate(62.7 26.9) scale(-.58 .58)">${head}</g>
-      <path d="M31.5 46.4 C35.5 48.2 40 48 43.2 46" ${L} fill="none"/>
-      <path d="M37.4 47.4 c.5 -1.4 1.9 -1.8 2.8 -1.1 M40.4 47 c.5 -1.3 1.8 -1.6 2.6 -1" ${N}/>
-      <path d="M43.2 28.5 c-.9 -1.7 -3.3 -1.1 -3 .7 c.2 1.1 1.7 2.1 3 3 c1.3 -.9 2.8 -1.9 3 -3 c.3 -1.8 -2.1 -2.4 -3 -.7Z" fill="none" stroke="${ink}" stroke-width=".9"/>`},
+  // Kangaroos after her arm tattoo: loose single-line drawing. Mama hunches forward with her rounded head lowered,
+  // her back arcing up behind her to big hind feet; the joey's little face pops up from the pouch under her chin
+  // so their noses touch. Leaf-shaped ears, soft rounded heads, no fills or color.
+  ()=>{const ink='#2b2b2b', S=`fill="none" stroke="${ink}" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"`, W=`fill="#fff" stroke="${ink}" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"`;
+    return `
+      <path d="M26 21 C40 17 53 27 55.5 42 C57.5 54 54 64 46 70" ${S}/>
+      <path d="M53 55 C59.5 61 60 70 55.5 77" ${S}/>
+      <path d="M46 70 C50 69 55 71 57.5 74.5 C52 75.5 44 75 37 72.5" ${S}/>
+      <path d="M40 66 C43 68 45 70.5 45.5 73.5" ${S}/>
+      <path d="M26 42 C27.5 51 30 58 36 64 C38 66 40 67 42 67.5" ${S}/>
+      <path d="M27.5 53 C33 57 40 56.5 44.5 51.5 C45 59 40 64 33.5 63" ${S}/>
+      <path d="M14 24.5 C8 18.5 4 14.5 1.5 10.5 C7.5 12 13 15.5 17 20.5" ${W}/><path d="M6 13.5 C9 16 11.5 18.5 13.5 21" ${S} stroke-width=".6"/>
+      <path d="M18 21 C15 14.5 14.2 9.5 16 4.5 C19 9.5 21.2 14.5 21.4 20" ${W}/><path d="M16.7 9 C17.2 12.5 18.2 15.5 19.4 18.5" ${S} stroke-width=".6"/>
+      <path d="M12 26.5 C14 20 24 18.5 29 25 C33 30 35 35.5 32.5 39.5 C29.5 43 24.5 41.5 20 38.5 C15 35 11 31.5 12 26.5Z" ${W}/>
+      <path d="M22 28.5 Q24.5 26.8 26.8 28.6" ${S} stroke-width=".8"/>
+      <circle cx="32.4" cy="39.6" r="1.05" fill="${ink}"/>
+      <path d="M41 39 C43.5 34 46.5 31 50 29.5 C48.5 33.5 46.5 36.6 43.4 40" ${W}/>
+      <path d="M43.4 41.2 C47 38.6 50.8 37.4 54.4 37.4 C51.6 40.4 48.4 42.4 44.6 43.4" ${W}/>
+      <path d="M33.4 41.2 C35 38 39.8 36.8 42.8 38.8 C46 41 45.4 46 41.4 48 C38 49.4 34 46.6 33.4 41.2Z" ${W}/>
+      <path d="M37.6 42.4 Q39.4 41 41.2 42.4" ${S} stroke-width=".7"/>
+      <circle cx="33.6" cy="41" r=".8" fill="${ink}"/>
+      <path d="M36.4 48 C34.8 49.8 34.2 51.6 34.8 53.4 M39.6 48.8 C38.8 50.6 38.8 52.4 39.6 54" ${S} stroke-width=".8"/>`},
   // Rose, watercolor
   ()=>`<g filter="url(#wc)"><circle cx="30" cy="31" r="19" fill="#f7b2c0" opacity=".28"/>`+
     `<path d="M30 42 Q31 58 29 74" stroke="#5f9b6a" stroke-width="2.4" fill="none" opacity=".75"/>`+
