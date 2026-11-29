@@ -45,6 +45,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `o.head`, `o.flipL`, `o.noBg`); `entryScene(tier)` draws him in a beach chair (tiers 0-1) or on a treadmill (2-4, steeper each tier)
   on the level-start screen; the home page (`showHome`/`hideHome`, `homeUp` counts as open in `isOpen`) follows the title card;
   `pengCheer` reacts from the footer whenever `praise` fires. Scene penguins carry class `scene` and skip the random idle moves.
+- "Was this level fun?" (`funReset` in `win`, `openFunTrack`): answers live in `stats.fun` (merged by timestamp in `mergeStats`),
+  each with level, tier, board, kind, seconds, helps, and `APP_VERSION`, so difficulty changes can be compared by version.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.

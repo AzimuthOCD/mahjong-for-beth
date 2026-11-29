@@ -43,6 +43,7 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Waddles' moods and postcards:** Waddles gets happier as she plays and sends a postcard with a gift every day or two.
 - **Notes from Lukas:** surprise notes on random days, and notes tied to special dates.
 - **Daily Challenge:** one puzzle per day, double stars, a day streak, and a spin of the Prize Wheel (stars, Golden Tiles, Scene Boosts, love notes, and a jackpot)
+- **Was this level fun?** Every win screen asks for a 👍 or 👎. Answers are saved with the level, difficulty, board, kind of level, time, and game version. Options → 👍 Fun tracker shows them broken down by difficulty, kind of level, board, and version, and can copy them all as a spreadsheet.
 - **Personal records:** every win is saved on her phone, and the win screen shows a real comparison with her own history (new personal bests per board, top-3 times, faster than X% of her games, best combo ever). The Trophy Room lists her best time on each board.
 - **Trophy Room:** 25 trophies for milestones like win counts, combos, streaks, perfect games, and levels
 - Remembers her game, level, and progress between visits

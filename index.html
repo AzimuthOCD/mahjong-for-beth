@@ -657,6 +657,23 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 .hmRow{display:flex;gap:12px}
 .hmRow button{width:68px;height:68px;border:none;border-radius:20px;background:rgba(0,0,0,.28);color:#fff;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;line-height:1.1}
 .hmRow small{font-size:12px;font-weight:800;margin-top:3px}
+
+.funAsk{margin:10px 0 6px;padding:10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.12);text-align:center}
+.funAsk .q{display:block;font-size:17px;font-weight:900;margin-bottom:8px}
+.funBtns{display:flex;gap:10px;justify-content:center}
+.funBtn{border:none;border-radius:16px;padding:10px 20px;font:inherit;font-size:19px;font-weight:900;cursor:pointer;background:#fff;color:#3a2a10;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.funAsk.done .funBtn:not(.on){opacity:.4}
+.funBtn.on{background:#ffe08a;box-shadow:0 0 0 3px #f3b81f}
+.funAsk .thx{display:block;min-height:0;font-weight:800;font-size:15px;margin-top:6px}
+.funAsk .thx:empty{display:none}
+.funRow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}
+.funRow .fl{flex:0 0 42%;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.funRow .fbar{flex:1;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}
+.funRow .fbar i{display:block;height:100%;background:linear-gradient(90deg,#7bd389,#3aa857)}
+.funRow .fn{flex:0 0 74px;text-align:right;font-weight:900}
+.funRow .fn small{font-weight:700;opacity:.6}
+.funList div{font-size:14px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.funList small{opacity:.6}
 </style>
 </head>
 <body>
@@ -709,6 +726,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <div class="row" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn" id="homeBtn">🏠 Home</button>
+    <button class="btn" id="funBtn">👍 Fun tracker</button>
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
   </div>
@@ -748,6 +766,12 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   </div>
 </div></div>
 
+<div class="overlay" id="funTrack"><div class="panel">
+  <button class="close" data-close>&times;</button>
+  <h2>👍 Was it fun?</h2>
+  <div id="funBody"></div>
+</div></div>
+
 <div class="overlay" id="win"><div class="panel">
   <div class="rays"></div><div class="glow"></div>
   <span class="spark" style="left:14%;top:30px;animation-delay:.6s">✦</span><span class="spark" style="right:16%;top:18px;animation-delay:1.1s">✦</span>
@@ -764,6 +788,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <p class="rank" id="rankLine"></p>
   <div class="note" id="note"></div>
   <div class="chips" id="winChips"></div>
+  <div class="funAsk" id="funAsk"><span class="q">Was this level fun?</span><div class="funBtns"><button class="funBtn" data-fun="1">👍 Yes</button><button class="funBtn" data-fun="0">👎 No</button></div><span class="thx"></span></div>
   <p id="winMsg"></p>
   <div class="prog" id="sceneProg"></div>
   <button class="btn big" id="nextBtn">Level 2</button>
@@ -827,7 +852,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.25';
+const APP_VERSION = '2026.11.29.26';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1924,7 +1949,7 @@ function erf(x){ const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429
 function fasterThan(spt){ const z=(Math.log(3.2)-Math.log(Math.max(spt,0.3)))/0.55; return Math.max(1,Math.min(99,Math.round(50*(1+erf(z/Math.SQRT2))))) }
 let pendingNotices=[], winNext=null;
 function win(){
-  G.won=true; save(); sfx.win(); buzz([30,60,30]); confetti();
+  G.won=true; save(); funReset(); sfx.win(); buzz([30,60,30]); confetti();
   const tiles=G.tiles.length, spt=G.elapsed/Math.max(1,tiles);
   const perfect = G.lockedTaps===0 && G.undos===0;
   const noHelp = !G.undos && !G.hints && !G.shuffles;
@@ -2887,6 +2912,7 @@ function mergeStats(a, b){
     if(x===undefined){ out[k]=y; return }
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
+    if(k==='fun'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(-3000); return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
     if(k==='penguin'){
       const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
@@ -3267,6 +3293,55 @@ $('#hmGo').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(11
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies})[b.dataset.hm]() });
 $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
+
+/* ---------- "Was this level fun?" on every win, saved with what kind of level it was ---------- */
+// Each answer: ts, d (date), l (level), dl (daily), t (tier), b (board), k (kind), y (1 fun / 0 not), s (seconds),
+// h (hints+shuffles+undos), v (game version). Kept in stats.fun, so it travels with Copy/Paste my progress.
+let funCtx=null;
+const funKind = g => g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular';
+function funReset(){
+  funCtx={ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
+  const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.querySelector('.thx').textContent='';
+}
+$('#funAsk').addEventListener('click', e=>{
+  const b=e.target.closest('[data-fun]'); if(!b || !funCtx) return;
+  const y=+b.dataset.fun; stats.fun=stats.fun||[];
+  const prev=stats.fun.find(r=>r.ts===funCtx.ts);
+  if(prev) prev.y=y; else stats.fun.push(Object.assign({}, funCtx, {y}));
+  if(stats.fun.length>3000) stats.fun.shift();
+  saveStats();
+  const a=$('#funAsk'); a.classList.add('done'); a.querySelectorAll('.funBtn').forEach(x=>x.classList.toggle('on', x===b));
+  a.querySelector('.thx').textContent = y ? pick(['Yay! 💛','Noted! More like this 🐧','Love that!']) : pick(['Got it, thanks 💛','Noted. Lukas will fix it 🔧','Thanks for telling me!']);
+  tone(y?988:523,0.08,'sine',0.08);
+});
+function funRows(list, keyFn, labels){
+  const m=new Map(); list.forEach(r=>{ const k=keyFn(r); const e=m.get(k)||[0,0]; e[0]+=r.y; e[1]++; m.set(k,e) });
+  return [...m.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([k,[y,n]])=>{ const pct=Math.round(100*y/n);
+    return `<div class="funRow"><span class="fl">${labels?labels(k):k}</span><span class="fbar"><i style="width:${pct}%"></i></span><span class="fn">${pct}% <small>${y}/${n}</small></span></div>` }).join('');
+}
+function openFunTrack(){
+  const f=stats.fun||[], yes=f.filter(r=>r.y).length;
+  let h;
+  if(!f.length) h=`<p style="text-align:center">No answers yet. After each win, tap 👍 or 👎 under "Was this level fun?"</p>`;
+  else {
+    const T=k=>`${TIERS[k].icon} ${TIERS[k].name}`;
+    h=`<div class="tSec"><div class="tHead">Overall <small>${f.length} answer${f.length>1?'s':''}</small></div><p style="font-size:20px;margin:0">👍 <b>${yes}</b> fun · 👎 <b>${f.length-yes}</b> not · <b>${Math.round(100*yes/f.length)}%</b> fun</p></div>`+
+      `<div class="tSec"><div class="tHead">By difficulty</div>${funRows(f, r=>r.t, T)}</div>`+
+      `<div class="tSec"><div class="tHead">By kind of level</div>${funRows(f, r=>r.k)}</div>`+
+      `<div class="tSec"><div class="tHead">By board</div>${funRows(f, r=>r.b)}</div>`+
+      `<div class="tSec"><div class="tHead">By game version</div>${funRows(f, r=>r.v||'older')}</div>`+
+      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'} <b>${r.dl?'Daily':'Level '+num(r.l)}</b> · ${TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
+      `<button class="btn wood big" id="funCopy" style="width:100%">📋 Copy as spreadsheet</button>`;
+  }
+  $('#funBody').innerHTML=h; closeAll(); open('#funTrack');
+  const c=$('#funCopy'); if(c) c.onclick=async()=>{
+    const head='date,level,daily,difficulty,board,kind,fun,seconds,helps,version';
+    const csv=[head, ...f.map(r=>[r.d, r.l, r.dl?'yes':'no', TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+    try{ await navigator.clipboard.writeText(csv); toast('📋 Copied! Paste it into Google Sheets or Excel.', 3500) }
+    catch(e){ pendingNotices.push({html:`<h2>Fun answers</h2><textarea id="funCsv" style="width:100%;height:160px;font-size:12px" readonly>${csv}</textarea>`, btn:'Done'}); closeAll(); showNotices(); setTimeout(()=>{ const t=$('#funCsv'); if(t){ t.focus(); t.select() } },100) }
+  };
+}
+$('#funBtn').addEventListener('click', openFunTrack);
 
 function openTrophies(){
   const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
