@@ -853,7 +853,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.29';
+const APP_VERSION = '2026.11.30.30';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1946,6 +1946,7 @@ function runAuto(){
 const PRAISE = {3:'Nice!',5:'Good girl!',8:'Great job baby!',12:'So good! 💕',16:'On fire! 🔥',20:"That's my girl!",25:'Legendary!',30:'Mahjong Queen! 👑',40:'GOOD GIRL! 😍'};
 const WIN_TITLES = ['Wonderful!','Brilliant!','Beautiful!','Spectacular!','Magnificent!','Outstanding!','Well done, Beth!','Superb!','Flawless!','Incredible!'];
 // Praise from Lukas: big headlines on the win screen, a line under them, and about half of his notes.
+const SPICY = /good girl|exactly what i want|\bmmm\b/i;
 const PRAISE_TITLES = ['Good girl! 💕','Great job, baby girl!','Good job baby!',"That's my girl!",'So proud of you!',"You're the best!",'GOOD GIRL!','You did so good!','Perfect, baby!','Such a good girl!'];
 const PRAISE_LINES = ["You do so well. I'm so proud of you.","You make me so happy, baby girl.","Good girl. That's exactly what I want.","You're the best. Seriously.",
   "Great job baby girl. I knew you could.","Look at you being so good.","That's exactly how you do it.","You always do so well for me.","So, so proud of you.","Good job baby. Keep going 💕"];
@@ -2054,9 +2055,11 @@ function win(){
   $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
   setTimeout(()=>{ const i=$('#sceneProg .bar i'); if(i) i.style.width=i.dataset.to }, 600);
   newScenes.forEach(sc=>pendingNotices.push(sceneNotice(sc)));
+  // After especially spicy praise (in the headline, the line under it, or Lukas's note), the button answers back.
+  const spicy = SPICY.test($('#winTitle').textContent+' '+$('#winPraise').textContent+' '+(fromWaddles?'':note));
   if(spinNow){ $('#nextBtn').textContent='Spin the Prize Wheel! 🎡'; winNext=()=>openSpin() }
-  else if(G.daily){ $('#nextBtn').textContent=`Back to Level ${num(G.level)}`; winNext=()=>showNotices(resumeRegular) }
-  else { $('#nextBtn').textContent=`Level ${num(G.level+1)}`; winNext=()=>showNotices(()=>newGame(G.level+1)) }
+  else if(G.daily){ $('#nextBtn').textContent=spicy?'Yes Sir':`Back to Level ${num(G.level)}`; winNext=()=>showNotices(resumeRegular) }
+  else { $('#nextBtn').textContent=spicy?'Yes Sir':`Level ${num(G.level+1)}`; winNext=()=>showNotices(()=>newGame(G.level+1)) }
   setTimeout(()=>{ playWinEntrance(earned); open('#win') }, FLY_MS+350);
 }
 // The animated screen that announces each level's difficulty before play starts.
