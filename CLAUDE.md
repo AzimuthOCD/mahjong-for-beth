@@ -25,8 +25,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   and dealing (`dealTray` with `grav`), Shuffle (`gravityAssign`), and Hint (`solveFrom`) all simulate the falls.
 - Each level has a look from `lookFor` (edge color, table shade, decoration seed, mirrored or not).
 - Hot tile (`setupHot`, `hotAfterMove`): a pair near the top glows; a move countdown starts once it's reachable.
-- Call it (`betAllows`, `closeEntry`): a star bet on finishing with no Hint/Shuffle/Undo; those need a second tap
-  while a bet is live. Bump `APP_VERSION` with every change.
+- Hint, Undo, and Shuffle are scarce (`useBoost`, `giveBoost`, `boostBadges`): an inventory in `stats.boosts` shown as counts on
+  the buttons, earned from chests, all 3 daily goals, Daily Challenge wins, and milestones; at zero a second tap buys one
+  (`boostPrice` doubles per purchase that day). Tests that call `reshuffle`/`hint`/`undo` in a loop must top up `stats.boosts`.
+  UNBEATABLE (tier 4) hides about a third of tiles on every non-gravity level. Bump `APP_VERSION` with every change.
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
   bonus stars, running out just ends the bonus.
 - Penguin closet (`ITEMS`, `pengSVG`, `stats.penguin`): an original penguin she adopts for `ADOPT_PRICE` (30,000) stars, then dresses with stars. Item art is drawn

@@ -8,7 +8,7 @@ Made of Mahjong: a solitaire mahjong game made for Beth. It runs in any web brow
 - The tile drops into the **tray**. When two matching tiles are in the tray, they disappear.
 - The tray holds 4 tiles, so try not to fill it with tiles that don't match.
 - Identical tiles match. Each picture tile only matches the same picture (like the flowers in Vita Mahjong).
-- **Hint**, **Shuffle**, and **Undo** are free and unlimited.
+- **Hint**, **Shuffle**, and **Undo** are limited: each button shows how many you have. Earn more from treasure chests, daily goals, Daily Challenge wins, and milestones, or buy one with stars (the price doubles with each one bought that day). With no Undos left, a full tray means starting the level over.
 
 Every board is dealt so it can always be cleared. From Level 14 on, deals are built around the tray: some partners start buried, so you have to park tiles and plan ahead. The solution never needs more than 2 tiles waiting, and Hint looks ahead to point at a winning move.
 
@@ -28,11 +28,11 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Monthly cups:** the Today screen shows a calendar of Daily Challenge wins; 10 in a month earns a bronze cup, 20 silver, every day gold
 - **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
+- **UNBEATABLE** levels use only the two biggest boards (Grand Tower and Mountain), the stingiest deals, and about a third of the tiles face-down. Worth x4 stars.
 - **Special Challenges:** about 1 in 3 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.
 - **Gravity levels:** about 1 in 5 levels from CHILL up stand tiles in columns; clear one and everything above it falls.
 - **Every level looks a little different:** its own tile edge color, table shade, decoration pattern, and sometimes a mirrored board.
 - **Hot tiles:** on about half the levels from CHILL up, one pair glows hot; clear both within a move countdown for bonus stars.
-- **Call it:** bet stars on the entry screen that you'll finish with no Hint, Shuffle, or Undo. Pays x1.5 (EZ PZ) to x5 (UNBEATABLE).
 - **Lightning rounds:** about half of EZ PZ and CHILL levels have a tight clock; beat it for bonus stars per second left.
 - **Home page:** after the title card, Waddles waves hello from his ice floe with a greeting, above a big **Mahjong!** button that starts her level, plus quick buttons for Today, Album, Closet, and Trophies. Options has a Home button to come back.
 - **Waddles on every level:** each level's start screen shows him kicked back in a beach chair with shades and a fruity drink on EZ PZ and CHILL levels, or running on a treadmill on TRICKY, HARD, and UNBEATABLE, steeper and faster each tier, with an orange heart-rate armband and a console glowing in the orange zone. He's on the title card too, and cheers from the footer on combos.

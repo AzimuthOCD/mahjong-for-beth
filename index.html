@@ -65,6 +65,10 @@ body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
 footer{display:flex;gap:20px;padding:8px 0 14px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--cream);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .tool .round{width:64px;height:64px}
+.tool{position:relative}
+.tool .cnt{position:absolute;top:-4px;right:-2px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#e53935;color:#fff;font-size:15px;font-weight:900;line-height:24px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.tool .cnt.zero{background:#6d6d6d}
+#fullUndo:disabled{opacity:.5;filter:grayscale(1);cursor:default}
 .tool .round svg{width:32px;height:32px}
 .tool.pulse .round{animation:pulse .7s ease-in-out 4 alternate}
 @keyframes pulse{to{box-shadow:0 0 0 6px var(--gold),0 3px 0 rgba(0,0,0,.35)}}
@@ -173,7 +177,7 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .eChal{display:none;margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px;line-height:1.35}
 .eChal b{color:#ffe08a}
 
-/* Hot tile and Call it */
+/* Hot tile */
 .tile.hot{animation:hotGlow .9s ease-in-out infinite alternate}
 @keyframes hotGlow{from{filter:drop-shadow(0 0 3px #ff8a1a)}to{filter:drop-shadow(0 0 11px #ff5a00) brightness(1.05)}}
 .tile.hot .face{box-shadow:inset 0 0 0 3px #ff7a1a,inset 0 0 14px rgba(255,120,30,.35)}
@@ -181,13 +185,9 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
   line-height:1;padding:3px 6px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.4);white-space:nowrap}
 .hotBadge.urgent{background:linear-gradient(#ff6a5a,#c0170c);animation:urgent .5s ease-in-out infinite alternate}
 @keyframes urgent{to{transform:scale(1.18)}}
-.eBet{margin:0 0 14px;padding:10px 10px 12px;border-radius:14px;background:rgba(106,27,154,.25);border:1px solid rgba(206,147,216,.35);font-size:15px;line-height:1.35}
-.eBetTitle{margin-bottom:8px}
-.eBetBtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .betBtn{border:none;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);cursor:pointer}
 .betBtn.on{background:#8e24aa;box-shadow:0 0 0 2px #ce93d8}
 .betBtn:disabled{opacity:.35}
-.overlay.entry.play .eBet{animation:fadeUp .5s ease-out 1.45s both}
 
 /* Lightning round */
 #lbar{display:none;position:relative;width:min(92%,420px);height:18px;margin:2px 0 4px;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
@@ -694,9 +694,9 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <div id="tray"></div>
   <div id="stage"><div id="board"></div><button id="fitBtn">⤢ Fit</button></div>
   <footer>
-    <button class="tool" id="shuffleBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
-    <button class="tool" id="hintBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
-    <button class="tool" id="undoBtn"><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
+    <button class="tool" id="shuffleBtn"><b class="cnt" id="cnt-shuffle">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
+    <button class="tool" id="hintBtn"><b class="cnt" id="cnt-hint">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
+    <button class="tool" id="undoBtn"><b class="cnt" id="cnt-undo">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
     <button class="tool" id="closetBtn"><span class="round pengBtn" id="pengBtnIcon"></span>Closet</button>
   </footer>
 </div>
@@ -749,7 +749,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <p><b>🌶️ Hot tiles</b> glow orange. Once you can reach one, a countdown starts: clear both hot tiles before it hits zero for bonus stars.</p>
   <p><b>📅 Today</b> (the calendar button): the Daily Challenge, 3 daily goals, the treasure chest (a gem per win, 5 opens it), and in December the advent calendar. Tap the <b>level number</b> to see your journey map.</p>
   <p><b>⚡ Lightning rounds</b> have a clock. Clear the board before it runs out for bonus stars, more for every second left. If time runs out, just finish for regular stars.</p>
-  <p><b>🎲 Call it:</b> before a level, bet stars that you'll finish with no Hint, Shuffle, or Undo. Harder levels pay more. Using one of those asks you to tap twice, so you never lose a bet by accident.</p>
+  <p><b>💡 Hint, ↩️ Undo, and 🔀 Shuffle are limited.</b> The number on each button is how many you have. Earn more from treasure chests, finishing your daily goals, Daily Challenge wins, and milestones. Out of one? Tap it twice to buy one with stars (the price doubles with each one you buy that day). If the tray fills up and you're out of Undos, start the level over.</p>
   <p><b>🧩 Picture Album:</b> every win uncovers a piece of a picture. Your tattoos come first! Find it on the 📅 Today screen.</p>
   <p><b>🔍 Zoom:</b> pinch the board with two fingers to make the tiles bigger. Drag to look around, and tap <b>Fit</b> to zoom back out.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
@@ -759,7 +759,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 
 <div class="overlay" id="full"><div class="panel" style="text-align:center">
   <h2>The tray is full</h2>
-  <p style="font-size:19px;margin:0 0 18px">None of the tiles in the tray match. Tap <b>Undo</b> to take back your last move.</p>
+  <p style="font-size:19px;margin:0 0 18px">None of the tiles in the tray match. Use an <b>Undo</b> to take back your last move, or start the level over.</p>
   <div style="display:flex;gap:10px;justify-content:center">
     <button class="btn" id="fullUndo">Undo</button>
     <button class="btn wood" id="fullRestart">Restart</button>
@@ -822,7 +822,6 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <div class="eLine" id="eLine"></div>
   <div class="eBoard" id="eBoard"></div>
   <div class="eChal" id="eChal"><b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.</div>
-  <div class="eBet" id="eBet"><div class="eBetTitle">🎲 <b>Call it?</b> Finish with no Hint, Shuffle, or Undo. Pays <b id="eBetPays">×3</b></div><div class="eBetBtns" id="eBetBtns"></div></div>
   <button class="btn big eGo" id="entryGo">Let's go!</button>
 </div><div class="flash"></div></div>
 
@@ -852,7 +851,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.29.27';
+const APP_VERSION = '2026.11.30.28';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1001,7 +1000,6 @@ const TROPHIES = [
   {id:'tiles10k', icon:'🀄', name:'Tile Titan',       desc:'Clear 10,000 tiles',                        goal:s=>[s.tilesCleared,10000]},
   {id:'lv1500',   icon:'🎯', name:'Level 1500',       desc:'Reach Level 1500',                          goal:s=>[s.maxLevel,1500]},
   {id:'lv2000',   icon:'🏅', name:'Level 2000',       desc:'Reach Level 2000',                          goal:s=>[s.maxLevel,2000]},
-  {id:'callit',   icon:'🎲', name:'Called It',        desc:'Win a Call It bet',                         goal:s=>[s.betsWon||0,1]},
   {id:'hot10',    icon:'🌶️', name:'Too Hot to Handle', desc:'Clear 10 hot tiles in time',               goal:s=>[s.hotWon||0,10]},
   {id:'bolt5',    icon:'⚡', name:'Lightning Fast',   desc:'Beat the clock in 5 lightning rounds',      goal:s=>[s.boltWon||0,5]},
   {id:'fashion',  icon:'👗', name:'Fashionista',      desc:'Own 10 items for your penguin',             goal:s=>[s.penguin?s.penguin.owned.length:0,10]},
@@ -1356,8 +1354,8 @@ const TIERS=[
    boards:['Stepping Stones','Tower','Jade Pyramid','Mountain'],                        deal:{maxOpen:2, pOpen:.55, pEasy:.35, tries:4}},
   {name:'HARD',       icon:'🔥', color:'#ff7043', line:'Put the book down. Seriously.',              mult:2,
    boards:['Tower','Mountain','Grand Tower','Stepping Stones'],                         deal:{maxOpen:2, pOpen:.65, pEasy:.05, tries:16}},
-  {name:'UNBEATABLE', icon:'💀', color:'#e53935', line:'Better hit pause and focus up.',             mult:3,
-   boards:['Grand Tower','Mountain','Tower'],                                            deal:{maxOpen:3, pOpen:.85, pEasy:0, tries:32}}
+  {name:'UNBEATABLE', icon:'💀', color:'#e53935', line:'Face-down tiles. Huge board. Good luck.',    mult:4,
+   boards:['Grand Tower','Mountain'],                                                    deal:{maxOpen:3, pOpen:.92, pEasy:0, tries:48}}
 ];
 const tierCache=new Map();
 function tierFor(level){
@@ -1512,6 +1510,8 @@ function makeGame(L, extra, cfg){
   best.forEach((f,t)=>{ t.face=f });
   // Special Challenge: about a third of the tiles start face-down.
   if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.38) t.hidden=true });
+  // UNBEATABLE: about a third of the tiles start face-down on every level, not just Special Challenges.
+  else if(extra.tier===4 && !L.gravity) tiles.forEach(t=>{ if(RNG()<0.35) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[], gravity:grav}, extra);
   history=[]; selected=null; cancelFlights(); applyScene();
@@ -1632,6 +1632,7 @@ let lastPos=null, fallAnims={};
 // How far above its resting spot a falling tile is drawn right now (in px), so a new fall can continue from there.
 function fallOffset(f){ const e=performance.now()-f.start; if(e<f.hes) return f.dy; if(e>=f.hes+f.drop) return 0; const k=(e-f.hes)/f.drop; return f.dy*(1-k*k) }
 function render(){
+  try{ boostBadges() }catch(e){}
   document.body.classList.toggle('nodim', !settings.dimLocked);
   if(G.gravity){ const b=boardTiles(); if(b.length){ b.forEach(t=>{ t.oy0=Math.max(...G.tiles.map(q=>q.oy)) }); settle(b) } }
   const live=boardTiles();
@@ -1702,10 +1703,7 @@ function render(){
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
   const tr=G.tier!=null ? TIERS[G.tier] : null;
-  const bet = G.bet && !G.bet.lost ? `<b class="tierTag" style="background:#6a1b9a;vertical-align:4px">🎲 ${num(G.bet.amount)}</b>` : '';
   $('#tilesLeft').innerHTML=(tr?`<b class="tierTag" style="background:${tr.color}">${tr.icon} ${tr.name}</b> `:'')+`⭐ ${shortNum(stats.stars)} · ${left} left`;
-  // An active bet sits next to the level number, where there's room.
-  if(bet) $('#levelLabel').insertAdjacentHTML('beforeend', ' '+bet);
   fitTitle();
   lightningTick.call(null);
   refreshPengBtn();
@@ -1960,9 +1958,7 @@ function win(){
   const boltBonus = Lg && !Lg.done ? 100 + boltLeft*15 : 0;
   if(boltBonus){ Lg.beat=true; stats.boltWon=(stats.boltWon||0)+1; const f=document.createElement('div'); f.className='boltFlash'; document.body.appendChild(f); setTimeout(()=>f.remove(),1000) }
   if(Lg){ Lg.done=true; $('#lbar').classList.remove('on','warn'); document.body.classList.remove('timeWarn') }
-  const betWin = G.bet && !G.bet.lost ? Math.round(G.bet.amount*G.bet.mult) : 0;
-  if(betWin) stats.betsWon=(stats.betsWon||0)+1;
-  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + betWin + boltBonus;
+  const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + boltBonus;
   const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
   stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
   if(perfect) stats.perfect++;
@@ -2006,7 +2002,6 @@ function win(){
   if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
   if(tierInfo && tierInfo.mult>1) chips.push(`${tierInfo.icon} ${tierInfo.name} beaten! ×${tierInfo.mult} stars`);
   if(G.challenge) chips.push('✨ Special Challenge ×1.5 stars');
-  if(betWin) chips.push(`🎲 Called it! +${num(betWin)} stars`);
   if(hotBonus) chips.push(`🌶️ Hot tile handled! +${num(hotBonus)}`);
   if(boltBonus) chips.push(`⚡ Beat the clock with ${boltLeft}s left! +${num(boltBonus)}`);
   if(G.daily || wasGolden) chips.push(`✨ ×${(G.daily?2:1)*(wasGolden?2:1)} stars${G.daily?' (Daily)':''}${wasGolden?' (Golden Tiles)':''}`);
@@ -2038,11 +2033,12 @@ function showEntry(){
   $('#eLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   $('#eIcon').innerHTML=entryScene(G.tier, G)+`<span class="eBadge">${t.icon}</span>`; $('#eIcon').classList.add('scn'); $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
   $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}${G.challenge?' · ✨ ×1.5':''}`;
-  $('#eChal').style.display = (G.challenge || G.gravity || G.lightning) ? 'block' : 'none';
+  const hid4 = G.tier===4 && !G.challenge && !G.gravity;
+  $('#eChal').style.display = (G.challenge || G.gravity || G.lightning || hid4) ? 'block' : 'none';
   $('#eChal').innerHTML = G.lightning ? `<b>⚡ Lightning Round</b><br>Clear the board in <b>${fmt(G.lightning.limit)}</b>. Every second left is bonus stars. The clock starts when you tap Let's go!`
     : G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
+    : hid4 ? '<b>💀 Face-down tiles</b><br>About a third of the tiles are hidden. Tap a free one to peek (2 at a time), and remember what you saw.'
     : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
-  buildBet();
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
   o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
   o.classList.add('open','play','t'+G.tier);
@@ -2051,28 +2047,9 @@ function showEntry(){
   if(G.tier>=3){ tone(70,0.5,'sine',0.35,0.7); buzz(G.tier===4?[40,60,40,60,80]:[40,60,40]) }
   if(G.tier===4) setTimeout(()=>tone(55,0.7,'sawtooth',0.12), 900);
 }
-function buildBet(){
-  pendingBet=0;
-  const pays=BET_PAYS[G.tier||0];
-  $('#eBetPays').textContent='×'+pays;
-  $('#eBetBtns').innerHTML=BET_AMOUNTS.map(a=>`<button class="betBtn${a===0?' on':''}" data-a="${a}" ${a>stats.stars?'disabled':''}>${a?'⭐ '+num(a):'No bet'}</button>`).join('');
-}
-$('#eBetBtns').addEventListener('click', e=>{
-  const b=e.target.closest('.betBtn'); if(!b || b.disabled) return; e.stopPropagation();
-  pendingBet=+b.dataset.a; [...$('#eBetBtns').children].forEach(x=>x.classList.toggle('on', x===b));
-  if(pendingBet) $('#entryGo').textContent=`Call it: win ⭐ ${num(Math.round(pendingBet*BET_PAYS[G.tier||0]))}`; else $('#entryGo').textContent="Let's go!";
-  tone(700,0.06,'triangle',0.08);
-});
 function closeEntry(){
   if(!$('#entry').classList.contains('open')) return;
   $('#entry').classList.remove('open','play');
-  $('#entryGo').textContent="Let's go!";
-  if(pendingBet>0 && pendingBet<=stats.stars){
-    stats.stars-=pendingBet; saveStats();
-    G.bet={amount:pendingBet, mult:BET_PAYS[G.tier||0], lost:false};
-    save(); render(); toast(`🎲 Called it! ${num(pendingBet)} stars on a clean finish`);
-  }
-  pendingBet=0;
 }
 $('#entryGo').addEventListener('click', e=>{ e.stopPropagation(); closeEntry() });
 $('#entry').addEventListener('click', e=>{ if(e.target.id==='entry') closeEntry() });
@@ -2663,7 +2640,7 @@ function goalProgress(w){
     else if(g.kind==='fast'&&w.elapsed<120) p=1; else if(g.kind==='perfect'&&w.perfect) p=1;
     gs.prog[id]=Math.min(p,g.target);
     if(p>=g.target){ gs.done[id]=true; stats.stars+=GOAL_STARS; out.push(`✅ Goal: ${g.text} +${GOAL_STARS}`) } });
-  if(!gs.bonus && gs.ids.every(id=>gs.done[id])){ gs.bonus=true; stats.stars+=GOAL_BONUS; stats.goalDays=(stats.goalDays||0)+1; moodUp(10);
+  if(!gs.bonus && gs.ids.every(id=>gs.done[id])){ gs.bonus=true; stats.stars+=GOAL_BONUS; giveBoost('hint'); out.push('💡 +1 Hint for finishing your goals'); stats.goalDays=(stats.goalDays||0)+1; moodUp(10);
     out.push(`🎯 All 3 daily goals! +${num(GOAL_BONUS)}`); setTimeout(()=>confetti(80), 900) }
   return out;
 }
@@ -2752,15 +2729,15 @@ function winExtras(w){
   const out=[];
   out.push(...goalProgress(w));
   albumWin(out);
-  if(w.daily) cupWin(out);
+  if(w.daily){ cupWin(out); giveBoost('undo'); out.push('↩️ +1 Undo for the Daily Challenge') }
   // treasure chest
   stats.gems=(stats.gems||0)+1;
-  if(stats.gems>=5){ stats.gems=0; stats.chests=(stats.chests||0)+1; const rw=chestReward(); pendingNotices.unshift(chestNotice(rw)); out.push('🎁 Treasure chest unlocked!') }
+  if(stats.gems>=5){ stats.gems=0; stats.chests=(stats.chests||0)+1; const rw=chestReward(); { const bk=pick(['hint','undo','shuffle']); giveBoost(bk); rw.text+=` Plus 1 ${BOOST_NAMES[bk]}!` } pendingNotices.unshift(chestNotice(rw)); out.push('🎁 Treasure chest unlocked!') }
   else out.push(`💎 Chest gem ${stats.gems}/5`);
   // milestone
   stats.milestones=stats.milestones||{};
   if(!w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
-    stats.milestones[w.level]=true; stats.stars+=MILESTONE_STARS; out.push(`🏁 Milestone: Level ${num(w.level)}! +${num(MILESTONE_STARS)}`) }
+    stats.milestones[w.level]=true; stats.stars+=MILESTONE_STARS; ['hint','undo','shuffle'].forEach(k=>giveBoost(k)); out.push(`🏁 Milestone: Level ${num(w.level)}! +${num(MILESTONE_STARS)}`) }
   if(streakFroze){ out.push('🧊 A streak freeze saved your streak!'); streakFroze=false }
   // Waddles
   if(adopted()){ moodUp(6); P().lastSeen=nowMs() }
@@ -2818,7 +2795,7 @@ function openToday(){
   h+=`<div class="tSec"><div class="tHead">🎯 Today's Goals <small>${gs.ids.filter(i=>gs.done[i]).length}/3</small></div>`+
     gs.ids.map(id=>{ const g=GOAL_POOL.find(x=>x.id===id), p=gs.prog[id]||0, dn=gs.done[id];
       return `<div class="goal${dn?' done':''}"><span class="ck">${dn?'✅':'⬜'}</span><span class="gt">${g.text}</span><span class="rw">+${GOAL_STARS}</span>${g.target>1&&!dn?`<div class="bar"><i style="width:${100*p/g.target}%"></i></div>`:''}</div>` }).join('')+
-    `<p style="margin:8px 0 0;font-size:15px">${gs.bonus?'🎉 All done! Bonus collected.':`Finish all 3 for a <b>+${num(GOAL_BONUS)}</b> bonus.`}</p></div>`;
+    `<p style="margin:8px 0 0;font-size:15px">${gs.bonus?'🎉 All done! Bonus collected.':`Finish all 3 for a <b>+${num(GOAL_BONUS)}</b> bonus and a 💡 Hint.`}</p></div>`;
   // Chest
   const g=stats.gems||0;
   h+=`<div class="tSec"><div class="tHead">💎 Treasure Chest <small>${5-g} more win${5-g>1?'s':''} to open</small></div><div class="gems">${[0,1,2,3,4].map(i=>`<div class="gem${i<g?' on':''}">${i<g?'💎':''}</div>`).join('')}</div></div>`;
@@ -3372,28 +3349,41 @@ function openTrophies(){
 }
 
 /* ---------- tools ---------- */
-/* ---------- Call it ----------
-   On the entry screen she can bet stars that she'll finish with no Hint, Shuffle, or Undo. Harder tiers
-   pay more. Using one of those needs a second tap, so a bet is never lost by accident. */
-const BET_PAYS=[1.5,2,2.5,3,5], BET_AMOUNTS=[0,100,300,1000];
-let pendingBet=0, betWarn={name:'', at:0};
-function betAllows(name, force){
-  if(!G.bet || G.bet.lost) return true;
-  if(force || (betWarn.name===name && Date.now()-betWarn.at<3500)){
-    G.bet.lost=true; betWarn={name:'',at:0}; save(); render(); toast(`🎲 Bet over. ${name} unlocked.`); return true;
+/* ---------- Hint, Undo, and Shuffle are scarce ----------
+   An inventory in stats.boosts, shown as a count on each button. Earned from treasure chests, all 3 daily goals,
+   Daily Challenge wins, and milestones. Out of one, a second tap buys it with stars; the price doubles with each
+   one bought that day. With no Undos, a full tray means starting the level over. */
+const BOOST_NAMES={hint:'Hint', undo:'Undo', shuffle:'Shuffle'}, BOOST_BASE={hint:1500, undo:1000, shuffle:1500};
+if(!stats.boosts){ stats.boosts={hint:3, undo:3, shuffle:3}; saveStats() }
+function boostCount(k){ return (stats.boosts||{})[k]||0 }
+function boostPrice(k){ const b=stats.boostBuys||{}; return {hint:1500, undo:1000, shuffle:1500}[k]*Math.pow(2, b.d===today() ? (b[k]||0) : 0) }
+let boostWarn={k:'', at:0};
+function useBoost(k, confirmed){
+  stats.boosts=stats.boosts||{hint:0, undo:0, shuffle:0};
+  if(boostCount(k)>0){ stats.boosts[k]--; saveStats(); boostBadges(); return true }
+  const price=boostPrice(k), name=BOOST_NAMES[k];
+  if(stats.stars<price){ toast(`No ${name}s left. Win treasure chests, daily goals, and the Daily Challenge for more.`, 3400); pulse('#'+k+'Btn'); return false }
+  if(confirmed || (boostWarn.k===k && Date.now()-boostWarn.at<4000)){
+    boostWarn={k:'', at:0}; stats.stars-=price;
+    const b = stats.boostBuys && stats.boostBuys.d===today() ? stats.boostBuys : {d:today()}; b[k]=(b[k]||0)+1; stats.boostBuys=b;
+    saveStats(); render(); boostBadges(); toast(`${name} bought for ⭐ ${num(price)}`); return true;
   }
-  betWarn={name, at:Date.now()};
-  toast(`Using ${name} ends your 🎲 ${num(G.bet.amount)}-star bet. Tap again to use it anyway.`);
-  return false;
+  boostWarn={k, at:Date.now()}; toast(`No ${name}s left. Tap again to buy one for ⭐ ${num(price)}`, 3600); return false;
+}
+function giveBoost(k, n=1){ stats.boosts=stats.boosts||{hint:0, undo:0, shuffle:0}; stats.boosts[k]=boostCount(k)+n; saveStats(); boostBadges() }
+function boostBadges(){
+  ['hint','undo','shuffle'].forEach(k=>{ const e=$('#cnt-'+k); if(!e) return; const n=boostCount(k); e.textContent=n; e.classList.toggle('zero', n===0) });
+  const u=$('#fullUndo'); if(u) u.textContent = boostCount('undo')>0 ? `Undo (${boostCount('undo')} left)` : stats.stars>=boostPrice('undo') ? `Undo for ⭐ ${num(boostPrice('undo'))}` : 'No Undos left';
+  if(u) u.disabled = boostCount('undo')===0 && stats.stars<boostPrice('undo');
 }
 function undo(force){
   if(busy || autoRunning || !history.length){ if(!history.length) toast('Nothing to undo'); return }
-  if(!betAllows('Undo', force===true)) return;
+  if(!useBoost('undo', force===true)) return;
   restore(history.pop()); G.undos++; selected=null; clearHint(); render(); save();
 }
 function hint(){
   if(busy || autoRunning) return;
-  if(!betAllows('Hint')) return;
+  if(!useBoost('hint')) return;
   clearHint();
   let p=findPair();
   G.hints=(G.hints||0)+1;
@@ -3403,7 +3393,7 @@ function hint(){
   if(!p){
     const best = settings.tray ? (solveFrom() || (G.tray.length<3 ? bestToPark() : null)) : null;
     if(best){ const el=boardEl(best.id); if(el) el.classList.add('hint'); toast('No pairs open yet. This one is a good tile to put in the tray.'); hintTimer=setTimeout(clearHint, 3000); return }
-    toast('No matches showing. Try Shuffle!'); pulse('#shuffleBtn'); return;
+    giveBoost('hint'); toast('No matches showing. Try Shuffle! (Your Hint was given back.)'); pulse('#shuffleBtn'); return;
   }
   p.forEach(t=>{ const el=anyEl(t.id); if(el) el.classList.add('hint') });
   hintTimer=setTimeout(clearHint, 3000);
@@ -3464,7 +3454,7 @@ function gravityAssign(board, singles, pairs){
 function reshuffle(){
   if(busy || autoRunning) return;
   const board=boardTiles(); if(board.length<2) return;
-  if(!betAllows('Shuffle')) return;
+  if(!useBoost('shuffle')) return;
   pushHistory(); clearHint(); selected=null; G.shuffles=(G.shuffles||0)+1;
   // Pair up the tiles left on the board; any tile whose partner sits in the tray goes first.
   const groups={}; board.forEach(t=>{ (groups[keyOf(t.face)]=groups[keyOf(t.face)]||[]).push(t.face) });
