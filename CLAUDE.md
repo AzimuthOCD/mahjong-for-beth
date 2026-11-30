@@ -28,7 +28,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Hint, Undo, and Shuffle are scarce (`useBoost`, `giveBoost`, `boostBadges`): an inventory in `stats.boosts` shown as counts on
   the buttons, earned from chests, all 3 daily goals, Daily Challenge wins, and milestones; at zero a second tap buys one
   (`boostPrice` doubles per purchase that day). Tests that call `reshuffle`/`hint`/`undo` in a loop must top up `stats.boosts`.
-  UNBEATABLE (tier 4) hides about a third of tiles on every non-gravity level. Bump `APP_VERSION` with every change.
+  UNBEATABLE (tier 4) hides about a third of tiles on every non-gravity level.
+  Losing (`trayFull`, `showLoss`): on tier 2+ there's no buying mid-level, and a full tray with no Undos is a loss (sad Waddles,
+  then a pep talk, Try again re-deals the level); counted in `stats.losses` / `stats.lossByTier`. Closet items can carry a `say` line. Bump `APP_VERSION` with every change.
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
   bonus stars, running out just ends the bonus.
 - Penguin closet (`ITEMS`, `pengSVG`, `stats.penguin`): an original penguin she adopts for `ADOPT_PRICE` (30,000) stars, then dresses with stars. Item art is drawn
@@ -39,7 +41,7 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   MM-DD, `SURPRISE_NOTES` on about 1 in 4 days). All of it runs through `winExtras` on a win and `returnChecks` on open.
   `now()` is the game clock; tests can set `window.__now` to pretend it's another date.
 - Vita-style extras (one block before `openTrophies`): music (`musicStart`/`musicStop`, `settings.music`, generative WebAudio, starts on
-  her first tap), the Picture Album (`stats.albumPieces` counts pieces; `albumPic` gives her tattoos first, then Waddles portraits),
+  her first tap), the Picture Album (`stats.albumPieces` counts pieces; `albumPic` gives her tattoos (and Lukas's Greek ship, which is HIS tattoo) first, then Waddles portraits),
   tile styles (`TILE_THEMES`, owned in `stats.tileThemes`, chosen in `settings.tileTheme`, applied as `--tf*`/`--tb*` CSS vars),
   pinch zoom (`zoom`, `resetZoom` from `measure`), and monthly cups (`stats.dailyDays`, `stats.cups`, `cupWin`). Board taps fire on
   pointer up from the pinch-zoom handlers (not pointerdown on #board) so a pinch never grabs a tile.
