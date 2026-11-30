@@ -691,6 +691,32 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 .peng.sad .pbody{animation:psway 7s ease-in-out infinite}
 .peng.sad .ptear{animation:tear 1.6s ease-in infinite}
 @keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+
+.tile.bomb .face{box-shadow:inset 0 0 0 3px #e53935,inset 0 0 16px rgba(229,57,53,.35)}
+.tile.bomb{animation:bombPulse 1.2s ease-in-out infinite}
+.tile.bomb.urgentB{animation:bombPulse .45s ease-in-out infinite,bombShake .3s ease-in-out infinite}
+@keyframes bombPulse{50%{filter:drop-shadow(0 0 10px #ff3d00)}}
+@keyframes bombShake{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.bombBadge{position:absolute;top:-14px;right:-12px;z-index:4;width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.bombBadge svg{width:100%;height:100%;overflow:visible}
+.bombBadge b{position:absolute;left:3px;top:11px;width:24px;text-align:center;color:#fff;font-size:14px;font-weight:900}
+.bombBadge .bspark{transform-origin:31px 4px;animation:bspark .18s steps(2) infinite}
+.bombBadge.urgent b{color:#ffeb3b}
+.bombBadge.urgent{animation:urgent .4s ease-in-out infinite alternate}
+@keyframes bspark{50%{transform:scale(.6) rotate(30deg);opacity:.7}}
+body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .55s cubic-bezier(.36,.07,.19,.97) 2}
+@keyframes kaboomShake{10%,90%{transform:translate(-4px,2px)}20%,80%{transform:translate(9px,-6px)}30%,50%,70%{transform:translate(-15px,9px) rotate(-1.2deg)}40%,60%{transform:translate(15px,-9px) rotate(1.2deg)}}
+.boomFlash{position:fixed;inset:0;z-index:25000;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff 0%,#ffe082 25%,rgba(255,87,34,.55) 55%,rgba(0,0,0,.35) 100%);animation:boomFlash 1.4s ease-out forwards}
+@keyframes boomFlash{0%{opacity:1}15%{opacity:.95}100%{opacity:0}}
+.fireball{position:fixed;z-index:25001;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fffde7 0%,#ffeb3b 22%,#ff9800 45%,#e53935 64%,rgba(60,20,10,0) 72%);animation:fireball 1.1s ease-out forwards}
+.fireball.f2{background:radial-gradient(circle,#fff8e1 0%,#ffca28 30%,#f4511e 58%,rgba(40,10,0,0) 70%)}
+@keyframes fireball{0%{transform:scale(.2);opacity:1}35%{transform:scale(7);opacity:1}100%{transform:scale(11);opacity:0;filter:blur(8px)}}
+.smokeRing{position:fixed;z-index:25000;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;opacity:0;
+  border:14px solid rgba(90,90,90,.55);animation:smokeRing 1.3s ease-out forwards}
+@keyframes smokeRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0;filter:blur(10px)}}
+.peng.sad .psmoke{animation:smokeUp 2.2s ease-out infinite}
+@keyframes smokeUp{0%{transform:translateY(6px);opacity:0}30%{opacity:.7}100%{transform:translate(6px,-16px);opacity:0}}
 </style>
 </head>
 <body>
@@ -769,13 +795,14 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <p><b>💡 Hint, ↩️ Undo, and 🔀 Shuffle are limited.</b> The number on each button is how many you have. Earn more from treasure chests, finishing your daily goals, Daily Challenge wins, and milestones. Out of one? Tap it twice to buy one with stars (the price doubles with each one you buy that day). If the tray fills up and you're out of Undos, start the level over.</p>
   <p><b>🧩 Picture Album:</b> every win uncovers a piece of a picture. Your tattoos (and Lukas's Greek ship) come first! Find it on the 📅 Today screen.</p>
   <p><b>🔍 Zoom:</b> pinch the board with two fingers to make the tiles bigger. Drag to look around, and tap <b>Fit</b> to zoom back out.</p>
+  <p><b>💣 Bomb tiles:</b> on some harder levels, two tiles carry a bomb with a move countdown. Clear both before it hits zero, or it explodes and you lose the level. There's always a way to defuse it in time.</p>
   <p><b>Gravity levels:</b> tiles stand in columns. When you clear a tile, everything above it falls down into the gap.</p>
   <p><b>Hint</b>, <b>Shuffle</b>, and <b>Undo</b> are free and unlimited. Use them as much as you like.</p>
   <p class="love">Made with love for Beth</p>
 </div></div>
 
 <div class="overlay" id="lose"><div class="panel losePanel">
-  <h2>Level lost</h2>
+  <h2 id="loseTitle">Level lost</h2>
   <div class="loseBubble" id="loseSay"></div>
   <div class="losePeng" id="losePeng"></div>
   <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
@@ -879,7 +906,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.34';
+const APP_VERSION = '2026.11.30.35';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1557,7 +1584,7 @@ function newGame(level){
     // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
     G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?1.85:1.65)+10), done:false, beat:false};
     save(); render();
-  } else setupHot(level);
+  } else if(!setupBomb(level)) setupHot(level);
   showEntry();
 }
 // Daily Challenge: the same board all day, dealt from the date.
@@ -1593,14 +1620,14 @@ function adopt(g){
   return g;
 }
 function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
-function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo, h:G.hot||null}) }
+function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo, h:G.hot||null, b:G.bomb||null}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
   const o=JSON.parse(s);
   cancelFlights();
   o.w.forEach(([w,f,x,y,z],i)=>{ const t=G.tiles[i]; t.where=w; t.face=f; t.x=x; t.y=y; t.z=z });
   measure();
-  G.tray=o.tray; G.matches=o.m; G.combo=o.c; if(o.h) G.hot=o.h;
+  G.tray=o.tray; G.matches=o.m; G.combo=o.c; if(o.h) G.hot=o.h; if(o.b) G.bomb=o.b;
 }
 
 /* ---------- sizing & rendering ---------- */
@@ -1681,7 +1708,7 @@ function render(){
       html+=`<div class="steamer" data-sid="${b.id}" style="left:${(b.x-minX)*U+(maxZ-b.z)*LX*U}px;top:${(b.y-minY)*AR*U+(maxZ-b.z)*LY*U}px;width:${b.w*U}px;height:${b.h*AR*U}px;z-index:${i+1}">${STEAMER_SVG}</div>`;
       return; }
     const t=it.t;
-    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}${hotBadge(t.id)}</div>`;
+    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}${hotBadge(t.id)+bombBadge(t.id)}</div>`;
   });
   $('#board').innerHTML=html;
   // Tiles whose spot changed since the last draw (gravity) drop into place with a little bounce.
@@ -1727,7 +1754,7 @@ function render(){
   let th='';
   for(let i=0;i<4;i++){
     const id=G.tray[i];
-    th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}${isHot(id)?' hot':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}${hotBadge(id)}</div>`:''}</div>`;
+    th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}${isBomb(id)?' bomb':''}${isHot(id)?' hot':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}${hotBadge(id)+bombBadge(id)}</div>`:''}</div>`;
   }
   tray.innerHTML=th;
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
@@ -1844,6 +1871,7 @@ function setupHot(level){
   save(); render();
 }
 function hotAfterMove(){
+  bombAfterMove();
   const H=G.hot; if(!H || H.done) return;
   const [a,b]=H.ids.map(byId);
   if(a.where==='gone' && b.where==='gone'){
@@ -2099,11 +2127,12 @@ function showEntry(){
   $('#eIcon').innerHTML=entryScene(G.tier, G)+`<span class="eBadge">${t.icon}</span>`; $('#eIcon').classList.add('scn'); $('#eName').textContent=t.name; $('#eLine').textContent=t.line;
   $('#eBoard').textContent=`${G.layout} · ${G.tiles.length} tiles${t.mult>1?` · ⭐ ×${t.mult} stars`:''}${G.challenge?' · ✨ ×1.5':''}`;
   const hid4 = G.tier===4 && !G.challenge && !G.gravity;
-  $('#eChal').style.display = (G.challenge || G.gravity || G.lightning || hid4) ? 'block' : 'none';
+  $('#eChal').style.display = (G.challenge || G.gravity || G.lightning || hid4 || G.bomb) ? 'block' : 'none';
   $('#eChal').innerHTML = G.lightning ? `<b>⚡ Lightning Round</b><br>Clear the board in <b>${fmt(G.lightning.limit)}</b>. Every second left is bonus stars. The clock starts when you tap Let's go!`
     : G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
     : hid4 ? '<b>💀 Face-down tiles</b><br>About a third of the tiles are hidden. Tap a free one to peek (2 at a time), and remember what you saw.'
     : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
+  if(G.bomb) $('#eChal').innerHTML = `<b>💣 Bomb tiles!</b><br>Clear the two bomb tiles within <b>${G.bomb.fuse} moves</b>, or they explode and you lose the level.`+(G.challenge||hid4?'<br><br>'+$('#eChal').innerHTML:'');
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
   o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
   o.classList.add('open','play','t'+G.tier);
@@ -3379,7 +3408,7 @@ let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
-function funLine(r){ return [r.lost?'💔 Lost':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+function funLine(r){ return [r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false;
 async function funSync(){
@@ -3443,6 +3472,77 @@ function openFunTrack(){
 }
 $('#funBtn').addEventListener('click', openFunTrack);
 
+/* ---------- Bomb tiles ----------
+   On about 1 in 3 TRICKY-or-harder levels (tray mode, not gravity or the Daily Challenge), one pair is a bomb with a
+   fuse counted in moves. Clear both before it runs out or it explodes and the level is lost. It's always fair: at
+   deal time the solver finds a full winning line, the bomb is a pair that line clears early, and the fuse is that
+   many moves plus a little slack, so there's always a way to defuse it and still win. */
+const BOMB_SLACK=[0,0,4,3,2];
+const isBomb = id => !!(G && G.bomb && !G.bomb.done && G.bomb.ids.includes(id));
+const BOMB_ICON=`<svg viewBox="0 0 34 34"><path d="M21 9 Q25 2 31 4" stroke="#8d6e63" stroke-width="2.4" fill="none" stroke-linecap="round"/><g class="bspark"><circle cx="31" cy="4" r="3.4" fill="#ffeb3b"/><path d="M31 -1 V9 M26 4 H36 M27.5 0.5 L34.5 7.5 M34.5 0.5 L27.5 7.5" stroke="#ff9800" stroke-width="1.4"/></g><rect x="17" y="8" width="8" height="6" rx="1.5" fill="#455a64" transform="rotate(35 21 11)"/><circle cx="15" cy="20" r="12" fill="#212121"/><ellipse cx="10.5" cy="15" rx="3.6" ry="2.2" fill="#fff" opacity=".35" transform="rotate(-35 10.5 15)"/></svg>`;
+const bombBadge = id => isBomb(id) ? `<span class="bombBadge${G.bomb.left<=3?' urgent':''}">${BOMB_ICON}<b>${G.bomb.left}</b></span>` : '';
+const SOOT=`<g opacity=".55" fill="#3a3a3a"><ellipse cx="72" cy="96" rx="7" ry="5"/><ellipse cx="128" cy="116" rx="6" ry="4"/><ellipse cx="100" cy="88" rx="5" ry="3"/></g><g class="psmoke" fill="#9e9e9e" opacity=".7"><circle cx="122" cy="40" r="8"/><circle cx="132" cy="30" r="6"/><circle cx="140" cy="20" r="4"/></g>`;
+function setupBomb(level){
+  G.bomb=null;
+  if(!settings.tray || G.tier==null || G.tier<2 || G.gravity || G.daily || hashStr('bomb-'+level)%3) return false;
+  const line=solveFrom(60000, true); if(!line || !line.length) return false;
+  // Replay the winning line to see which pairs it clears, and on which move.
+  const tray=[], key=id=>keyOf(G.tiles[id].face); let best=null;
+  line.forEach((id,i)=>{
+    const m=tray.findIndex(j=>key(j)===key(id));
+    if(m<0){ tray.push(id); return }
+    const a=tray.splice(m,1)[0], mv=i+1, ta=G.tiles[a], tb=G.tiles[id];
+    if(mv>=5 && mv<=14 && !ta.hidden && !tb.hidden && ta.ub==null && tb.ub==null && (!best || Math.abs(mv-9)<Math.abs(best.mv-9))) best={ids:[a,id], mv};
+  });
+  if(!best) return false;
+  const fuse=best.mv+BOMB_SLACK[G.tier];
+  G.bomb={ids:best.ids, left:fuse, fuse, done:false, defused:false};
+  save(); render(); return true;
+}
+function bombAfterMove(){
+  const B=G.bomb; if(!B || B.done || autoRunning) return;
+  const [a,b]=B.ids.map(byId);
+  if(a.where==='gone' && b.where==='gone'){
+    B.done=true; B.defused=true; const bonus=100*(G.tier||1); stats.stars+=bonus; stats.bombsDefused=(stats.bombsDefused||0)+1; saveStats();
+    setTimeout(()=>{ praise('Bomb defused! ✂️'); tone(880,0.1,'triangle',0.1); tone(1320,0.22,'sine',0.1,0.1); toast(`💣 Defused with ${B.left} move${B.left===1?'':'s'} to spare! +${bonus} ⭐`) }, FLY_MS);
+    return;
+  }
+  B.left--;
+  if(B.left<=0){ B.done=true; busy=true; save(); setTimeout(bombExplode, FLY_MS+150); return }
+  if(B.left<=3){ tone(1700,0.05,'square',0.05); buzz(25) }
+}
+function boomSound(){
+  if(!settings.sound) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime, len=Math.floor(actx.sampleRate*1.3), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+    src.buffer=buf; f.type='lowpass'; f.frequency.setValueAtTime(2200,t); f.frequency.exponentialRampToValueAtTime(110,t+1.1); g.gain.value=.8;
+    src.connect(f).connect(g).connect(actx.destination); src.start(t);
+    const o=actx.createOscillator(), og=actx.createGain(); o.frequency.setValueAtTime(95,t); o.frequency.exponentialRampToValueAtTime(28,t+.9);
+    og.gain.setValueAtTime(.7,t); og.gain.exponentialRampToValueAtTime(.001,t+1); o.connect(og).connect(actx.destination); o.start(t); o.stop(t+1.05);
+  }catch(e){}
+}
+function bombExplode(){
+  busy=true; clearHint();
+  const rects=G.bomb.ids.map(id=>anyEl(id)).filter(Boolean).map(e=>e.getBoundingClientRect());
+  boomSound(); buzz([220,60,320]);
+  document.body.classList.add('kaboom');
+  const fl=document.createElement('div'); fl.className='boomFlash'; document.body.appendChild(fl);
+  const extras=[fl];
+  rects.forEach((r,i)=>{ const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    [['fireball',0],['smokeRing',180],['fireball f2',90]].forEach(([c,delay])=>{ const e=document.createElement('div'); e.className=c; e.style.left=cx+'px'; e.style.top=cy+'px'; e.style.animationDelay=(delay+i*120)+'ms'; document.body.appendChild(e); extras.push(e) });
+    explode(r); explode(r) });
+  // Everything else gets blown outward.
+  const c=rects[0], cx=c?c.left+c.width/2:innerWidth/2, cy=c?c.top+c.height/2:innerHeight/2;
+  document.querySelectorAll('#board .tile, #tray .tile').forEach(e=>{
+    const r=e.getBoundingClientRect(), dx=r.left+r.width/2-cx, dy=r.top+r.height/2-cy, dist=Math.hypot(dx,dy)||1, f=Math.min(1, 220/dist);
+    e.style.transition='transform .9s cubic-bezier(.15,.85,.3,1), opacity 1s'; e.style.transform=`translate(${(dx/dist*140*f).toFixed(0)}px,${(dy/dist*140*f-50*f).toFixed(0)}px) rotate(${((Math.random()-.5)*110*f).toFixed(0)}deg)`; e.style.opacity='.8';
+  });
+  setTimeout(()=>{ document.body.classList.remove('kaboom'); extras.forEach(e=>e.remove()); busy=false; showLoss('bomb') }, 1600);
+}
+
 /* ---------- Losing (TRICKY and harder) ----------
    On a hard level, a full tray with no Undos left is a loss: sad Waddles, then a pep talk, then Try again. */
 const LOSE_HARD_TIER=2;
@@ -3453,11 +3553,13 @@ function trayFull(){
   if((G.tier||0)>=LOSE_HARD_TIER && boostCount('undo')===0) return showLoss();
   boostBadges(); open('#full');
 }
-function showLoss(){
-  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
+function showLoss(kind){
+  const bomb=kind==='bomb';
+  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
-  $('#losePeng').innerHTML=pengSVG(w, ' sad'+pengCls(), {head:TEAR});
-  $('#loseSay').textContent=hasP ? "Oh no, and we're out of power-ups! Better try again." : 'Oh no! Out of moves. Better try again.';
+  $('#loseTitle').textContent = bomb ? 'KABOOM! 💥' : 'Level lost';
+  $('#losePeng').innerHTML=pengSVG(w, ' sad'+pengCls(), {head: bomb ? SOOT : TEAR});
+  $('#loseSay').textContent = bomb ? 'Oh no, the bomb went off! Better try again.' : hasP ? "Oh no, and we're out of power-ups! Better try again." : 'Oh no! Out of moves. Better try again.';
   $('#loseSay').classList.remove('pep'); closeAll(); open('#lose');
   [392,370,349].forEach((f,i)=>tone(f,0.32,'triangle',0.1,i*0.3)); tone(311,0.8,'triangle',0.1,0.9); buzz([60,80,120]);
   clearTimeout(loseT); loseT=setTimeout(()=>{ if(!$('#lose').classList.contains('open')) return;
@@ -3538,7 +3640,7 @@ function hint(){
 }
 // Look-ahead for Hint: depth-first search from the current position (board + tray), matches first,
 // remembering dead ends. Returns the first move of a winning line, or null if none was found in time.
-function solveFrom(maxNodes=40000){
+function solveFrom(maxNodes=40000, full=false){
   const tiles=G.tiles, ids=tiles.filter(t=>t.where==='board').map(t=>t.id);
   const key=(onB,tray)=>onB.slice().sort((a,b)=>a-b).join(',')+'|'+tray.map(i=>tiles[i].face).sort().join(',');
   const dead=new Set(); let nodes=0;
@@ -3563,6 +3665,7 @@ function solveFrom(maxNodes=40000){
     dead.add(k); return null;
   };
   const line=rec(ids, G.tray.slice());
+  if(full) return line;
   return line && line.length ? tiles[line[0]] : null;
 }
 // The free tile whose partner is closest to coming free (fewest tiles on top of or beside it).
