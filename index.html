@@ -879,7 +879,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.31';
+const APP_VERSION = '2026.11.30.32';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2418,7 +2418,8 @@ function openDaily(){
 /* ---------- Penguin closet ----------
    An original penguin she dresses up with stars. Art is drawn in a 200 x 240 box: the head's top is near
    y 60, eyes at y 104, neck at y 132, belly 110 to 215, and the right flipper near x 160. */
-const PSLOTS=[['hat','Hats','🎩'],['eyes','Glasses','👓'],['neck','Neck','🧣'],['hold','Hold','☕'],['body','Outfits','👕'],['bg','Places','🏞️']];
+function itemLabel(it){ return it.proper ? it.name : it.name.toLowerCase() }
+const PSLOTS=[['hat','Hats','🎩'],['eyes','Glasses','👓'],['neck','Neck','🧣'],['hold','Hold','☕'],['body','Outfits','👕'],['feet','Shoes','👢'],['bg','Places','🏞️']];
 const flowerDot=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r*.7).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r*.7).toFixed(1)}" r="${r*.55}" fill="${c}"/>`).join('')}<circle r="${r*.4}" fill="#ffe27a"/></g>`;
 const ITEMS=[
   // places (backgrounds)
@@ -2471,6 +2472,17 @@ const ITEMS=[
   {id:'boba', slot:'hold', name:'Bubble Tea', price:900, say:'Boba! The best kind of tea.', svg:`<path d="M146 140 L178 140 L172 194 L152 194Z" fill="rgba(255,255,255,.75)" stroke="#bbb" stroke-width="1.5"/><path d="M148 152 L176 152 L172 194 L152 194Z" fill="#d7b48a"/><ellipse cx="162" cy="140" rx="17" ry="5" fill="#f8bbd0" stroke="#bbb"/>`+[[155,186],[162,188],[169,185],[158,180],[166,179]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#3e2723"/>`).join('')+`<path d="M166 142 L176 112" stroke="#e91e63" stroke-width="6" stroke-linecap="round"/>`},
   {id:'fishing', slot:'hold', name:'Fishing Rod', price:1600, say:"Gone fishin'. Back in five.", svg:`<path d="M154 186 L196 76" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="172" r="6" fill="#555"/><path d="M196 76 Q200 110 192 132" stroke="#999" stroke-width="1.2" fill="none"/><g transform="translate(192 140)"><ellipse rx="11" ry="6" fill="#4fc3f7"/><path d="M9 0 l8 -6 l0 12Z" fill="#4fc3f7"/><circle cx="-5" cy="-1" r="1.6" fill="#222"/></g>`},
   {id:'santorini', slot:'bg', name:'Greek Island', price:3000, say:'Opa! Lukas would love this view.', svg:`<rect width="200" height="240" fill="#a9dcff"/><circle cx="160" cy="44" r="18" fill="#fff3b0"/><rect y="150" width="200" height="90" fill="#2a7fc4"/><path d="M0 160 q12 -5 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><path d="M0 150 L0 96 Q40 80 70 104 L70 150Z" fill="#f4efe6"/><rect x="10" y="108" width="22" height="20" fill="#fff"/><path d="M8 108 Q21 92 34 108Z" fill="#1565c0"/><rect x="40" y="116" width="24" height="18" fill="#fff"/><rect x="48" y="122" width="6" height="12" fill="#1565c0"/><path d="M200 150 L200 100 Q170 90 150 110 L150 150Z" fill="#f4efe6"/><rect x="160" y="112" width="26" height="22" fill="#fff"/><path d="M158 112 Q173 94 188 112Z" fill="#1565c0"/>`},
+  // Shoes (drawn for the left foot; the right one is mirrored).
+  {id:'owenboots', slot:'feet', name:"Owen's Boots", proper:true, price:1500, say:"Yeehaw! Boots just like Owen's.", svg:`<path d="M68 188 L90 188 L89 212 Q90 221 84 223 L57 223 Q51 222 53 217 Q58 213 68 212Z" fill="#8d5a2b" stroke="#5d3a17" stroke-width="1.6"/><path d="M68 188 L73 195 L79 189 L85 195 L90 188Z" fill="#6d4420"/><path d="M72 199 q8 5 15 0 M72 205 q8 5 15 0" stroke="#e0b27a" stroke-width="1.6" fill="none"/><path d="M60 218 q8 -2 14 -4" stroke="#e0b27a" stroke-width="1.4" fill="none"/><rect x="80" y="221" width="10" height="5" rx="1" fill="#4e2e12"/>`},
+  {id:'joeyboots', slot:'feet', name:"Joey's Boots", proper:true, price:1500, say:'So soft and so pink. Joey has the best taste. 💕', svg:`<path d="M67 190 L90 190 L90 214 Q90 223 82 224 L61 224 Q53 223 55 216 Q59 212 67 211Z" fill="#f8bbd0" stroke="#e48aab" stroke-width="1.6"/><rect x="64" y="184" width="29" height="10" rx="5" fill="#fce4ec" stroke="#e48aab" stroke-width="1.4"/>`+[[72,200],[84,203],[76,212],[64,218],[86,215],[70,206]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#ef8fb0"/>`).join('')+`<path d="M78 206 q-3 -4 0 -5 q3 1 0 5 q-3 -4 0 -5" fill="#ec407a"/><path d="M78 207 c-4 -3 -4 -7 0 -5 c4 -2 4 2 0 5Z" fill="#ec407a"/>`},
+  {id:'sneakers', slot:'feet', name:'Running Shoes', price:1200, say:'Fast shoes for fast levels. Treadmill, here I come!', svg:`<path d="M58 223 Q54 214 65 210 L85 207 Q92 209 92 216 L92 223Z" fill="#fff" stroke="#9e9e9e" stroke-width="1.4"/><path d="M58 223 H92" stroke="#ff6a13" stroke-width="3.5"/><path d="M71 210 l3 4 M77 209 l3 4" stroke="#ff6a13" stroke-width="1.6"/><path d="M84 214 q-9 5 -17 2" stroke="#42a5f5" stroke-width="2.6" fill="none"/>`},
+  {id:'rainboots', slot:'feet', name:'Rain Boots', price:1000, say:'Puddle-jumping time! Splash!', svg:`<path d="M68 190 L90 190 L90 214 Q90 223 82 224 L60 224 Q53 222 56 216 Q61 213 68 212Z" fill="#fdd835" stroke="#c9a400" stroke-width="1.6"/><rect x="66" y="187" width="26" height="6" rx="3" fill="#f9a825"/><path d="M60 221 H90" stroke="#c9a400" stroke-width="2"/>`},
+  // City backgrounds.
+  {id:'paris', slot:'bg', name:'Paris', proper:true, price:3500, say:'Ooh la la! Croissant, anyone? 🥐', svg:`<defs><linearGradient id="bgParis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc6d3"/><stop offset="1" stop-color="#fff1e0"/></linearGradient></defs><rect width="200" height="240" fill="url(#bgParis)"/><circle cx="162" cy="40" r="15" fill="#fff8dc"/><rect x="138" y="128" width="62" height="82" fill="#efe3cf"/><path d="M134 130 L144 112 L200 112 L200 130Z" fill="#8a94a6"/>`+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${146+c*18}" y="${140+r*22}" width="9" height="13" fill="#9fb3c8"/>`).join('')).join('')+`<path d="M44 14 L48 14 L50 32 L56 86 L68 146 L84 208 L70 208 Q58 184 46 184 Q34 184 22 208 L8 208 L24 146 L36 86 L42 32Z" fill="#5d4a3a"/><rect x="33" y="84" width="26" height="5" fill="#46372b"/><rect x="21" y="144" width="50" height="6" fill="#46372b"/><path d="M40 92 L52 140 M52 92 L40 140 M30 152 L62 204 M62 152 L30 204" stroke="#8a7360" stroke-width="1.2"/><rect y="208" width="200" height="32" fill="#d8c8b0"/><path d="M0 220 H200 M0 232 H200" stroke="#c4b296" stroke-width="1.5"/>`},
+  {id:'london', slot:'bg', name:'London', proper:true, price:3500, say:'Fancy a cuppa? Cheerio! ☕', svg:`<defs><linearGradient id="bgLondon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c9da"/><stop offset="1" stop-color="#eef2f6"/></linearGradient></defs><rect width="200" height="240" fill="url(#bgLondon)"/><path d="M20 40 q10 -8 22 -2 q10 -8 20 2Z" fill="#fff" opacity=".8"/><rect x="156" y="62" width="30" height="148" fill="#c9a66b"/><path d="M162 110 V200 M170 110 V200 M178 110 V200" stroke="#a88650" stroke-width="2"/><rect x="158" y="42" width="26" height="22" fill="#b8935a"/><path d="M156 42 L171 6 L186 42Z" fill="#6d5530"/><circle cx="171" cy="86" r="11" fill="#fffbe6" stroke="#6d5530" stroke-width="2.5"/><path d="M171 86 V79 M171 86 L176 89" stroke="#333" stroke-width="1.8" stroke-linecap="round"/><rect x="12" y="136" width="32" height="74" rx="4" fill="#d32f2f"/><path d="M12 140 Q28 128 44 140" fill="#d32f2f"/><rect x="15" y="144" width="26" height="5" fill="#222"/><rect x="17" y="153" width="22" height="34" fill="#e3f2fd"/><path d="M17 164 H39 M17 175 H39 M24 153 V187 M32 153 V187" stroke="#d32f2f" stroke-width="2"/><rect y="208" width="200" height="32" fill="#9e9e9e"/><path d="M0 214 H200" stroke="#bdbdbd" stroke-width="3"/>`},
+  {id:'berlin', slot:'bg', name:'Berlin', proper:true, price:3500, say:'Guten Tag! One pretzel, bitte. 🥨', svg:`<defs><linearGradient id="bgBerlin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8ff"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient></defs><rect width="200" height="240" fill="url(#bgBerlin)"/><path d="M175 16 V58" stroke="#e53935" stroke-width="3" stroke-dasharray="4 4"/><rect x="172" y="58" width="6" height="152" fill="#b0bec5"/><circle cx="175" cy="72" r="13" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/><rect x="162" y="70" width="26" height="4" fill="#90a4ae"/><path d="M70 104 l6 -8 h10 l6 8Z" fill="#5f8d6e"/><rect x="0" y="134" width="160" height="74" fill="#9c8758"/><rect x="0" y="106" width="160" height="22" fill="#e6d3a3"/><rect x="0" y="128" width="160" height="6" fill="#cdb882"/>`+[4,28,52,76,100,124,148].map(x=>`<rect x="${x}" y="134" width="9" height="74" fill="#efdfb2"/>`).join('')+`<rect y="208" width="200" height="32" fill="#cfcfcf"/>`},
+  {id:'dublin', slot:'bg', name:'Dublin', proper:true, price:3500, say:'Top of the morning to ya! ☘️', svg:`<rect width="200" height="240" fill="#9c4a3a"/><rect width="200" height="36" fill="#cfd8dc"/>`+Array.from({length:18},(_,i)=>`<path d="M0 ${44+i*10} H200" stroke="#80392c" stroke-width="1.4"/>`).join('')+[[10,'#2e7d32'],[146,'#c62828']].map(([x,c])=>`<rect x="${x}" y="94" width="46" height="116" fill="#f5f0e6"/><path d="M${x+4} 120 A19 19 0 0 1 ${x+42} 120Z" fill="#fffde7" stroke="#bdbdbd"/><path d="M${x+23} 120 L${x+23} 102 M${x+23} 120 L${x+11} 108 M${x+23} 120 L${x+35} 108" stroke="#bdbdbd" stroke-width="1.5"/><rect x="${x+6}" y="120" width="34" height="90" fill="${c}"/><rect x="${x+10}" y="126" width="11" height="34" rx="2" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="${x+25}" y="126" width="11" height="34" rx="2" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x+23}" cy="166" r="3.5" fill="#f6c445"/>`).join('')+`<rect y="210" width="200" height="30" fill="#bdbdbd"/><path d="M0 218 H200" stroke="#9e9e9e" stroke-width="2"/><g transform="translate(100 26)" fill="#43a047"><circle cx="-5" cy="-3" r="5"/><circle cx="5" cy="-3" r="5"/><circle cx="0" cy="-10" r="5"/><path d="M0 -3 V8" stroke="#2e7d32" stroke-width="2"/></g>`},
+  {id:'hamburg', slot:'bg', name:'Christmas in Hamburg', proper:true, price:4000, say:'Frohe Weihnachten! Glühwein for everyone! 🎄', svg:`<defs><linearGradient id="bgHamburg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3a"/><stop offset="1" stop-color="#2b4170"/></linearGradient></defs><rect width="200" height="240" fill="url(#bgHamburg)"/><rect x="150" y="62" width="22" height="124" fill="#3e4a5e"/><path d="M148 62 L161 18 L174 62Z" fill="#3e8f7a"/><circle cx="161" cy="80" r="5" fill="#ffe082"/><rect x="155" y="96" width="4" height="8" fill="#ffe082" opacity=".7"/><rect x="164" y="96" width="4" height="8" fill="#ffe082" opacity=".7"/><path d="M0 26 Q100 66 200 26" stroke="#555" stroke-width="1.5" fill="none"/>`+Array.from({length:11},(_,i)=>{ const t=(i+.5)/11, x=200*t, y=26+40*4*t*(1-t)*1; return `<circle cx="${x.toFixed(0)}" cy="${(y+3).toFixed(0)}" r="3" fill="${['#ff5252','#ffd740','#69f0ae','#40c4ff'][i%4]}"/>` }).join('')+`<path d="M40 56 L12 104 L28 104 L6 148 L26 148 L2 196 L78 196 L54 148 L74 148 L52 104 L68 104Z" fill="#1b5e20"/><path d="M40 46 l3 7 l7 0 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 l7 0Z" fill="#ffd740"/>`+[[34,90],[48,98],[26,128],[54,132],[40,120],[20,170],[44,160],[64,176],[32,182]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="${['#ff5252','#ffd740','#40c4ff'][i%3]}"/>`).join('')+`<rect x="34" y="196" width="12" height="12" fill="#5d4037"/>`+[[0,'#c62828'],[150,'#c62828']].map(([x,c])=>`<rect x="${x}" y="182" width="50" height="30" fill="#8d6e63"/><path d="M${x-4} 184 L${x+25} 168 L${x+54} 184Z" fill="${c}"/><path d="M${x+5} 181 L${x+25} 170 M${x+45} 181 L${x+25} 170" stroke="#fff" stroke-width="3"/><rect x="${x+8}" y="190" width="34" height="12" fill="#ffcc80"/>`).join('')+`<rect y="210" width="200" height="30" fill="#eef3f8"/>`+Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%200}" cy="${(i*41)%200}" r="${1+(i%3)*.6}" fill="#fff" opacity=".85"/>`).join('')},
 ];
 const itemById = id => ITEMS.find(i=>i.id===id);
 // Notes from Waddles, shown in place of Lukas's note on about 1 in 3 wins once he's adopted.
@@ -2494,7 +2506,7 @@ const WADDLES_NOTES=[
 function waddlesNote(level){
   const on=Object.values(P().wear).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
   let pool=WADDLES_NOTES.filter(t=>!t.includes('{item}') || on.length);
-  return pick(pool).replace('{item}', on.length ? pick(on).name.toLowerCase() : '').replace('{level}', num(level));
+  return pick(pool).replace('{item}', on.length ? itemLabel(pick(on)) : '').replace('{level}', num(level));
 }
 const PENG_LINES=["You've got this, Beth! 💪",'I love my {item}!','Do you like my {item}?','One more level? 🥺',"You're so good at this!",'I choose you! 💛','Waddle waddle 🐧',"Is it 4 o'clock yet?","How's your book going?",'You look great today!','Proud of you!','*happy flapping*'];
 // Waddles is drawn in parts so each can move: feet, body, flippers (the held item moves with the right one),
@@ -2506,8 +2518,9 @@ function pengSVG(wear, extra='', o={}){
   const bl=(3+Math.random()*3.5).toFixed(2), bd=(Math.random()*4).toFixed(2), b2=Math.random()<.35?' b2':'';
   return `<svg class="peng${hold?' holding':''}${b2}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" style="--blink:${bl}s;--bd:-${bd}s">${o.noBg?'':L('bg')}<ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
   <g class="pbody">
-   <g class="pfootL"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M66 219 l-3 3 M78 221 v3.5 M90 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M110 219 l-3 3 M122 221 v3.5 M134 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g>
+   ${wear.feet ? '' : `<g class="pfootL"><ellipse cx="78" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M66 219 l-3 3 M78 221 v3.5 M90 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="17" ry="7" fill="#f5a623"/><path d="M110 219 l-3 3 M122 221 v3.5 M134 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g>`}
    <g class="ptorso"><ellipse cx="100" cy="140" rx="64" ry="80" fill="#2c3440"/><ellipse cx="100" cy="158" rx="46" ry="56" fill="#fbf7ee"/><path d="M76 120 q24 10 48 0" stroke="#e9e2d2" stroke-width="2" fill="none" opacity=".7"/>${L('body')}</g>
+   ${wear.feet ? `<g class="pfootL">${L('feet')}</g><g class="pfootR"><g transform="matrix(-1 0 0 1 200 0)">${L('feet')}</g></g>` : ''}
    <g class="pflipL"><ellipse cx="40" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(18 40 150)"/>${o.flipL||''}</g>
    ${L('neck')}
    <g class="phead">
@@ -2587,12 +2600,12 @@ function buyItem(it){
   stats.stars-=it.price; P().owned.push(it.id); P().wear[it.slot]=it.id; tryOn=null; moodUp(15);
   const fresh=checkTrophies(); saveStats(); renderCloset(); render();
   const pe=$('#cPeng svg'); if(pe) pe.classList.add('happy');
-  confetti(50); sfx.win(); pengSay(it.say || pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${it.name.toLowerCase()} ever!`]));
+  confetti(50); sfx.win(); pengSay(it.say || pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${itemLabel(it)} ever!`]));
   fresh.forEach(t=>setTimeout(()=>toast(`${t.icon} Trophy: ${t.name}`), 1200));
 }
 function pengSay(txt){
   const on=Object.values(P().wear).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
-  if(txt.includes('{item}')) txt = on.length ? txt.replace('{item}', pick(on).name.toLowerCase()) : "You're the best, Beth!";
+  if(txt.includes('{item}')) txt = on.length ? txt.replace('{item}', itemLabel(pick(on))) : "You're the best, Beth!";
   const b=$('#cBubble'); b.textContent=txt; b.classList.add('show');
   clearTimeout(bubbleT); bubbleT=setTimeout(()=>b.classList.remove('show'), 2600);
 }
@@ -2600,7 +2613,7 @@ $('#cTabs').addEventListener('click', e=>{ const b=e.target.closest('.cTab'); if
 $('#cGrid').addEventListener('click', e=>{
   const b=e.target.closest('.cItem'); if(!b) return; const it=itemById(b.dataset.id), pg=P();
   if(pg.owned.includes(it.id)){ pg.wear[it.slot] = pg.wear[it.slot]===it.id ? null : it.id; tryOn=null; checkTrophies(); saveStats(); render();
-    if(pg.wear[it.slot]) pengSay(it.say || pick(['Ooh, this one!','Looking good!',`Do you like my ${it.name.toLowerCase()}?`])) }
+    if(pg.wear[it.slot]) pengSay(it.say || pick(['Ooh, this one!','Looking good!',`Do you like my ${itemLabel(it)}?`])) }
   else { tryOn = tryOn===it.id ? null : it.id; if(tryOn && it.say) pengSay(it.say) }
   renderCloset(); tone(880,0.05,'triangle',0.06);
 });
@@ -3098,13 +3111,13 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) musicSto
 // Picture album: every win uncovers one piece of a 9-piece picture. Her tattoos (and Lukas's ship) come first, then Waddles portraits.
 const ALBUM_PIECES=9, ALBUM_STARS=1000;
 const ALBUM_TATTOOS=[[5,'The Kangaroos'],[7,'The Greek Ship'],[3,'The Daisies'],[8,'The Butterflies'],[4,'The Bicycle'],[1,'The Tulips'],[2,'The Bluebonnets'],[6,'The Rose']];
-const ALBUM_BGS=['garden','beach','snow','night','cozy'];
+const ALBUM_BGS=['garden','beach','snow','night','cozy','paris','london','berlin','dublin','hamburg'];
 function albumPic(i){
   if(i<ALBUM_TATTOOS.length){ const [f,name]=ALBUM_TATTOOS[i]; return {name, tattoo:true, lukas:f===7, svg:faceSVG('F'+f)} }
   const r=mulberry32(hashStr('album-'+i)), slot=s=>{ const ids=ITEMS.filter(it=>it.slot===s && !it.holiday).map(it=>it.id); return ids.length ? ids[Math.floor(r()*ids.length)] : null };
   const bg=ALBUM_BGS[(i-ALBUM_TATTOOS.length)%ALBUM_BGS.length], wear={bg, hat:slot('hat')};
   if(r()<0.6) wear.neck=slot('neck'); if(r()<0.4) wear.eyes=slot('eyes'); if(r()<0.5) wear.hold=slot('hold');
-  const who=(stats.penguin && stats.penguin.name) || 'Waddles', where={garden:'in the Garden',beach:'at the Beach',snow:'on a Snowy Day',night:'under the Stars',cozy:'All Cozy'}[bg]||'';
+  const who=(stats.penguin && stats.penguin.name) || 'Waddles', where={garden:'in the Garden',beach:'at the Beach',snow:'on a Snowy Day',night:'under the Stars',cozy:'All Cozy',paris:'in Paris',london:'in London',berlin:'in Berlin',dublin:'in Dublin',hamburg:'at Christmas in Hamburg'}[bg]||'';
   return {name:`${who} ${where}`, svg:pengSVG(wear, ' happy')};
 }
 function albumOrder(i){ const r=mulberry32(hashStr('apiece-'+i)), a=[...Array(ALBUM_PIECES).keys()]; for(let k=a.length-1;k>0;k--){ const j=Math.floor(r()*(k+1)); [a[k],a[j]]=[a[j],a[k]] } return a }
@@ -3334,7 +3347,7 @@ function pengCheer(){
 // The home page: Waddles, a hello, and the big Mahjong! button.
 let homeUp=false;
 function fillItem(txt){ const on=Object.values((P()&&P().wear)||{}).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
-  return txt.includes('{item}') ? (on.length ? txt.replace('{item}', pick(on).name.toLowerCase()) : "You're the best, Beth!") : txt }
+  return txt.includes('{item}') ? (on.length ? txt.replace('{item}', itemLabel(pick(on))) : "You're the best, Beth!") : txt }
 function homeSay(first){
   let t;
   if(!adopted()) t=pick(['...peep? 🥚','*shuffles shyly*',`Adopt me in the Closet! ⭐ ${num(ADOPT_PRICE)}`]);
