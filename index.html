@@ -924,7 +924,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.38';
+const APP_VERSION = '2026.11.30.39';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2588,6 +2588,9 @@ const ITEMS=[
   {id:'peace', slot:'neck', name:'Peace Sign Necklace', price:1000, say:'Peace, love, and mahjong. ☮️', svg:`<path d="M66 126 Q100 160 134 126" stroke="#8d6e63" stroke-width="2.5" fill="none"/><circle cx="100" cy="158" r="11" fill="none" stroke="#c0c0c0" stroke-width="3"/><path d="M100 147 V169 M100 158 L92 166 M100 158 L108 166" stroke="#c0c0c0" stroke-width="3"/>`},
   {id:'hippieshades', slot:'eyes', name:'Round Hippie Shades', price:1300, say:'Far out. Everything looks like a sunset. 🌅', svg:`<circle cx="86" cy="104" r="11" fill="rgba(255,138,0,.55)" stroke="#d4a017" stroke-width="1.8"/><circle cx="114" cy="104" r="11" fill="rgba(255,138,0,.55)" stroke="#d4a017" stroke-width="1.8"/><path d="M97 103 Q100 100 103 103" stroke="#d4a017" stroke-width="1.8" fill="none"/><path d="M75 102 L64 99 M125 102 L136 99" stroke="#d4a017" stroke-width="1.5"/>`},
   {id:'ipa', slot:'hold', name:'A Crisp IPA', proper:true, price:1100, say:"A crisp IPA. It's hoppy hour! 🍺", svg:`<path d="M146 130 L180 130 L175 194 L151 194Z" fill="#f2b33d" stroke="#d39b2a" stroke-width="1.5" opacity=".95"/><path d="M144 132 q4 -9 11 -4 q4 -7 11 -2 q5 -6 11 0 q6 -2 5 6Z" fill="#fffdf5"/>`+[[156,170],[164,160],[168,180],[159,184],[171,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff8e1" opacity=".8"/>`).join('')+`<rect x="152" y="152" width="22" height="10" rx="2" fill="#2e7d32" opacity=".9"/><text x="163" y="159.5" font-size="5.5" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">IPA</text>`},
+  // Drinks.
+  {id:'barroco', slot:'hold', name:"Barroco's Margarita", proper:true, price:1800, say:"Barroco's marg in a schooner. This is the good stuff. 🍹", svg:`<path d="M156 196 h20" stroke="#cfe8ee" stroke-width="3.5" stroke-linecap="round"/><path d="M166 196 V172" stroke="#cfe8ee" stroke-width="3"/><path d="M144 104 L188 104 Q190 128 182 150 Q176 168 166 172 Q156 168 150 150 Q142 128 144 104Z" fill="rgba(225,245,250,.55)" stroke="#9fc7d2" stroke-width="1.5"/><path d="M146 116 L186 116 Q187 132 181 149 Q175 164 166 167 Q157 164 151 149 Q145 132 146 116Z" fill="#c6e27a" opacity=".92"/><path d="M144 104 L188 104" stroke="#f5f5f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="1.5 2.5"/><rect x="152" y="124" width="9" height="8" rx="1.5" fill="#f3fbff" opacity=".7"/><rect x="166" y="136" width="9" height="8" rx="1.5" fill="#f3fbff" opacity=".7"/><path d="M182 102 a10 10 0 0 1 14 -8 l-5 12Z" fill="#7cb342" stroke="#558b2f" stroke-width="1.2"/><path d="M185 101 l7 -5" stroke="#dcedc8" stroke-width="1"/><path d="M160 114 L170 88" stroke="#ef5350" stroke-width="3" stroke-linecap="round"/>`},
+  {id:'mimosa', slot:'hold', name:'Mimosa', price:1400, say:"Mimosa o'clock! It's brunch somewhere. 🥂", svg:`<path d="M156 198 h18" stroke="#d7eef4" stroke-width="3.5" stroke-linecap="round"/><path d="M165 198 V164" stroke="#d7eef4" stroke-width="2.5"/><path d="M157 100 L173 100 L171 158 Q165 166 159 158Z" fill="rgba(230,247,252,.55)" stroke="#a9cfd9" stroke-width="1.4"/><path d="M158 114 L172 114 L170.5 157 Q165 163 159.5 157Z" fill="#ffb74d"/><path d="M158 114 L172 114 L171.8 120 L158.2 120Z" fill="#ffe0b2"/>`+[[162,148],[167,138],[163,130],[168,152],[164,124]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#fff8e1" opacity=".9"/>`).join('')+`<path d="M164 100 a9 9 0 0 1 16 4 l-4 3 a6 6 0 0 0 -9 -4Z" fill="#ff9800" stroke="#e65100" stroke-width="1"/><path d="M168 101 l6 4 M171 99 l3 6" stroke="#ffe0b2" stroke-width=".9"/>`},
 ];
 const itemById = id => ITEMS.find(i=>i.id===id);
 // Notes from Waddles, shown in place of Lukas's note on about 1 in 3 wins once he's adopted.
@@ -3474,7 +3477,7 @@ function pengFace(svg, f, ms=2600){
 }
 const ITEM_LOVES=['chicken','coffee','coffeeperfect','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
   'ipa','boxwine','mombun','broadway','playbill','witchhat','bubblewand','elle','tiedye','flagstaff','courtroom','lcsw','crown','cloudslides','airpods','peace','nau','uta',
-  'homes','gavel','marg','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades'];
+  'homes','gavel','marg','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades','barroco','mimosa'];
 const ITEM_MEH=['coffeecream','dsm5','rois','sallyport','piv','rainboots','reading','book','chef'];
 const ITEM_BLUSH=['boyshorts','tutu','bow'];
 function itemOpinion(it){ return it.angry ? 'mad' : ITEM_LOVES.includes(it.id) ? 'love' : ITEM_MEH.includes(it.id) ? 'meh' : ITEM_BLUSH.includes(it.id) ? 'blush' : 'like' }
