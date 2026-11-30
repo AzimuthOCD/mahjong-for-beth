@@ -213,7 +213,7 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .cPeng{position:absolute;inset:0;display:flex;justify-content:center;cursor:pointer}
 .cPeng svg{height:100%;width:auto}
 .cBubble{position:absolute;left:50%;top:10px;transform:translateX(-50%) scale(.6);z-index:2;background:#fff;color:var(--ink);font-weight:800;font-size:16px;padding:8px 14px;border-radius:16px;
-  box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;max-width:86%;text-align:center;pointer-events:none}
+  box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;width:max-content;max-width:92%;text-align:center;pointer-events:none;font-size:15px;line-height:1.25}
 .cBubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px;font-size:16px;font-weight:700;text-align:center}
 .cTabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
@@ -724,6 +724,17 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 .peng.angry .pfume{animation:fumePop .8s ease-in-out infinite alternate;transform-origin:147px 69px}
 @keyframes fume{0%,100%{transform:rotate(0)}20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.5deg)}}
 @keyframes fumePop{to{transform:scale(1.25)}}
+
+.pfx>g{display:none}
+.peng.f-love .fx-love,.peng.f-happy .fx-happy,.peng.f-meh .fx-meh,.peng.f-wow .fx-wow,.peng.f-worried .fx-worried,.peng.f-blush .fx-blush{display:inline}
+.peng.f-love .peyes,.peng.f-happy .peyes{visibility:hidden}
+.peng.f-love .fx-love{animation:heartBeat .55s ease-in-out infinite alternate;transform-origin:100px 105px}
+@keyframes heartBeat{to{transform:scale(1.1)}}
+.peng.f-love .pcheek,.peng.f-blush .pcheek{fill:#ff6f8f;opacity:1}
+.peng.f-wow .peyes{animation:none;transform:scale(1.18)}
+.peng.f-meh .phead{animation:none;transform:rotate(-4deg)}
+.peng.f-worried .peyes{animation:none;transform:scaleY(1.08)}
+.peng.f-blush .phead{animation:none;transform:rotate(6deg) translateY(2px)}
 </style>
 </head>
 <body>
@@ -913,7 +924,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.37';
+const APP_VERSION = '2026.11.30.38';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2121,7 +2132,7 @@ function win(){
   if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Open the Closet' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
   else { const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`) }
   $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
-  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy')}</span>`:'')+`“${note}”<small>Love, ${fromWaddles ? P().name+' 🐧' : 'Lukas'}</small>`;
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy f-love')}</span>`:'')+`“${note}”<small>Love, ${fromWaddles ? P().name+' 🐧' : 'Lukas'}</small>`;
   $('#winMsg').textContent = perfect ? 'You never tapped a locked tile, and every move counted!' : '';
   $('#winMsg').style.display = perfect ? '' : 'none';
   $('#sceneProg').innerHTML=sceneProgHTML(prevProg);
@@ -2640,7 +2651,7 @@ function pengSVG(wear, extra='', o={}){
     <circle cx="84" cy="106" r="22" fill="#fbf7ee"/><circle cx="116" cy="106" r="22" fill="#fbf7ee"/><ellipse cx="100" cy="122" rx="26" ry="14" fill="#fbf7ee"/>
     <g class="peyes"><circle cx="86" cy="104" r="7.5" fill="#222"/><circle cx="114" cy="104" r="7.5" fill="#222"/><g class="plook"><g class="ppupils"><circle cx="88.5" cy="101" r="2.6" fill="#fff"/><circle cx="116.5" cy="101" r="2.6" fill="#fff"/><circle cx="84.5" cy="107" r="1.1" fill="#fff" opacity=".6"/><circle cx="112.5" cy="107" r="1.1" fill="#fff" opacity=".6"/></g></g></g>
     <ellipse class="pcheek" cx="70" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/><ellipse class="pcheek" cx="130" cy="120" rx="7" ry="4.5" fill="#f8a5b5" opacity=".75"/>
-    <path class="pbeakL" d="M91.5 116.5 Q100 119.5 108.5 116.5 Q100 127 91.5 116.5Z" fill="#e08c14"/><path class="pbeakU" d="M91 116 Q100 111 109 116 Q100 120 91 116Z" fill="#f5a623"/>${angry?ANGRY_FACE:''}${eyes}${hat}${o.head||''}
+    <path class="pbeakL" d="M91.5 116.5 Q100 119.5 108.5 116.5 Q100 127 91.5 116.5Z" fill="#e08c14"/><path class="pbeakU" d="M91 116 Q100 111 109 116 Q100 120 91 116Z" fill="#f5a623"/><g class="pfx"><g class="fx-love"><path d="M86 112 L77.5 103.5 A4.8 4.8 0 0 1 86 97.5 A4.8 4.8 0 0 1 94.5 103.5Z M114 112 L105.5 103.5 A4.8 4.8 0 0 1 114 97.5 A4.8 4.8 0 0 1 122.5 103.5Z" fill="#e53935"/><path d="M81 101 l2 -1.5 M109 101 l2 -1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g><g class="fx-happy"><path d="M79 106 Q86 97 93 106 M107 106 Q114 97 121 106" stroke="#222" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><g class="fx-meh"><path d="M77.5 104 a8.5 8.5 0 0 1 17 0Z M105.5 104 a8.5 8.5 0 0 1 17 0Z" fill="#fbf7ee"/><path d="M77 104 H95 M105 104 H123" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M75 93 L94 95 M106 95 L125 93" stroke="#222" stroke-width="2.6" stroke-linecap="round"/></g><g class="fx-wow"><ellipse cx="100" cy="121" rx="5" ry="6.5" fill="#6d3400"/><path d="M77 95 Q86 90 95 94 M105 94 Q114 90 123 95" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g class="fx-worried"><path d="M76 97 L94 92 M124 97 L106 92" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M134 90 q-4 6 0 8 q4 -2 0 -8Z" fill="#7fd3ff"/></g><g class="fx-blush"><path d="M63 119 l4 -5 M68 120 l4 -5 M73 120 l4 -5 M123 120 l4 -5 M128 120 l4 -5 M133 119 l4 -5" stroke="#e05570" stroke-width="1.6" stroke-linecap="round"/></g></g>${angry?ANGRY_FACE:''}${eyes}${hat}${o.head||''}
    </g>
    <g class="pflipR"><ellipse cx="160" cy="150" rx="12" ry="34" fill="#2c3440" transform="rotate(-18 160 150)"/>${hold}</g>
   </g></svg>`;
@@ -2699,7 +2710,7 @@ function renderCloset(){
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
   $('#cGrid').innerHTML=shopItems(cTab).map(i=>{
     const own=pg.owned.includes(i.id), on=pg.wear[i.slot]===i.id, w={}; w[i.slot]=i.id;
-    return `<button class="cItem${own?' owned':''}${on?' wearing':''}${tryOn===i.id?' trying':''}${!own&&i.price>stats.stars?' poor':''}" data-id="${i.id}">${pengSVG(w)}<b>${i.name}</b><span class="pr">${on?'Wearing':own?'Owned':'⭐ '+num(i.price)}</span></button>`;
+    return `<button class="cItem${own?' owned':''}${on?' wearing':''}${tryOn===i.id?' trying':''}${!own&&i.price>stats.stars?' poor':''}" data-id="${i.id}">${pengSVG(w, itemFaceCls(i))}<b>${i.name}</b><span class="pr">${on?'Wearing':own?'Owned':'⭐ '+num(i.price)}</span></button>`;
   }).join('');
   const a=$('#cAction');
   if(tryOn){ const it=itemById(tryOn), ok=stats.stars>=it.price;
@@ -2713,7 +2724,7 @@ function buyItem(it){
   stats.stars-=it.price; P().owned.push(it.id); P().wear[it.slot]=it.id; tryOn=null; moodUp(15);
   const fresh=checkTrophies(); saveStats(); renderCloset(); render();
   const pe=$('#cPeng svg'); if(pe) pe.classList.add('happy');
-  confetti(50); sfx.win(); pengSay(it.say || pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${itemLabel(it)} ever!`]));
+  confetti(50); sfx.win(); setTimeout(()=>itemReact(it), 30); pengSay(it.say || pick(['I LOVE it! Thank you!! 💛','So fancy! 🐧',`Best ${itemLabel(it)} ever!`]));
   fresh.forEach(t=>setTimeout(()=>toast(`${t.icon} Trophy: ${t.name}`), 1200));
 }
 function pengSay(txt){
@@ -2727,8 +2738,9 @@ $('#cGrid').addEventListener('click', e=>{
   const b=e.target.closest('.cItem'); if(!b) return; const it=itemById(b.dataset.id), pg=P();
   if(pg.owned.includes(it.id)){ pg.wear[it.slot] = pg.wear[it.slot]===it.id ? null : it.id; tryOn=null; checkTrophies(); saveStats(); render();
     if(pg.wear[it.slot]) pengSay(it.say || pick(['Ooh, this one!','Looking good!',`Do you like my ${itemLabel(it)}?`])) }
-  else { tryOn = tryOn===it.id ? null : it.id; if(tryOn && it.say) pengSay(it.say) }
+  else { tryOn = tryOn===it.id ? null : it.id; if(tryOn) pengSay(it.say || pick(['Ooh, let me try it!','How do I look?','Trying it on! 🐧'])) }
   renderCloset(); tone(880,0.05,'triangle',0.06);
+  if(tryOn===it.id || pg.wear[it.slot]===it.id) itemReact(it);
 });
 $('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } pengMove($('#cPeng svg'), 'hop');
   tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); moodUp(1); saveStats();
@@ -3446,14 +3458,43 @@ document.addEventListener('pointerdown', e=>{
   const pg=e.target.closest && e.target.closest('svg.peng'); if(!pg || pg.closest('.closetPanel') || pg.closest('#pengBtnIcon') || pg.classList.contains('scene')) return;
   pengMove(pg, pick(['chirp','hop','tilt','chirp'])); tone(1250,0.06,'sine',0.09); tone(1550,0.08,'sine',0.07,0.07);
   if(pg.closest('#home')) homeSay();
+  pengFace(pg, pick(['love','happy','wow','blush']), 2000);
 }, true);
 
 // Waddles in the footer cheers when the game cheers (combos, hot tiles, lids lifted).
 const CHEERS=['Woohoo! 🐧','Yesss!','Go Beth go!','Flap flap! 🎉','So good!','Whee!','Did you see that?!','Combo queen 👑'];
 let cheerAt=0, cheerT=null;
+/* ---------- Waddles' faces and opinions ----------
+   Faces (love, happy, meh, wow, worried, blush) are drawn in every Waddles and switched on with an f-* class.
+   Every closet item has his opinion: he makes that face in the closet grid and says how he feels when it goes on. */
+const FACES=['love','happy','meh','wow','worried','blush'];
+function pengFace(svg, f, ms=2600){
+  if(!svg) return; FACES.forEach(x=>svg.classList.remove('f-'+x)); if(!f) return;
+  svg.classList.add('f-'+f); clearTimeout(svg._ft); if(ms) svg._ft=setTimeout(()=>svg.classList.remove('f-'+f), ms);
+}
+const ITEM_LOVES=['chicken','coffee','coffeeperfect','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
+  'ipa','boxwine','mombun','broadway','playbill','witchhat','bubblewand','elle','tiedye','flagstaff','courtroom','lcsw','crown','cloudslides','airpods','peace','nau','uta',
+  'homes','gavel','marg','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades'];
+const ITEM_MEH=['coffeecream','dsm5','rois','sallyport','piv','rainboots','reading','book','chef'];
+const ITEM_BLUSH=['boyshorts','tutu','bow'];
+function itemOpinion(it){ return it.angry ? 'mad' : ITEM_LOVES.includes(it.id) ? 'love' : ITEM_MEH.includes(it.id) ? 'meh' : ITEM_BLUSH.includes(it.id) ? 'blush' : 'like' }
+const itemFaceCls = it => ({love:' f-love', meh:' f-meh', blush:' f-blush'})[itemOpinion(it)] || '';
+const OPINION_LINES={
+  love:['Honestly? I LOVE this. 💛',"Obsessed. I'm never taking it off. 😍",'This is so me. 💕','10 out of 10. No notes.','Best thing in this whole closet. 🥹'],
+  meh:["Hmm. Not my favorite, if I'm honest. 😬","I'll wear it for you. But I don't love it.",'It\'s... a choice. 😐','Do we still have the receipt?','I mean... sure. 🫤'],
+  blush:["Don't look at me! 🙈","Is it hot in here or is it just me? 😳",'I feel very seen right now. 😳'],
+  like:['Cute! I like it. 😊','Ooh, nice pick.','Fancy! 🐧']};
+let opinionT=null;
+function itemReact(it){
+  const op=itemOpinion(it), svg=$('#cPeng svg');
+  if(op!=='mad') pengFace(svg, ({love:'love', meh:'meh', blush:'blush'})[op] || 'happy', 4200);
+  clearTimeout(opinionT);
+  opinionT=setTimeout(()=>{ if($('#closet').classList.contains('open') && op!=='mad') pengSay(pick(OPINION_LINES[op])) }, 2700);
+}
+
 function pengCheer(){
   if(!adopted() || Date.now()-cheerAt<5000) return; cheerAt=Date.now();
-  const s=$('#pengBtnIcon svg'); if(s) pengMove(s, pick(['hop','flap','dance']));
+  const s=$('#pengBtnIcon svg'); if(s){ pengMove(s, pick(['hop','flap','dance'])); pengFace(s, pick(['happy','love','wow']), 1900) }
   const b=$('#pengPop'); b.textContent=pick(CHEERS); b.classList.add('show'); clearTimeout(cheerT); cheerT=setTimeout(()=>b.classList.remove('show'), 1900);
 }
 
@@ -3476,6 +3517,7 @@ function showHome(){
   $('#hmPeng').innerHTML = pengSVG(pengWear(), ' happy'+pengCls());
   $('#hmName').textContent = adopted() ? P().name : '???';
   h.classList.remove('out'); h.classList.add('show'); homeSay(true);
+  pengFace($('#hmPeng svg'), 'happy', 2400);
   setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
 }
 function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.classList.add('out'); setTimeout(()=>{ if(!homeUp) h.classList.remove('show','out') }, 350) }
@@ -3588,12 +3630,12 @@ function bombAfterMove(){
   const [a,b]=B.ids.map(byId);
   if(a.where==='gone' && b.where==='gone'){
     B.done=true; B.defused=true; const bonus=100*(G.tier||1); stats.stars+=bonus; stats.bombsDefused=(stats.bombsDefused||0)+1; saveStats();
-    setTimeout(()=>{ praise('Bomb defused! ✂️'); tone(880,0.1,'triangle',0.1); tone(1320,0.22,'sine',0.1,0.1); toast(`💣 Defused with ${B.left} move${B.left===1?'':'s'} to spare! +${bonus} ⭐`) }, FLY_MS);
+    setTimeout(()=>{ const ps=$('#pengBtnIcon svg'); pengFace(ps,'wow',1000); setTimeout(()=>pengFace(ps,'love',1600),1000); praise('Bomb defused! ✂️'); tone(880,0.1,'triangle',0.1); tone(1320,0.22,'sine',0.1,0.1); toast(`💣 Defused with ${B.left} move${B.left===1?'':'s'} to spare! +${bonus} ⭐`) }, FLY_MS);
     return;
   }
   B.left--;
   if(B.left<=0){ B.done=true; busy=true; save(); setTimeout(bombExplode, FLY_MS+150); return }
-  if(B.left<=3){ tone(1700,0.05,'square',0.05); buzz(25) }
+  if(B.left<=3){ tone(1700,0.05,'square',0.05); buzz(25); pengFace($('#pengBtnIcon svg'), 'worried', 1800) }
 }
 function boomSound(){
   if(!settings.sound) return;
