@@ -26,7 +26,7 @@ Every board is dealt so it can always be cleared. From Level 14 on, deals are bu
 - **Tile styles:** Classic Ivory and Bold & Bright (crisp white with a dark outline, easiest to see) are free; Pearl, Lavender, Jade, Rose Gold, and Honey cost stars
 - **Pinch to zoom:** two fingers zoom the board up to 3x, drag to look around, Fit to zoom back out
 - **Monthly cups:** the Today screen shows a calendar of Daily Challenge wins; 10 in a month earns a bronze cup, 20 silver, every day gold
-- **Rewards:** stars for every win, ranks to climb, combo praise, a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
+- **Rewards:** stars for every win, ranks to climb, combo praise, praise from Lukas on every win screen (a headline, a line under it, and about half of his notes), a note from Lukas after each win, and a "you beat X% of players" line (a built-in benchmark pace, presented in the game as Vita Mahjong scores)
 - **Scenes:** 10 backgrounds that unlock as she wins, from Jade Garden to Imperial Palace
 - **UNBEATABLE** levels use only the two biggest boards (Grand Tower and Mountain), the stingiest deals, and about a third of the tiles face-down. Worth x4 stars.
 - **Special Challenges:** about 1 in 3 TRICKY-or-harder levels (and every Daily Challenge) add bamboo steamers that cover tiles until the tiles on their lids are cleared, and hidden face-down tiles you can peek at 2 at a time. Worth x1.5 stars.

@@ -105,6 +105,7 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .howto .love{text-align:center;font-style:italic;opacity:.8;margin-top:16px}
 
 #win .panel{background:linear-gradient(#2a1a0c,#160c05);color:#fbe7c0;box-shadow:0 0 0 3px #a3743a,0 12px 30px rgba(0,0,0,.6);text-align:center}
+#win .winPraise{position:relative;margin:-4px 0 10px;font-size:20px;font-weight:800;font-style:italic;color:#ffe9c4;text-shadow:0 2px 6px rgba(0,0,0,.4);animation:fadeUp .6s ease-out .5s both}
 #win h2{font-size:40px;color:var(--gold);text-shadow:0 0 18px rgba(255,190,80,.6);margin:0 0 10px}
 #win .bloom{width:150px;height:96px;margin:0 auto -14px}
 #win .panel{padding-top:12px}
@@ -458,7 +459,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 .dot.on{display:block}
 
 /* Praise and rewards */
-.praise{position:fixed;left:50%;top:42%;font-size:46px;font-weight:900;color:var(--gold);white-space:nowrap;
+.praise{position:fixed;left:50%;top:42%;font-size:min(46px,10vw);font-weight:900;color:var(--gold);white-space:nowrap;
   text-shadow:0 3px 0 #7a3f1d,0 0 24px rgba(255,200,80,.8);pointer-events:none;z-index:20001;animation:praise 1.2s ease-out forwards}
 @keyframes praise{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
   70%{transform:translate(-50%,-55%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
@@ -778,6 +779,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
   <span class="spark" style="left:26%;top:96px;animation-delay:1.5s;font-size:11px">✦</span><span class="spark" style="right:24%;top:104px;animation-delay:.9s;font-size:12px">✦</span>
   <svg class="bloom" viewBox="0 0 110 80"><g transform="translate(55,62)"><g transform="rotate(100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(-100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(-70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(-35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(0)"><g class="pt" style="animation-delay:0.55s"><ellipse cy="-15" rx="10" ry="26" fill="#fff0c8"/></g></g><g class="pt" style="animation-delay:1.1s"><circle r="6" fill="#ffb347"/></g></g></svg>
   <h2 id="winTitle">Wonderful!</h2>
+  <div class="winPraise" id="winPraise"></div>
   <div class="beat" id="beat"></div>
   <div class="mine" id="mine"></div>
   <div class="stats">
@@ -851,7 +853,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.28';
+const APP_VERSION = '2026.11.30.29';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -946,6 +948,8 @@ const LOVE_NOTES = [
   "I love you so much baby. Now go get that $1 iced coffee, you earned it."
 ];
 function nextNote(level){
+  // About half the time it's straight praise, from its own shuffled queue so nothing repeats too soon.
+  if(Math.random()<.5){ stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
   if(!stats.noteQueue.length) stats.noteQueue = shuffle(NOTES.map((_,i)=>i));
   return NOTES[stats.noteQueue.pop()].replace('{level}', num(level));
 }
@@ -1939,8 +1943,39 @@ function runAuto(){
   };
   setTimeout(step, FLY_MS+60);
 }
-const PRAISE = {3:'Nice!',5:'Great!',8:'Amazing!',12:'Incredible!',16:'On fire! 🔥',20:'Unstoppable!',25:'Legendary!',30:'Mahjong Queen! 👑',40:'Untouchable!'};
+const PRAISE = {3:'Nice!',5:'Good girl!',8:'Great job baby!',12:'So good! 💕',16:'On fire! 🔥',20:"That's my girl!",25:'Legendary!',30:'Mahjong Queen! 👑',40:'GOOD GIRL! 😍'};
 const WIN_TITLES = ['Wonderful!','Brilliant!','Beautiful!','Spectacular!','Magnificent!','Outstanding!','Well done, Beth!','Superb!','Flawless!','Incredible!'];
+// Praise from Lukas: big headlines on the win screen, a line under them, and about half of his notes.
+const PRAISE_TITLES = ['Good girl! 💕','Great job, baby girl!','Good job baby!',"That's my girl!",'So proud of you!',"You're the best!",'GOOD GIRL!','You did so good!','Perfect, baby!','Such a good girl!'];
+const PRAISE_LINES = ["You do so well. I'm so proud of you.","You make me so happy, baby girl.","Good girl. That's exactly what I want.","You're the best. Seriously.",
+  "Great job baby girl. I knew you could.","Look at you being so good.","That's exactly how you do it.","You always do so well for me.","So, so proud of you.","Good job baby. Keep going 💕"];
+const PRAISE_NOTES = [
+  "Good job baby girl",
+  "Great job baby girl. You do so well",
+  "I'm so proud of you. Like so proud",
+  "You're the best. You make me so happy",
+  "GOOD GIRL. That's exactly what I want",
+  "Good girl. Now do it again 😘",
+  "That's my good girl",
+  "You did so good baby",
+  "You always do so well for me",
+  "So proud of you baby girl",
+  "Look at you being so good",
+  "You make me so happy when you win like that",
+  "Exactly like that. Good girl",
+  "You're doing so good bb. Keep going",
+  "Such a good girl. I love you",
+  "You're the best baby. Seriously the best",
+  "Perfect. That's exactly what I wanted",
+  "Good job baby. You earned every star",
+  "My smart, perfect girl",
+  "Mmm good girl 😘",
+  "You do so well. I'm so proud of you",
+  "Great job baby. That was all you",
+  "That's my girl. Never doubted you for a second",
+  "Good girl. You make it look so easy",
+  "Proud of you every single level, baby girl"
+];
 // Speed compared with a built-in benchmark pace (about 3.2 seconds per tile). In the game it's presented
 // as Vita Mahjong player scores, and the floor of 72% keeps every comparison a win for her.
 function erf(x){ const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y }
@@ -1984,12 +2019,13 @@ function win(){
   const fresh=checkTrophies();
   const newScenes=SCENES.filter(sc=>prevProg<sc.need && sc.need<=sceneProgress());
   if(newScenes.length) settings.scene=null, saveSettings();
-  const fromWaddles = adopted() && Math.random()<.34;
+  const fromWaddles = adopted() && Math.random()<.2;
   const note = fromWaddles ? waddlesNote(G.level) : nextNote(G.level);
   saveStats();
 
   const pct=fasterThan(spt);
-  $('#winTitle').textContent = boltBonus ? pick(['Beat the clock!','Lightning fast!','Speed demon!']) : G.tier===4 ? pick(['UNBEATABLE? Beaten!','Unstoppable!','Legendary!']) : perfect ? pick(['Flawless!','Perfect!','Brilliant!']) : pick(WIN_TITLES);
+  $('#winTitle').textContent = boltBonus ? pick(['Beat the clock!','Lightning fast!','Speed demon!']) : G.tier===4 ? pick(['UNBEATABLE? Beaten!','GOOD GIRL!',"That's my girl!",'Legendary!']) : perfect ? pick(['Flawless!','Perfect, baby!','Good girl! 💕']) : Math.random()<.6 ? pick(PRAISE_TITLES) : pick(WIN_TITLES);
+  $('#winPraise').textContent = pick(PRAISE_LINES);
   const shown=Math.max(72,pct);
   $('#beat').textContent = shown>=97 ? 'New top score! You beat every Vita Mahjong player on this board!' : `You beat ${shown}% of Vita Mahjong players!`;
   $('#mine').textContent=mine;
