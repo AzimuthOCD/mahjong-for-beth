@@ -879,7 +879,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.33';
+const APP_VERSION = '2026.11.30.34';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2979,7 +2979,7 @@ function mergeStats(a, b){
     if(x===undefined){ out[k]=y; return }
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
-    if(k==='fun'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(-3000); return }
+    if(k==='fun'||k==='lossLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(-3000); return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
     if(k==='penguin'){
       const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
@@ -3379,14 +3379,14 @@ let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
-function funLine(r){ return [r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+function funLine(r){ return [r.lost?'💔 Lost':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false;
 async function funSync(){
   if(!FUN_FORM || !FUN_ENTRY || funSending || !navigator.onLine) return;
   funSending=true;
   try{
-    const list=(stats.fun||[]).filter(r=>r.ts>(stats.funSentTs||0)).sort((a,b)=>a.ts-b.ts);
+    const list=[...(stats.fun||[]), ...(stats.lossLog||[])].filter(r=>r.ts>(stats.funSentTs||0)).sort((a,b)=>a.ts-b.ts);
     for(const r of list){
       const body=new URLSearchParams({['entry.'+FUN_ENTRY]: funLine(r)});
       await fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body, keepalive:true});
@@ -3454,7 +3454,7 @@ function trayFull(){
   boostBadges(); open('#full');
 }
 function showLoss(){
-  if(!G.lossCounted){ G.lossCounted=true; stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
+  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
   $('#losePeng').innerHTML=pengSVG(w, ' sad'+pengCls(), {head:TEAR});
   $('#loseSay').textContent=hasP ? "Oh no, and we're out of power-ups! Better try again." : 'Oh no! Out of moves. Better try again.';
