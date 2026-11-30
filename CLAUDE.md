@@ -30,7 +30,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   (`boostPrice` doubles per purchase that day). Tests that call `reshuffle`/`hint`/`undo` in a loop must top up `stats.boosts`.
   UNBEATABLE (tier 4) hides about a third of tiles on every non-gravity level.
   Losing (`trayFull`, `showLoss`): on tier 2+ there's no buying mid-level, and a full tray with no Undos is a loss (sad Waddles,
-  then a pep talk, Try again re-deals the level); counted in `stats.losses` / `stats.lossByTier`. Closet items can carry a `say` line and
+  then a pep talk, Try again re-deals the level); counted in `stats.losses` / `stats.lossByTier`. Bomb tiles (`setupBomb`, `bombAfterMove`, `bombExplode`): on ~1/3 of tier 2+ tray levels
+  (not gravity or daily) a pair gets a move fuse; `solveFrom(n, true)` returns a full winning line and the bomb is a pair that line
+  clears by move 5-14, fuse = that move + `BOMB_SLACK`, so it's always defusable. `G.bomb` is in undo snapshots. Losses (and bombs)
+  go to `stats.lossLog` and the Google Form too. Closet items can carry a `say` line and
   `proper:true` (keeps names like "Owen's Boots" capitalized via `itemLabel`). The `feet` slot draws a left shoe; `pengSVG` mirrors it
   for the right foot and hides the bare feet. Bump `APP_VERSION` with every change.
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
