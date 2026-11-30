@@ -879,7 +879,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.32';
+const APP_VERSION = '2026.11.30.33';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3378,7 +3378,7 @@ $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
 let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
-const FUN_FORM=null, FUN_ENTRY=null;
+const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
 function funLine(r){ return [r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false;

@@ -54,6 +54,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `pengCheer` reacts from the footer whenever `praise` fires. Scene penguins carry class `scene` and skip the random idle moves.
 - "Was this level fun?" (`funReset` in `win`, `openFunTrack`): answers live in `stats.fun` (merged by timestamp in `mergeStats`),
   each with level, tier, board, kind, seconds, helps, and `APP_VERSION`, so difficulty changes can be compared by version.
+  `funSync` also posts each answer (one text line from `funLine`) to Lukas's Google Form (`FUN_FORM`, `FUN_ENTRY`), sending anything
+  newer than `stats.funSentTs` so offline answers catch up. Don't point tests at the real form: intercept docs.google.com.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
