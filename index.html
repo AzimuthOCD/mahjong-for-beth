@@ -926,7 +926,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.42';
+const APP_VERSION = '2026.12.01.43';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2514,7 +2514,6 @@ const ITEMS=[
   {id:'book', slot:'hold', name:'A Good Book', price:700, svg:`<g transform="rotate(-12 160 160)"><rect x="140" y="140" width="40" height="48" rx="3" fill="#6a4c93"/><rect x="144" y="144" width="34" height="40" fill="#fdf6e3"/><rect x="140" y="140" width="6" height="48" fill="#4a2f73"/><path d="M152 156 h20 M152 164 h16 M152 172 h18" stroke="#c9b8a0" stroke-width="2"/></g>`},
   {id:'coffee', slot:'hold', name:'$1 Iced Coffee (Perfect Mix)', proper:true, price:800, say:'Perfect mix. Today is going to be a good day. ☀️', svg:icedCoffee('#a8703f', `<path d="M150 156 q10 -6 20 0 q-10 6 -20 0Z" fill="#e8c9a6" opacity=".8"/>`)},
   {id:'tulips', slot:'hold', name:'Tulip Bouquet', price:1500, svg:`<path d="M160 196 L152 150 M160 196 L162 146 M160 196 L172 152" stroke="#2f7d45" stroke-width="3"/>`+[[152,146,'#e53935'],[162,140,'#f06292'],[172,148,'#ffca28']].map(([x,y,c])=>`<path d="M${x-6} ${y} Q${x-7} ${y-12} ${x} ${y-14} Q${x+7} ${y-12} ${x+6} ${y}Z" fill="${c}"/>`).join('')+`<path d="M150 176 L170 176 L164 196 L156 196Z" fill="#fff" stroke="#e0cfa9"/>`},
-  {id:'marg', slot:'hold', name:"4 O'Clock Marg", price:2000, svg:`<path d="M138 134 L184 134 L166 160 L156 160Z" fill="#c8f08a" stroke="#9ccc65" stroke-width="2"/><path d="M138 134 L184 134" stroke="#fff" stroke-width="4" stroke-dasharray="2 2"/><path d="M161 160 V188 M150 190 H172" stroke="#9ccc65" stroke-width="3"/><circle cx="182" cy="134" r="8" fill="#9ccc65"/><circle cx="182" cy="134" r="5" fill="#dcedc8"/>`},
   {id:'tile', slot:'hold', name:'Lucky Tile', price:3000, svg:`<g transform="rotate(10 162 164)"><rect x="144" y="140" width="38" height="48" rx="6" fill="#2f8a57"/><rect x="144" y="138" width="36" height="46" rx="6" fill="#fdfaf1"/><circle cx="162" cy="161" r="11" fill="none" stroke="#c0392b" stroke-width="4"/><circle cx="162" cy="161" r="4" fill="#c0392b"/></g>`},
   // outfits
   {id:'bib', slot:'body', name:'5K Race Bib', price:1200, svg:`<rect x="78" y="156" width="44" height="34" rx="3" fill="#fff" stroke="#bbb"/><rect x="78" y="156" width="44" height="8" fill="#1e88e5"/><text x="100" y="184" text-anchor="middle" font-size="16" font-weight="900" fill="#222" font-family="Arial">5K</text><circle cx="82" cy="168" r="1.8" fill="#999"/><circle cx="118" cy="168" r="1.8" fill="#999"/>`},
@@ -3482,7 +3481,7 @@ function pengFace(svg, f, ms=2600){
 }
 const ITEM_LOVES=['chicken','coffee','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
   'ipa','boxwine','mombun','broadway','playbill','witchhat','bubblewand','elle','tiedye','flagstaff','courtroom','lcsw','crown','cloudslides','airpods','peace','nau','uta',
-  'homes','gavel','marg','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades','barroco','mimosa','sushi','poke','talarico'];
+  'homes','gavel','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades','barroco','mimosa','sushi','poke','talarico'];
 const ITEM_MEH=['coffeecream','dsm5','rois','sallyport','piv','rainboots','reading','book','chef'];
 const ITEM_BLUSH=['boyshorts','tutu','bow'];
 function itemOpinion(it){ return it.angry ? 'mad' : ITEM_LOVES.includes(it.id) ? 'love' : ITEM_MEH.includes(it.id) ? 'meh' : ITEM_BLUSH.includes(it.id) ? 'blush' : 'like' }
@@ -3981,6 +3980,9 @@ else if(stats.penguin.adopted===undefined){
 (()=>{ const pg=stats.penguin; if(!pg) return; let ch=false;
   if((pg.owned||[]).includes('coffeeperfect')){ pg.owned=[...new Set(pg.owned.map(i=>i==='coffeeperfect'?'coffee':i))]; ch=true }
   if(pg.wear && pg.wear.hold==='coffeeperfect'){ pg.wear.hold='coffee'; ch=true }
+  // The 4 O'Clock Marg was cut; it becomes Barroco's Margarita.
+  if((pg.owned||[]).includes('marg')){ pg.owned=[...new Set(pg.owned.map(i=>i==='marg'?'barroco':i))]; ch=true }
+  if(pg.wear && pg.wear.hold==='marg'){ pg.wear.hold='barroco'; ch=true }
   if(ch) saveStats() })();
 applyScene();
 showTitle();
