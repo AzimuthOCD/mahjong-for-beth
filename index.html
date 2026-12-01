@@ -49,7 +49,8 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 .tile .face{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(165deg,var(--tf1,#fffefa) 0%,var(--tf2,#fbf7ec) 55%,var(--tf3,#f1ead8) 100%);
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff,inset 1px 0 0 rgba(255,255,255,.8);display:flex}
 .tile .face svg{width:100%;height:100%;display:block}
-.tile .face{filter:var(--df,none)}
+.tile .face::after{content:'';position:absolute;inset:0;border-radius:8px;background:#000;opacity:var(--dfa,0);pointer-events:none}
+.tile .face.back::after{opacity:0}
 body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
 .tile .base{background:linear-gradient(170deg,var(--tb1,#f3ecda) 0%,var(--tb2,#e2d7bb) 55%,var(--tb3,#cbbd9b) 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
@@ -163,6 +164,7 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
   25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 
 /* Tile flying to the tray */
+.flyclone{will-change:transform}
 .tile.flying{box-shadow:0 0 16px 4px rgba(255,214,110,.75),2px 6px 12px rgba(0,0,0,.4)}
 
 
@@ -949,7 +951,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.46';
+const APP_VERSION = '2026.12.01.47';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1718,7 +1720,7 @@ const EDGE=0.42, LX=0.1, LY=0.3;
 // Higher tiles cast bigger, softer, darker shadows; lower layers are shaded a little, as if by the tiles above.
 function tileShadow(z){ const k=U/39;
   return `${(-.8-z*.6)*k}px ${(3.5+z*2.2)*k}px ${(5+z*3)*k}px rgba(0,0,0,${(.32+z*.06).toFixed(2)}),0 ${1.5*k}px ${2.5*k}px rgba(0,0,0,.25)` }
-const depthShade = d => d<=0 ? 'none' : `brightness(${Math.max(.88, 1-d*.04).toFixed(3)})`;
+const depthShade = d => d<=0 ? 0 : +(1-Math.max(.88, 1-d*.04)).toFixed(3);   // opacity of the dark overlay on lower-layer faces
 function measure(){
   const ts=G.tiles;
   minX=Math.min(...ts.map(t=>t.x)); minY=Math.min(...ts.map(t=>t.y)); maxZ=Math.max(...ts.map(t=>t.z));
@@ -1800,7 +1802,7 @@ function render(){
     if(!el){ el=document.createElement('div'); el.dataset.id=t.id; tileEls.set(t.id,el); bd.appendChild(el) }
     const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}`;
     if(el.className!==cls) el.className=cls;
-    const st=`left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}`;
+    const st=`left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--dfa:${depthShade(topZ-t.z)}`;
     if(el._st!==st){ el.style.cssText=st; el._st=st }
     const fk=(t.hidden && !t.peek) ? '#' : t.face;
     if(el._fk!==fk){ el.innerHTML=tileHTML(t); el._fk=fk; el._bk='' }

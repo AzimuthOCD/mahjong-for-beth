@@ -84,7 +84,7 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - The win card's Next button is pinned (`.winGo`, sticky) so it's never below the fold on a phone.
 - Performance (keep it smooth on her iPhone): `render()` keeps tile elements between draws (`tileEls`, keyed by id) and only
   touches what changed; a new G or tile size rebuilds. Glows (hint/hot/bomb) are `::after` box-shadows whose opacity pulses,
-  never animated `filter`. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
+  never animated `filter`. Lower-layer faces are shaded with a black `.face::after` overlay (`--dfa`), not `filter:brightness`, and the flying tile (`.flyclone`) has `will-change:transform`, so a tray move never repaints the board. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
   transform/opacity, not animated SVG children (Safari runs those on the main thread). The footer Waddles is `calm` (blinks,
   moves now and then); after 20s without a tap `body.idle` pauses decoration loops. The FX canvas is capped at 2x density.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
