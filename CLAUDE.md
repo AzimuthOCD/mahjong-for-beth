@@ -82,6 +82,11 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   HARD-sized deal, no face-down tiles, no bomb, same stars. Logged as "(Waddles helped)" in the fun/loss kind.
 - Gravity levels can't really be lost, so `tierFor` caps them at CHILL (`baseTier` is the streak tier) and they're never lightning.
 - The win card's Next button is pinned (`.winGo`, sticky) so it's never below the fold on a phone.
+- Performance (keep it smooth on her iPhone): `render()` keeps tile elements between draws (`tileEls`, keyed by id) and only
+  touches what changed; a new G or tile size rebuilds. Glows (hint/hot/bomb) are `::after` box-shadows whose opacity pulses,
+  never animated `filter`. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
+  transform/opacity, not animated SVG children (Safari runs those on the main thread). The footer Waddles is `calm` (blinks,
+  moves now and then); after 20s without a tap `body.idle` pauses decoration loops. The FX canvas is capped at 2x density.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.

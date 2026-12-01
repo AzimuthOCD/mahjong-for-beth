@@ -53,8 +53,15 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
 .tile .base{background:linear-gradient(170deg,var(--tb1,#f3ecda) 0%,var(--tb2,#e2d7bb) 55%,var(--tb3,#cbbd9b) 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
-.tile.hint{animation:hint 0.8s ease-in-out infinite alternate;z-index:9999 !important}
-@keyframes hint{from{filter:drop-shadow(0 0 0 var(--gold))}to{filter:drop-shadow(0 0 10px var(--gold)) brightness(1.08)}}
+.tile.hint{z-index:9999 !important}
+/* Hint, hot and bomb glows: the shadow is drawn once and only its opacity pulses, so the phone never repaints the tile. */
+.tile.hot::after,.tile.bomb::after,.tile.hint::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;opacity:0}
+.tile.hint::after{box-shadow:0 0 10px 3px var(--gold);animation:glowO .8s ease-in-out infinite alternate}
+.tile.hot::after{box-shadow:0 0 11px 3px #ff5a00;animation:glowO .9s ease-in-out infinite alternate}
+.tile.bomb::after{box-shadow:0 0 10px 3px #ff3d00;animation:glowP 1.2s ease-in-out infinite}
+.tile.bomb.urgentB::after{animation-duration:.45s}
+@keyframes glowO{from{opacity:.25}to{opacity:1}}
+@keyframes glowP{50%{opacity:1}}
 .tile.shake{animation:shake .3s}
 @keyframes shake{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
 .tile.vanish{animation:vanish .22s ease-in forwards}
@@ -141,7 +148,7 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 @keyframes sparkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
 #win h2{background:linear-gradient(90deg,#ffc94a 0%,#fff6d8 25%,#ffc94a 50%,#ffe08a 75%,#ffc94a 100%);background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a3f1d) drop-shadow(0 0 14px rgba(255,190,80,.55));position:relative;z-index:1}
-#win .panel.play h2{animation:titleIn .7s cubic-bezier(.2,1.6,.4,1) .45s backwards,shimmer 3s linear 1.2s infinite}
+#win .panel.play h2{animation:titleIn .7s cubic-bezier(.2,1.6,.4,1) .45s backwards,shimmer 3s linear 1.2s 2}
 @keyframes titleIn{from{transform:scale(.2);opacity:0}}
 @keyframes shimmer{to{background-position:-200% 0}}
 #win .panel.play .rise{animation:rise .5s cubic-bezier(.2,1.2,.4,1) backwards}
@@ -185,8 +192,6 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .eChal b{color:#ffe08a}
 
 /* Hot tile */
-.tile.hot{animation:hotGlow .9s ease-in-out infinite alternate}
-@keyframes hotGlow{from{filter:drop-shadow(0 0 3px #ff8a1a)}to{filter:drop-shadow(0 0 11px #ff5a00) brightness(1.05)}}
 .tile.hot .face{box-shadow:inset 0 0 0 3px #ff7a1a,inset 0 0 14px rgba(255,120,30,.35)}
 .hotBadge{position:absolute;top:-9px;right:-7px;z-index:3;background:linear-gradient(#ffa24a,#e8430c);color:#fff;font-weight:900;font-size:13px;
   line-height:1;padding:3px 6px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.4);white-space:nowrap}
@@ -197,9 +202,9 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .betBtn:disabled{opacity:.35}
 
 /* Lightning round */
-#lbar{display:none;position:relative;width:min(92%,420px);height:18px;margin:2px 0 4px;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+#lbar{overflow:hidden;display:none;position:relative;width:min(92%,420px);height:18px;margin:2px 0 4px;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
 #lbar.on{display:block}
-#lbar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,#ffe066,#ffb300);transition:width 1s linear,background .4s}
+#lbar i{position:absolute;left:0;top:0;bottom:0;right:0;transform-origin:0 50%;background:linear-gradient(90deg,#ffe066,#ffb300);transition:transform 1s linear,background .4s}
 #lbar.warn i{background:linear-gradient(90deg,#ff8a50,#e53935)}
 #lbar.warn{animation:lpulse .5s ease-in-out infinite alternate}
 @keyframes lpulse{to{box-shadow:0 0 0 2px #ff5252,0 0 14px #ff5252}}
@@ -236,6 +241,11 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .cItem.poor .pr{color:#b0a089}
 .peng g{transform-box:view-box}
 .peng .pbody{animation:psway 4.6s ease-in-out infinite;transform-origin:100px 222px}
+/* The footer Waddles (class calm) holds still between moves and blinks now and then. */
+.peng.calm:not([class*=" m-"]):not(.happy):not(.angry) :is(.pbody,.ptorso,.peyes,.ppupils,.pflipL,.pflipR,.phead,.ptuft),
+.peng.calm.m-blink :is(.pbody,.ptorso,.ppupils,.pflipL,.pflipR,.phead,.ptuft){animation:none}
+.peng.calm.m-blink .peyes{animation:pblinkOnce .35s ease-in-out}
+@keyframes pblinkOnce{50%{transform:scaleY(.1)}}
 @keyframes psway{0%,100%{transform:rotate(-1.6deg) translateY(0)}25%{transform:rotate(0) translateY(-2.5px) scaleY(1.012)}50%{transform:rotate(1.6deg) translateY(0)}75%{transform:rotate(0) translateY(-2.5px) scaleY(1.012)}}
 .peng .ptorso{animation:pbreath 3.2s ease-in-out infinite;transform-origin:100px 220px}
 @keyframes pbreath{50%{transform:scale(1.012,1.022)}}
@@ -430,11 +440,12 @@ svg.peng{overflow:visible}
 @keyframes slam{from{transform:scale(2.6);opacity:0;letter-spacing:14px}}
 @keyframes pip{from{transform:scaleX(.2);opacity:0}}
 .overlay.entry.t4.play .entryCard{animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both,quake .5s ease-in-out .7s 2}
-.overlay.entry.t4.play{animation:redPulse 1.2s ease-in-out .6s infinite alternate}
+.overlay.entry.t4::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px rgba(229,57,53,.55)}
+.overlay.entry.t4.play::before{animation:redPulse 1.2s ease-in-out .6s infinite alternate}
 .overlay.entry.t4.play .flash{animation:lightning 1.6s ease-out .55s both}
 .overlay.entry.t3.play .entryCard{animation:cardIn .55s cubic-bezier(.2,1.4,.4,1) both,quake .35s ease-in-out .75s 1}
 @keyframes quake{20%{transform:translate(-7px,3px) rotate(-1.5deg)}40%{transform:translate(6px,-3px) rotate(1.5deg)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
-@keyframes redPulse{to{box-shadow:inset 0 0 120px 30px rgba(229,57,53,.55)}}
+@keyframes redPulse{to{opacity:1}}
 @keyframes lightning{0%{opacity:0}4%{opacity:.85}9%{opacity:0}14%{opacity:.6}19%{opacity:0}100%{opacity:0}}
 
 /* Update banner */
@@ -447,8 +458,16 @@ svg.peng{overflow:visible}
 /* Scenes */
 #scenery{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #scenery svg{width:100%;height:100%;display:block}
+#scenery svg.fallH{width:40px;height:40px}
+#board.gesturing{will-change:transform}
+body.idle #scenery *,body.idle #festive *,body.idle .peng,body.idle .peng *,body.idle #home *{animation-play-state:paused!important}
 #app{z-index:1}
 .fall{animation:fall linear infinite}
+.fallH,.flake{position:absolute;top:0;animation:fallH linear infinite}
+.fallH{width:40px;height:40px;margin-left:-20px;overflow:visible}
+.flake{border-radius:50%;background:#fff;opacity:.85}
+@keyframes fallH{from{transform:translateY(-60px) rotate(0deg)}to{transform:translateY(calc(100vh + 60px)) rotate(320deg)}}
+.twH{position:absolute;border-radius:50%;background:#fff;opacity:.15;animation:twinkle 2.4s ease-in-out infinite alternate}
 @keyframes fall{from{transform:translateY(-60px) rotate(0deg)}to{transform:translateY(860px) rotate(320deg)}}
 .twinkle{animation:twinkle 2.4s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.15}to{opacity:.95}}
@@ -701,9 +720,7 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 @keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(22px);opacity:0}}
 
 .tile.bomb .face{box-shadow:inset 0 0 0 3px #e53935,inset 0 0 16px rgba(229,57,53,.35)}
-.tile.bomb{animation:bombPulse 1.2s ease-in-out infinite}
-.tile.bomb.urgentB{animation:bombPulse .45s ease-in-out infinite,bombShake .3s ease-in-out infinite}
-@keyframes bombPulse{50%{filter:drop-shadow(0 0 10px #ff3d00)}}
+.tile.bomb.urgentB{animation:bombShake .3s ease-in-out infinite}
 @keyframes bombShake{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
 .bombBadge{position:absolute;top:-14px;right:-12px;z-index:4;width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .bombBadge svg{width:100%;height:100%;overflow:visible}
@@ -932,7 +949,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.45';
+const APP_VERSION = '2026.12.01.46';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1622,6 +1639,7 @@ function makeGame(L, extra, cfg){
     // Normally keep the stingiest deal; with keep:'friendliest', keep the most generous one instead.
     const e = (cfg && !grav) ? dealEase(tiles)*(cfg.keep==='friendliest'?-1:1) : 0;
     if(e<bestEase){ bestEase=e; best=new Map(assign) }
+    if(cfg && !grav && cfg.keep!=='friendliest' && bestEase<=1) break;
   }
   best.forEach((f,t)=>{ t.face=f });
   // Special Challenge: about a third of the tiles start face-down.
@@ -1737,7 +1755,10 @@ let lastSteamers=null;
 const isHot = id => !!(G.hot && !G.hot.done && G.hot.ids.includes(id));
 const hotBadge = id => isHot(id) ? `<span class="hotBadge${G.hot.started && G.hot.left<=3?' urgent':''}">${G.hot.started ? '🔥'+G.hot.left : '🌶️'}</span>` : '';
 // Shrink the header's two lines just enough to fit between the buttons, instead of wrapping.
+let fitKey='';
 function fitTitle(){
+  const key=innerWidth+'|'+$('#levelLabel').textContent+'|'+$('#tilesLeft').textContent;
+  if(key===fitKey) return; fitKey=key;
   const hd=$('header'), room=hd.clientWidth-$('.hleft').offsetWidth-$('#menuBtn').offsetWidth-28;
   [[$('#levelLabel'),22,15],[$('#tilesLeft'),13,9.5]].forEach(([el,max,min])=>{
     // measure the text itself (the line's box stretches to match the wider line above or below)
@@ -1748,6 +1769,7 @@ function fitTitle(){
 }
 window.addEventListener('resize', ()=>{ if(G) fitTitle() });
 let lastPos=null, fallAnims={};
+const tileEls=new Map(); let tileElsFor=null, tileElsU=0;
 // How far above its resting spot a falling tile is drawn right now (in px), so a new fall can continue from there.
 function fallOffset(f){ const e=performance.now()-f.start; if(e<f.hes) return f.dy; if(e>=f.hes+f.drop) return 0; const k=(e-f.hes)/f.drop; return f.dy*(1-k*k) }
 function render(){
@@ -1758,8 +1780,10 @@ function render(){
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
   const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
   const topZ=live.reduce((m,t)=>Math.max(m,t.z),0);
-  // The whole board is built as one string and set at once, which is much faster than adding tiles one by one.
-  let html='';
+  // Tiles are kept between draws (keyed by id); only what changed is touched.
+  const bd=$('#board');
+  if(tileElsFor!==G || tileElsU!==U){ bd.textContent=''; tileEls.clear(); tileElsFor=G; tileElsU=U }
+  const keep=new Set();
   // Steamers that just lost their last top tile pop off in a puff of steam.
   const up = (G.steamers||[]).filter(steamerUp);
   if(lastSteamers && lastSteamers.g===G) lastSteamers.list.forEach(b=>{ if(!up.includes(b)){ const el=$(`#board .steamer[data-sid="${b.id}"]`); if(el) steamerPop(el.getBoundingClientRect()) } });
@@ -1767,12 +1791,24 @@ function render(){
   const items=[...live.map(t=>({t, z:t.z, y:t.y, x:t.x})), ...up.map(b=>({b, z:b.z, y:b.y, x:b.x}))];
   items.sort((a,b)=>a.z-b.z||(a.b?-1:0)-(b.b?-1:0)||a.y-b.y||a.x-b.x).forEach((it,i)=>{
     if(it.b){ const b=it.b;
-      html+=`<div class="steamer" data-sid="${b.id}" style="left:${(b.x-minX)*U+(maxZ-b.z)*LX*U}px;top:${(b.y-minY)*AR*U+(maxZ-b.z)*LY*U}px;width:${b.w*U}px;height:${b.h*AR*U}px;z-index:${i+1}">${STEAMER_SVG}</div>`;
-      return; }
-    const t=it.t;
-    html+=`<div class="tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}" data-id="${t.id}" style="left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}">${tileHTML(t)}${hotBadge(t.id)+bombBadge(t.id)}</div>`;
+      const k='s'+b.id; let el=tileEls.get(k);
+      if(!el){ el=document.createElement('div'); el.className='steamer'; el.dataset.sid=b.id; el.innerHTML=STEAMER_SVG; tileEls.set(k,el); bd.appendChild(el) }
+      const st=`left:${(b.x-minX)*U+(maxZ-b.z)*LX*U}px;top:${(b.y-minY)*AR*U+(maxZ-b.z)*LY*U}px;width:${b.w*U}px;height:${b.h*AR*U}px;z-index:${i+1}`;
+      if(el._st!==st){ el.style.cssText=st; el._st=st }
+      keep.add(k); return; }
+    const t=it.t; let el=tileEls.get(t.id);
+    if(!el){ el=document.createElement('div'); el.dataset.id=t.id; tileEls.set(t.id,el); bd.appendChild(el) }
+    const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}`;
+    if(el.className!==cls) el.className=cls;
+    const st=`left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--df:${depthShade(topZ-t.z)}`;
+    if(el._st!==st){ el.style.cssText=st; el._st=st }
+    const fk=(t.hidden && !t.peek) ? '#' : t.face;
+    if(el._fk!==fk){ el.innerHTML=tileHTML(t); el._fk=fk; el._bk='' }
+    const bk=hotBadge(t.id)+bombBadge(t.id);
+    if(el._bk!==bk){ el.querySelectorAll('.hotBadge,.bombBadge').forEach(e=>e.remove()); if(bk) el.insertAdjacentHTML('beforeend', bk); el._bk=bk }
+    keep.add(t.id);
   });
-  $('#board').innerHTML=html;
+  tileEls.forEach((el,k)=>{ if(!keep.has(k)){ el.remove(); tileEls.delete(k) } });
   // Tiles whose spot changed since the last draw (gravity) drop into place with a little bounce.
   const pos={}; let fell=0;
   live.forEach(t=>{ pos[t.id]=t.y });
@@ -1798,7 +1834,8 @@ function render(){
     const el=boardEl(+id), elapsed=tnow-f.start;
     if(!el || elapsed>=f.total){ delete fallAnims[id]; return }
     const h=f.hes/f.total, fp=(f.hes+f.drop)/f.total, up=`translateY(${-f.dy}px)`;
-    const an=el.animate([
+    if(f.an) f.an.cancel();
+    const an=f.an=el.animate([
       {transform:up},
       {transform:`${up} rotate(-2.5deg)`, offset:h*.25},
       {transform:`${up} rotate(2.5deg)`, offset:h*.55},
@@ -2282,7 +2319,7 @@ function praise(txt){
 /* ---------- match explosion: white rubble that bounces off the bottom of the screen ---------- */
 const FX={cv:null, ctx:null, parts:[], rings:[], trails:[], sparks:[], running:false, last:0};
 function fxResize(){
-  const d=window.devicePixelRatio||1;
+  const d=FX.dpr=Math.min(2, window.devicePixelRatio||1);   // 3x canvases cost a lot on iPhones and look the same at this size
   FX.cv.width=innerWidth*d; FX.cv.height=innerHeight*d;
   FX.cv.style.width=innerWidth+'px'; FX.cv.style.height=innerHeight+'px';
   FX.ctx.setTransform(d,0,0,d,0,0);
@@ -2307,7 +2344,7 @@ function explode(rect){
   for(let i=0;i<60;i++){
     const ox=(Math.random()-.5)*rect.width*.9, oy=(Math.random()-.5)*rect.height*.9;
     FX.parts.push({x:cx+ox, y:cy+oy, vx:ox*.07*k+(Math.random()-.4)*4.5*k, vy:-(4+Math.random()*8.5)*k+oy*.05,
-      r:Math.random()*6, vr:(Math.random()-.5)*.3, size:(3.5+Math.random()*5.5)*k, v:rockShape(),
+      r:Math.random()*6, vr:(Math.random()-.5)*.3, size:(3.5+Math.random()*5.5)*k, v:rockShape(), p2:null,
       shade:Math.random()<.25?'#e9e9e6':'#ffffff', life:0, max:200+Math.random()*80, delay:Math.random()*4});
   }
   for(let i=0;i<14;i++) FX.sparks.push({x:cx+(Math.random()-.5)*rect.width, y:cy+(Math.random()-.5)*rect.height, vx:(Math.random()-.5)*3, vy:-1-Math.random()*3, life:0, max:30+Math.random()*25});
@@ -2353,13 +2390,14 @@ function fxStep(now){
       if(p.x<p.size||p.x>W-p.size){ p.vx=-p.vx*.5; p.x=Math.max(p.size,Math.min(W-p.size,p.x)) }
     }
     if(p.life>p.max) return false;
-    const s=p.size, al=Math.min(1,(p.max-p.life)/35);
-    c.save(); c.globalAlpha=al; c.translate(p.x,p.y); c.rotate(p.r);
-    const path=(ox,oy,sc)=>{ c.beginPath(); p.v.forEach(([vx,vy],i)=>{ const X=vx*s*sc+ox, Y=vy*s*sc+oy; i?c.lineTo(X,Y):c.moveTo(X,Y) }); c.closePath() };
-    path(s*.16,s*.22,1); c.fillStyle='#b9bcbf'; c.fill();
-    path(0,0,1); c.fillStyle=p.shade; c.fill();
-    path(-s*.12,-s*.14,.55); c.fillStyle='rgba(255,255,255,.9)'; c.fill();
-    c.restore();
+    const s=p.size, al=Math.min(1,(p.max-p.life)/35), d=FX.dpr||1, co=Math.cos(p.r), si=Math.sin(p.r);
+    if(!p.p2){ p.p2=new Path2D(); p.v.forEach(([x,y],i)=>i?p.p2.lineTo(x,y):p.p2.moveTo(x,y)); p.p2.closePath() }
+    c.globalAlpha=al;
+    const put=(ox,oy,sc)=>c.setTransform(d*co*s*sc, d*si*s*sc, -d*si*s*sc, d*co*s*sc, d*(p.x+co*ox-si*oy), d*(p.y+si*ox+co*oy));
+    put(s*.16,s*.22,1); c.fillStyle='#b9bcbf'; c.fill(p.p2);
+    put(0,0,1); c.fillStyle=p.shade; c.fill(p.p2);
+    put(-s*.12,-s*.14,.55); c.fillStyle='rgba(255,255,255,.9)'; c.fill(p.p2);
+    c.setTransform(d,0,0,d,0,0); c.globalAlpha=1;
     return true;
   });
   if(FX.parts.length || FX.rings.length || FX.trails.length || FX.sparks.length) requestAnimationFrame(fxStep);
@@ -2416,8 +2454,13 @@ function confetti(n=70){
 function decorSVG(sc, seed=0){
   const r=mulberry32(hashStr(sc.id)+seed*7919), R=(a,b)=>a+r()*(b-a), W=400, H=800;
   let g='';
-  const stars=(n,o)=>{ for(let i=0;i<n;i++) g+=`<circle class="twinkle" style="animation-delay:-${R(0,3).toFixed(2)}s" cx="${R(0,W)}" cy="${R(0,H*o)}" r="${R(0.8,2.2)}" fill="#fff"/>` };
-  const fallers=(n,shape)=>{ for(let i=0;i<n;i++){ const x=R(0,W), a=R(0,360); g+=`<g class="fall" style="animation-duration:${R(10,20).toFixed(1)}s;animation-delay:-${R(0,20).toFixed(1)}s">${shape(x,a,i)}</g>` } };
+  // Moving bits go in decorSVG.anim as HTML (the phone animates those without redrawing); the SVG keeps the still art.
+  let an='';
+  const stars=(n,o)=>{ for(let i=0;i<n;i++){ const dl=R(0,3).toFixed(2), x=R(0,W), y=R(0,H*o), rr=R(0.8,2.2);
+    if(i%3) g+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff" opacity=".6"/>`;
+    else an+=`<i class="twH" style="left:${(x/W*100).toFixed(1)}%;top:${(y/H*100).toFixed(1)}%;width:${(rr*2).toFixed(1)}px;height:${(rr*2).toFixed(1)}px;animation-delay:-${dl}s"></i>` } };
+  const fallers=(n,shape)=>{ for(let i=0;i<n;i++){ const x=R(0,W), a=R(0,360), du=R(10,20).toFixed(1), dl=R(0,20).toFixed(1);
+    an+=`<svg class="fallH" style="left:${(x/W*100).toFixed(1)}%;animation-duration:${du}s;animation-delay:-${dl}s" viewBox="${(x-20).toFixed(1)} -20 40 40">${shape(x,a,i)}</svg>` } };
   switch(sc.deco){
     case 'leaves':
       for(let i=0;i<18;i++){ const x=R(0,W), y=R(0,H), a=R(0,360), z=R(14,36); g+=`<ellipse cx="${x}" cy="${y}" rx="${z}" ry="${z*.38}" fill="#c8f5da" opacity=".08" transform="rotate(${a} ${x} ${y})"/>` }
@@ -2467,6 +2510,7 @@ function decorSVG(sc, seed=0){
       for(let i=0;i<20;i++) g+=`<circle cx="${R(0,W)}" cy="${R(250,H)}" r="${R(10,26)}" fill="none" stroke="#e0b050" opacity=".07" stroke-width="3"/>`;
       break;
   }
+  decorSVG.anim=an;
   return g;
 }
 // Every level gets its own look: a tile edge color, a slight shift in the table's color, its own
@@ -2490,7 +2534,7 @@ function applyScene(){
   b.setProperty('--tile-edge', stats.golden>0 ? '#c9971c' : (lk ? lk.edge : sc.edge));
   document.body.classList.toggle('golden', stats.golden>0);
   const key=sc.id+'|'+(lk?lk.seed:0);
-  if(shownDeco!==key){ $('#scenery').innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${decorSVG(sc, lk?lk.seed:0)}</svg>`; shownDeco=key }
+  if(shownDeco!==key){ $('#scenery').innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${decorSVG(sc, lk?lk.seed:0)}</svg>`+decorSVG.anim; shownDeco=key }
   const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=f2;
 }
 
@@ -2700,17 +2744,24 @@ function pengSVG(wear, extra='', o={}){
    <g class="pflipR"><ellipse cx="162" cy="148" rx="13" ry="29" fill="#2c3440" transform="rotate(-22 162 148)"/>${hold}</g>
   </g>${wear.pet ? `<g class="ppet">${L('pet')}</g>` : ''}</svg>`;
 }
+// Battery: after 20 seconds with no taps, the always-on loops (Waddles idling, snow, scenery) pause until the next tap.
+let idleT=null;
+function stir(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add('idle'), 20000) }
+document.addEventListener('pointerdown', stir, true);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) stir() });
+stir();
 // Random idle moves, played now and then on any Waddles on screen.
 const PENG_MOVES=['wave','flap','look','tilt','hop','dance','wave','look','stretch','yawn','preen','fluff','nod','chirp','look','preen'];
 function pengMove(svg, mv){
   if(!svg || svg.classList.contains('shadow')) return;
-  PENG_MOVES.forEach(m=>svg.classList.remove('m-'+m)); svg.classList.remove('happy'); void svg.getBoundingClientRect();
+  [...PENG_MOVES,'blink'].forEach(m=>svg.classList.remove('m-'+m)); svg.classList.remove('happy'); void svg.getBoundingClientRect();
   svg.classList.add('m-'+mv); clearTimeout(svg._mt); svg._mt=setTimeout(()=>svg.classList.remove('m-'+mv), 2700);
 }
 setInterval(()=>{
-  if(document.hidden) return;
+  if(document.hidden || document.body.classList.contains('idle')) return;
   document.querySelectorAll('svg.peng:not(.shadow)').forEach(svg=>{
     if(svg.closest('.cItem') || svg.classList.contains('scene') || !svg.getClientRects().length || Math.random()<.45) return;
+    if(svg.classList.contains('calm')){ pengMove(svg, Math.random()<.8 ? 'blink' : pick(PENG_MOVES)); return }
     pengMove(svg, pick(PENG_MOVES));
   });
 }, 3200);
@@ -2794,7 +2845,7 @@ $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
 function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted(); if(k===pengBtnKey) return; pengBtnKey=k;
-  $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w) : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
+  $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w, ' calm') : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
 
@@ -3044,7 +3095,8 @@ function festive(){
   if(!on){ el.innerHTML=''; return }
   if(el.innerHTML) return;
   const r=mulberry32(7);
-  el.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${Array.from({length:46},()=>{const x=r()*400;return `<g class="fall" style="animation-duration:${(9+r()*12).toFixed(1)}s;animation-delay:-${(r()*20).toFixed(1)}s"><circle cx="${x.toFixed(0)}" cy="0" r="${(1.5+r()*3).toFixed(1)}" fill="#fff" opacity=".85"/></g>`}).join('')}</svg>`;
+  el.innerHTML=Array.from({length:46},()=>{ const x=r()*100, du=(9+r()*12).toFixed(1), dl=(r()*20).toFixed(1), d=(3+r()*6).toFixed(1);
+    return `<i class="flake" style="left:${x.toFixed(1)}%;width:${d}px;height:${d}px;animation-duration:${du}s;animation-delay:-${dl}s"></i>` }).join('');
 }
 
 /* ---------- The Today screen ---------- */
@@ -3381,7 +3433,7 @@ $('#stage').addEventListener('pointerdown', e=>{
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if(ptrs.size===1){ downEv=e; downAt=Date.now(); gestureUsed=false; gesture={type:'maybe', sx:e.clientX, sy:e.clientY, zx:zoom.x, zy:zoom.y} }
   else if(ptrs.size===2){ const m=mid(), o=boardOrigin(); gestureUsed=true; downEv=null;
-    gesture={type:'pinch', d0:Math.max(20,m.d), s0:zoom.s, px:(m.x-o.x-zoom.x)/zoom.s, py:(m.y-o.y-zoom.y)/zoom.s} }
+    gesture={type:'pinch', d0:Math.max(20,m.d), s0:zoom.s, px:(m.x-o.x-zoom.x)/zoom.s, py:(m.y-o.y-zoom.y)/zoom.s}; $('#board').classList.add('gesturing') }
 });
 window.addEventListener('pointermove', e=>{
   if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
@@ -3389,7 +3441,7 @@ window.addEventListener('pointermove', e=>{
   if(gesture.type==='pinch' && ptrs.size>=2){ const m=mid(), o=boardOrigin();
     zoom.s=Math.min(3, Math.max(1, gesture.s0*m.d/gesture.d0));
     zoom.x=m.x-o.x-zoom.s*gesture.px; zoom.y=m.y-o.y-zoom.s*gesture.py; clampZoom(); applyZoom(); return }
-  if(gesture.type==='maybe' && zoom.s>1.05 && Math.hypot(e.clientX-gesture.sx, e.clientY-gesture.sy)>10){ gesture.type='pan'; gestureUsed=true; downEv=null }
+  if(gesture.type==='maybe' && zoom.s>1.05 && Math.hypot(e.clientX-gesture.sx, e.clientY-gesture.sy)>10){ gesture.type='pan'; gestureUsed=true; downEv=null; $('#board').classList.add('gesturing') }
   if(gesture.type==='pan'){ zoom.x=gesture.zx+e.clientX-gesture.sx; zoom.y=gesture.zy+e.clientY-gesture.sy; clampZoom(); applyZoom() }
 });
 function ptrEnd(e){
@@ -3398,7 +3450,7 @@ function ptrEnd(e){
     // The board may have been redrawn since the finger went down, so look up what's under that spot now.
     const d=downEv; downEv=null; const el=document.elementFromPoint(d.clientX, d.clientY) || d.target;
     onTap({button:d.button||0, target:el, clientX:d.clientX, clientY:d.clientY}) }
-  if(ptrs.size===0){ gesture=null; if(zoom.s<1.05) resetZoom(true) }
+  if(ptrs.size===0){ gesture=null; const bd=$('#board'); if(zoom.s<1.05){ resetZoom(true); setTimeout(()=>bd.classList.remove('gesturing'), 300) } else bd.classList.remove('gesturing') }
   else if(ptrs.size===1 && gesture && gesture.type==='pinch'){ const p=[...ptrs.values()][0]; gesture={type:'pan', sx:p.x, sy:p.y, zx:zoom.x, zy:zoom.y} }
 }
 window.addEventListener('pointerup', ptrEnd);
@@ -3732,7 +3784,7 @@ function bombExplode(){
   const c=rects[0], cx=c?c.left+c.width/2:innerWidth/2, cy=c?c.top+c.height/2:innerHeight/2;
   document.querySelectorAll('#board .tile, #tray .tile').forEach(e=>{
     const r=e.getBoundingClientRect(), dx=r.left+r.width/2-cx, dy=r.top+r.height/2-cy, dist=Math.hypot(dx,dy)||1, f=Math.min(1, 220/dist);
-    e.style.transition='transform .9s cubic-bezier(.15,.85,.3,1), opacity 1s'; e.style.transform=`translate(${(dx/dist*140*f).toFixed(0)}px,${(dy/dist*140*f-50*f).toFixed(0)}px) rotate(${((Math.random()-.5)*110*f).toFixed(0)}deg)`; e.style.opacity='.8';
+    e._st=null; e.style.transition='transform .9s cubic-bezier(.15,.85,.3,1), opacity 1s'; e.style.transform=`translate(${(dx/dist*140*f).toFixed(0)}px,${(dy/dist*140*f-50*f).toFixed(0)}px) rotate(${((Math.random()-.5)*110*f).toFixed(0)}deg)`; e.style.opacity='.8';
   });
   const g=G; setTimeout(()=>{ document.body.classList.remove('kaboom'); extras.forEach(e=>e.remove()); busy=false; if(G===g) showLoss('bomb') }, 1600);
 }
@@ -4011,7 +4063,7 @@ function lightningTick(){
   document.body.classList.remove('timeWarn');
   if(!Lg || Lg.done) return;
   const left=Math.max(0, Lg.limit-G.elapsed);
-  bar.querySelector('i').style.width=(100*left/Lg.limit)+'%';
+  bar.querySelector('i').style.transform='scaleX('+(left/Lg.limit).toFixed(4)+')';
   $('#lsecs').textContent=`⚡ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
   const warn=left<=10;
   bar.classList.toggle('warn', warn); document.body.classList.toggle('timeWarn', warn);
