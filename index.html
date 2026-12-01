@@ -926,7 +926,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.43';
+const APP_VERSION = '2026.12.01.44';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -957,7 +957,14 @@ const stats = Object.assign({
   fastest:0, maxLevel:0, trophies:{}, noteQueue:[], welcomed:false, games:[], bests:{}, betsWon:0, hotWon:0, boltWon:0,
   freezes:1, gems:0, chests:0, goalDays:0, advent:{}, milestones:{}
 }, store.get('mfb.stats', {}));
-function saveStats(){ store.set('mfb.stats', stats) }
+// Many things call saveStats() in one go (a win touches stars, goals, chests...). Write once at the end of the task.
+// saveStats(true) writes right away, for code that reads localStorage straight after. statsHold blocks writes while a progress code is pasted in.
+let statsQueued=false, statsHold=false;
+function saveStats(now){
+  if(now===true){ statsQueued=false; if(!statsHold) store.set('mfb.stats', stats); return }
+  if(statsQueued) return; statsQueued=true;
+  queueMicrotask(()=>{ if(!statsQueued) return; statsQueued=false; if(!statsHold) store.set('mfb.stats', stats) });
+}
 // now() is the game's clock. Tests can set window.__now to pretend it's another day.
 const now = () => window.__now ? new Date(window.__now) : new Date();
 const today = () => { const d=now(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` };
@@ -1038,6 +1045,14 @@ const RANKS = [
   [35000,'Grandmaster',3], [75000,'Living Legend',1], [150000,'Mahjong Royalty',0.1]
 ];
 const rankIdx = st => RANKS.reduce((a,r,i)=>st>=r[0]?i:a, 0);
+// Rank goes by stars earned, not stars in the bank: her balance plus what Waddles, the closet and tile styles cost.
+function rankStars(){
+  let s=stats.stars;
+  try{ const p=stats.penguin||{}; if(p.adopted) s+=ADOPT_PRICE;
+    (p.owned||[]).forEach(id=>{ const it=itemById(id); if(it && it.price) s+=it.price });
+    TILE_THEMES.forEach(t=>{ if(t.price && (stats.tileThemes||{})[t.id]) s+=t.price }) }catch(e){}
+  return s;
+}
 
 /* ---------- scenes (backgrounds she unlocks by winning) ---------- */
 const SCENES = [
@@ -1111,12 +1126,18 @@ const PRIZES = [
 ];
 
 /* ---------- sound ---------- */
-let actx = null;
+let actx = null, actxNap = null;
+function ac(){
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state!=='running'){ try{ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}) }catch(e){} }
+  clearTimeout(actxNap);
+  actxNap=setTimeout(()=>{ if(actx && actx.state==='running' && !music.on){ try{ const p=actx.suspend(); if(p && p.catch) p.catch(()=>{}) }catch(e){} } }, 15000);
+  return actx;
+}
 function tone(freq, dur=0.12, type='sine', vol=0.15, when=0){
   if(!settings.sound) return;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if(actx.state === 'suspended') actx.resume();
+    ac();
     const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t);
@@ -1132,7 +1153,7 @@ const sfx = {
   crunch(){
     if(!settings.sound) return;
     try{
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      ac();
       const t=actx.currentTime, len=Math.floor(actx.sampleRate*0.25), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
       for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
       const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
@@ -1602,7 +1623,7 @@ function makeGame(L, extra, cfg){
   else if(extra.tier===4 && !L.gravity) tiles.forEach(t=>{ if(RNG()<0.35) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[], gravity:grav}, extra);
-  history=[]; selected=null; cancelFlights(); applyScene();
+  history=[]; selected=null; busy=false; autoRunning=false; cancelFlights(); applyScene();
 }
 function newGame(level){
   const L = layoutFor(level);
@@ -1610,19 +1631,17 @@ function newGame(level){
   makeGame(L, {level, tier, challenge:!!L.steamers, look:lookFor('level-'+level)}, TIERS[tier].deal);
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
+  // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
+  if(isLightningLevel(level)) G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?1.85:1.65)+10), done:false, beat:false};
+  else if(!setupBomb(level)) setupHot(level);
   save(); measure(); render();
-  if(isLightningLevel(level)){
-    // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
-    G.lightning={limit:Math.round(G.tiles.length*(G.tier===0?1.85:1.65)+10), done:false, beat:false};
-    save(); render();
-  } else if(!setupBomb(level)) setupHot(level);
   showEntry();
 }
 // Daily Challenge: the same board all day, dealt from the date.
 function startDaily(fresh){
   if(G && !G.daily) save();
   const d=today(), saved=store.get('mfb.dailyGame', null), level=G ? G.level : START_LEVEL;
-  if(!fresh && saved && saved.daily===d && !saved.won){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights() }
+  if(!fresh && saved && saved.daily===d && !saved.won && !isLost(saved)){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights() }
   else {
     RNG=mulberry32(hashStr('beth-'+d));
     const tier=2+rand(3), L=CHALLENGE[rand(CHALLENGE.length)];
@@ -1634,9 +1653,11 @@ function startDaily(fresh){
 }
 function resumeRegular(){
   const saved=store.get('mfb.game', null);
-  if(saved && saved.tiles && !saved.won){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`) }
+  if(saved && saved.tiles && !saved.won){ G=adopt(saved); applyScene(); history=[]; selected=null; cancelFlights(); measure(); render(); toast(`Back to Level ${num(G.level)}`); if(isLost(G)) showLoss(lostKind(G)) }
   else newGame(saved && saved.tiles ? saved.level+1 : Math.max(START_LEVEL, store.get('mfb.level', START_LEVEL)));
 }
+const lostKind = g => g && g.bomb && g.bomb.done && !g.bomb.defused ? 'bomb' : undefined;
+const isLost = g => !!(g && (g.lossCounted || lostKind(g)));
 function restartCurrent(){ if(G.daily) startDaily(true); else newGame(G.level) }
 function adopt(g){
   if(!g.v) g.flowerAny=true;
@@ -1650,7 +1671,7 @@ function adopt(g){
   }
   return g;
 }
-function save(){ store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
+function save(){ if(statsHold) return; store.set(G.daily ? 'mfb.dailyGame' : 'mfb.game', G) }
 function snapshot(){ return JSON.stringify({w:G.tiles.map(t=>[t.where,t.face,t.x,t.y,t.z]), tray:G.tray.slice(), m:G.matches, c:G.combo, h:G.hot||null, b:G.bomb||null}) }
 function pushHistory(){ history.push(snapshot()); if(history.length>300) history.shift() }
 function restore(s){
@@ -1866,6 +1887,7 @@ function onTap(e){
   }
   clearHint();
   if(t.hidden && !t.peek){ peekTile(t); return }
+  if(settings.tray && G.tray.length>=4){ trayFull(); return }
   if(settings.tray) toTray(t, el); else classicTap(t);
 }
 function findMate(t, ids){
@@ -1890,7 +1912,7 @@ function revealTile(t){ t.hidden=false; t.peek=false; if(G.peeks) G.peeks=G.peek
 const HOT_MOVES=[12,12,10,9,8];
 function setupHot(level){
   G.hot=null;
-  if(G.tier==null || G.tier<1 || hashStr('hot-'+level)%2) return;
+  if(G.tier==null || G.tier<1 || mulberry32(hashStr('hot-'+level))()<.5) return;
   const all=G.tiles, top=t=>!all.some(o=>o!==t && o.z>t.z && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2) && t.ub==null;
   const cands=all.filter(t=>!t.hidden && top(t)), byFace={};
   cands.forEach(t=>{ (byFace[t.face]=byFace[t.face]||[]).push(t) });
@@ -1899,7 +1921,6 @@ function setupHot(level){
   const only2=faces.filter(f=>all.filter(t=>t.face===f).length===2);
   const f=(only2.length?only2:faces)[hashStr('hotf-'+level)%(only2.length||faces.length)];
   G.hot={ids:byFace[f].slice(0,2).map(t=>t.id), left:HOT_MOVES[G.tier], started:false, done:false, won:false};
-  save(); render();
 }
 function hotAfterMove(){
   bombAfterMove();
@@ -1938,7 +1959,7 @@ function toTray(t, el){
       e.classList.remove('pending');
       const sl=e.parentNode; sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed');
     });
-    if(G.tray.length>=4){ busy=true; save(); setTimeout(()=>{ busy=false; sfx.bad(); buzz(60); trayFull() }, FLY_MS+80) }
+    if(G.tray.length>=4){ busy=true; save(); const g=G; setTimeout(()=>{ busy=false; if(G!==g) return; sfx.bad(); buzz(60); trayFull() }, FLY_MS+80) }
     else { hotAfterMove(); render(); save(); afterMove() }
   }
 }
@@ -2017,9 +2038,9 @@ function afterMove(){
   if(!settings.tray && !findPair()){ toast('No matches left. Try Shuffle!'); pulse('#shuffleBtn') }
 }
 function runAuto(){
-  autoRunning=true;
+  autoRunning=true; const g=G;
   const step=()=>{
-    if(!G || G.won){ autoRunning=false; return }
+    if(!G || G.won || G!==g){ autoRunning=false; return }
     const p=findPair();
     if(!p){ autoRunning=false; afterMove(); return }
     doMatch(p);
@@ -2080,7 +2101,7 @@ function win(){
   if(boltBonus){ Lg.beat=true; stats.boltWon=(stats.boltWon||0)+1; const f=document.createElement('div'); f.className='boltFlash'; document.body.appendChild(f); setTimeout(()=>f.remove(),1000) }
   if(Lg){ Lg.done=true; $('#lbar').classList.remove('on','warn'); document.body.classList.remove('timeWarn') }
   const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + boltBonus;
-  const prevProg=sceneProgress(), prevRank=rankIdx(stats.stars);
+  const prevProg=sceneProgress(), prevRank=rankIdx(rankStars());
   stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
   if(perfect) stats.perfect++;
   if(noHelp) stats.noHelp++;
@@ -2089,9 +2110,10 @@ function win(){
   if(G.layout==='Great Pyramid' || G.layout==='Jade Pyramid') stats.pyramid++;
   const wasGolden = stats.golden>0; if(wasGolden) stats.golden--;
   let spinNow=false;
+  const dDay = G.daily ? (dayDiff(G.daily, today())===1 ? G.daily : today()) : null;   // finished just after midnight: it's still that day's puzzle
   if(G.daily){
-    const d=today();
-    if(stats.lastDaily!==d){
+    const d=dDay;
+    if(!stats.lastDaily || stats.lastDaily<d){
       const gap = stats.lastDaily ? dayDiff(stats.lastDaily,d) : 99;
       if(gap===1) stats.streak++;
       else if(gap===2 && (stats.freezes??1)>0){ stats.freezes=(stats.freezes??1)-1; stats.streak++; streakFroze=true }
@@ -2118,10 +2140,10 @@ function win(){
   $('#stTime').textContent=fmt(G.elapsed);
   $('#stStars').textContent='+'+num(earned);
   $('#stCombo').textContent=G.bestCombo;
-  const r=RANKS[rankIdx(stats.stars)];
+  const r=RANKS[rankIdx(rankStars())];
   $('#rankLine').innerHTML=`Rank: <b>${r[1]}</b> · Top ${r[2]}% of Vita Mahjong players`;
   const chips=[];
-  if(rankIdx(stats.stars)>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
+  if(rankIdx(rankStars())>prevRank) chips.push(`⬆️ Rank up: ${r[1]}!`);
   if(tierInfo && tierInfo.mult>1) chips.push(`${tierInfo.icon} ${tierInfo.name} beaten! ×${tierInfo.mult} stars`);
   if(G.challenge) chips.push('✨ Special Challenge ×1.5 stars');
   if(hotBonus) chips.push(`🌶️ Hot tile handled! +${num(hotBonus)}`);
@@ -2354,7 +2376,7 @@ function clap(txt, rect){
 function clapSound(){
   if(!settings.sound) return;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    ac();
     const len=Math.floor(actx.sampleRate*0.08), buf=actx.createBuffer(1,len,actx.sampleRate), data=buf.getChannelData(0);
     for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
     [0,0.17,0.34,0.5].forEach(w=>{
@@ -2951,7 +2973,7 @@ function winExtras(w){
   const out=[];
   out.push(...goalProgress(w));
   albumWin(out);
-  if(w.daily){ cupWin(out); giveBoost('undo'); out.push('↩️ +1 Undo for the Daily Challenge') }
+  if(w.daily){ cupWin(out, G.daily && dayDiff(G.daily, today())===1 ? G.daily : null); giveBoost('undo'); out.push('↩️ +1 Undo for the Daily Challenge') }
   // treasure chest
   stats.gems=(stats.gems||0)+1;
   if(stats.gems>=5){ stats.gems=0; stats.chests=(stats.chests||0)+1; const rw=chestReward(); { const bk=pick(['hint','undo','shuffle']); giveBoost(bk); rw.text+=` Plus 1 ${BOOST_NAMES[bk]}!` } pendingNotices.unshift(chestNotice(rw)); out.push('🎁 Treasure chest unlocked!') }
@@ -2975,9 +2997,15 @@ function winExtras(w){
 
 /* ---------- 4. Advent calendar ---------- */
 const ADVENT=[null,500,'golden',750,'note','antlers',1000,'golden',750,'note','lights',1000,1500,'golden','note','candycane',1000,1500,'golden','note','cocoa',2000,1500,'golden','xmastree','christmas'];
+function advYear(){
+  const d=now(), y=d.getFullYear(); stats.advent=stats.advent||{};
+  if(stats.adventYear==null) stats.adventYear = d.getMonth()===11 ? y : y-1;
+  if(d.getMonth()===11 && stats.adventYear!==y){ stats.advent={}; stats.adventYear=y }
+  return stats.advent;
+}
 function adventDay(){ const d=now(); return d.getMonth()===11 ? d.getDate() : 0 }
 function openDoor(n){
-  stats.advent=stats.advent||{};
+  advYear();
   if(!isDecember() || n>adventDay() || stats.advent[n]) return;
   stats.advent[n]=true; const r=ADVENT[n]; let html;
   if(typeof r==='number'){ stats.stars+=r; html=`<p class="big-num">⭐</p><p style="font-size:20px"><b>${num(r)} stars!</b></p>` }
@@ -3022,7 +3050,7 @@ function openToday(){
   const g=stats.gems||0;
   h+=`<div class="tSec"><div class="tHead">💎 Treasure Chest <small>${5-g} more win${5-g>1?'s':''} to open</small></div><div class="gems">${[0,1,2,3,4].map(i=>`<div class="gem${i<g?' on':''}">${i<g?'💎':''}</div>`).join('')}</div></div>`;
   // Advent
-  const ad=adventDay(), op=stats.advent||{};
+  const ad=adventDay(), op=advYear();
   h+=`<div class="tSec"><div class="tHead">🎄 Advent Calendar <small>${ad?`${Object.keys(op).length}/25 opened`:'Opens December 1'}</small></div>`;
   if(!isDecember()) h+=`<p>A little gift behind a door every day from December 1 to Christmas, including holiday outfits for your penguin. 🎁</p>`;
   h+=`<div class="advent">${Array.from({length:25},(_,i)=>{const n=i+1, o=op[n], can=ad&&n<=ad&&!o;
@@ -3036,7 +3064,7 @@ function openToday(){
   $('#tAlbum').onclick=()=>openAlbum();
   $('#dailyBody .advent').onclick=e=>{ const b=e.target.closest('.door'); if(!b || b.classList.contains('locked') || b.classList.contains('open')) return; openDoor(+b.dataset.n) };
 }
-function todayDot(){ const d=today(), ad=adventDay(); return stats.lastDaily!==d || (ad && !(stats.advent||{})[ad]) }
+function todayDot(){ const d=today(), ad=adventDay(); return stats.lastDaily!==d || (ad && !advYear()[ad]) }
 
 /* ---------- 5. Journey map ---------- */
 function openJourney(){
@@ -3098,7 +3126,7 @@ function showTitle(){
    whole save as a code and paste it back, merging with whatever is already there. */
 const SAVE_KEYS=['mfb.stats','mfb.settings','mfb.game','mfb.level','mfb.dailyGame','mfb.seenHowTo'];
 function exportCode(){
-  try{ if(G) save(); saveStats(); saveSettings() }catch(e){}
+  try{ if(G) save(); saveStats(true); saveSettings() }catch(e){}
   const o={}; SAVE_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) o[k]=JSON.parse(v) });
   if(o['mfb.stats'] && o['mfb.stats'].games) o['mfb.stats'].games=o['mfb.stats'].games.slice(-300);
   return 'MOM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -3112,6 +3140,8 @@ function mergeStats(a, b){
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
     if(k==='fun'||k==='lossLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(-3000); return }
+    if(k==='boosts'||k==='lossByTier'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
+    if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
     if(k==='penguin'){
       const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
@@ -3129,10 +3159,10 @@ function importCode(code){
   code=(code||'').trim();
   if(!code.startsWith('MOM1:')){ toast("That doesn't look like a progress code"); return }
   let o; try{ o=JSON.parse(decodeURIComponent(escape(atob(code.slice(5))))) }catch(e){ toast("That code didn't work. Try copying it again."); return }
-  try{ if(G) save(); saveStats() }catch(e){}
+  try{ if(G) save(); saveStats(true) }catch(e){}
   const cur=k=>{ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } };
   // stats: merged
-  store.set('mfb.stats', mergeStats(cur('mfb.stats')||{}, o['mfb.stats']||{}));
+  store.set('mfb.stats', mergeStats(cur('mfb.stats')||{}, o['mfb.stats']||{})); statsHold=true;   // nothing in memory may overwrite the merged copy before the reload
   // the game in progress: whichever save is further along
   const lvl=g=>g&&g.tiles ? g.level+(g.won?1:0) : 0;
   const here=Math.max(lvl(cur('mfb.game')), cur('mfb.level')||0), there=Math.max(lvl(o['mfb.game']), o['mfb.level']||0);
@@ -3191,9 +3221,7 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 function musicStart(){
   if(music.on || !settings.music) return;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if(actx.state==='suspended') actx.resume();
-    const c=actx; music.on=true;
+    const c=ac(); music.on=true;
     if(!music.master){
       music.master=c.createGain(); music.master.gain.value=0.0001;
       const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400;
@@ -3209,7 +3237,7 @@ function musicStart(){
 }
 function musicStop(){
   if(!music.on) return; music.on=false; clearInterval(music.timer);
-  try{ music.master.gain.cancelScheduledValues(actx.currentTime); music.master.gain.setTargetAtTime(0.0001, actx.currentTime, 0.35) }catch(e){}
+  try{ music.master.gain.cancelScheduledValues(actx.currentTime); music.master.gain.setTargetAtTime(0.0001, actx.currentTime, 0.35); ac() }catch(e){}   // ac() starts the nap timer after the fade
 }
 function musicPad(f,t,dur,vol){
   [[0,'triangle',1],[-7,'sine',.6],[7,'sine',.6]].forEach(([det,type,k])=>{
@@ -3238,7 +3266,7 @@ function musicTick(){
 }
 // Browsers only allow sound after a tap, so the music starts with her first tap.
 document.addEventListener('pointerdown', ()=>{ if(settings.music && !music.on && !document.hidden) musicStart() }, true);
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) musicStop() });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ musicStop(); try{ if(actx && actx.state==='running') actx.suspend().catch(()=>{}) }catch(e){} } });
 
 // Picture album: every win uncovers one piece of a 9-piece picture. Her tattoos (and Lukas's ship) come first, then Waddles portraits.
 const ALBUM_PIECES=9, ALBUM_STARS=1000;
@@ -3361,8 +3389,8 @@ const CUPS=[['b','🥉','Bronze',10,1000],['s','🥈','Silver',20,2500],['g','�
 const daysIn = ym => new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate();
 const monthName = ym => new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 15).toLocaleDateString(undefined,{month:'long'});
 if(!stats.dailyDays){ stats.dailyDays={}; (stats.games||[]).forEach(g=>{ if(g.dl && g.d) stats.dailyDays[g.d]=true }); if(stats.lastDaily) stats.dailyDays[stats.lastDaily]=true; saveStats() }
-function cupWin(out){
-  const d=today(), ym=d.slice(0,7); stats.dailyDays=stats.dailyDays||{}; stats.dailyDays[d]=true; stats.cups=stats.cups||{};
+function cupWin(out, day){
+  const d=day||today(), ym=d.slice(0,7); stats.dailyDays=stats.dailyDays||{}; stats.dailyDays[d]=true; stats.cups=stats.cups||{};
   const n=Object.keys(stats.dailyDays).filter(k=>k.startsWith(ym)).length;
   CUPS.forEach(([k,icon,name,need,stars])=>{ const goal=need||daysIn(ym);
     if(n>=goal && !stats.cups[ym+'-'+k]){ stats.cups[ym+'-'+k]=true; stats.stars+=stars;
@@ -3630,7 +3658,19 @@ function setupBomb(level){
   if(!best) return false;
   const fuse=best.mv+BOMB_SLACK[G.tier];
   G.bomb={ids:best.ids, left:fuse, fuse, done:false, defused:false};
-  save(); render(); return true;
+  return true;
+}
+function rearmBomb(){
+  const B=G.bomb, line=solveFrom(60000, true);
+  if(!line || !line.length){ B.done=true; B.defused=true; return }   // no line found: the fuse fizzles rather than risk an unfair bomb
+  const tray=G.tray.slice(), key=id=>keyOf(G.tiles[id].face); let best=null, any=null;
+  line.forEach((id,i)=>{ if(best) return;
+    const m=tray.findIndex(j=>key(j)===key(id)); if(m<0){ tray.push(id); return }
+    const a=tray.splice(m,1)[0], ta=G.tiles[a], tb=G.tiles[id], c={ids:[a,id], mv:i+1};
+    if(!any) any=c;
+    if(!ta.hidden && !tb.hidden && ta.ub==null && tb.ub==null) best=c });
+  best=best||any; if(!best){ B.done=true; B.defused=true; return }
+  B.ids=best.ids; B.left=Math.max(B.left, best.mv+BOMB_SLACK[G.tier||0]);
 }
 function bombAfterMove(){
   const B=G.bomb; if(!B || B.done || autoRunning) return;
@@ -3641,13 +3681,13 @@ function bombAfterMove(){
     return;
   }
   B.left--;
-  if(B.left<=0){ B.done=true; busy=true; save(); setTimeout(bombExplode, FLY_MS+150); return }
+  if(B.left<=0){ B.done=true; busy=true; save(); const g=G; setTimeout(()=>{ if(G===g) bombExplode(); else busy=false }, FLY_MS+150); return }
   if(B.left<=3){ tone(1700,0.05,'square',0.05); buzz(25); pengFace($('#pengBtnIcon svg'), 'worried', 1800) }
 }
 function boomSound(){
   if(!settings.sound) return;
   try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    ac();
     const t=actx.currentTime, len=Math.floor(actx.sampleRate*1.3), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
     const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
@@ -3673,7 +3713,7 @@ function bombExplode(){
     const r=e.getBoundingClientRect(), dx=r.left+r.width/2-cx, dy=r.top+r.height/2-cy, dist=Math.hypot(dx,dy)||1, f=Math.min(1, 220/dist);
     e.style.transition='transform .9s cubic-bezier(.15,.85,.3,1), opacity 1s'; e.style.transform=`translate(${(dx/dist*140*f).toFixed(0)}px,${(dy/dist*140*f-50*f).toFixed(0)}px) rotate(${((Math.random()-.5)*110*f).toFixed(0)}deg)`; e.style.opacity='.8';
   });
-  setTimeout(()=>{ document.body.classList.remove('kaboom'); extras.forEach(e=>e.remove()); busy=false; showLoss('bomb') }, 1600);
+  const g=G; setTimeout(()=>{ document.body.classList.remove('kaboom'); extras.forEach(e=>e.remove()); busy=false; if(G===g) showLoss('bomb') }, 1600);
 }
 
 /* ---------- Losing (TRICKY and harder) ----------
@@ -3705,7 +3745,7 @@ $('#loseRetry').addEventListener('click', ()=>{ clearTimeout(loseT); closeAll();
 $('#loseHome').addEventListener('click', ()=>{ clearTimeout(loseT); closeAll(); restartCurrent(); setTimeout(()=>{ closeEntry(); closeAll(); showHome() }, 60) });
 
 function openTrophies(){
-  const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(stats.stars)];
+  const n=TROPHIES.filter(t=>stats.trophies[t.id]).length, r=RANKS[rankIdx(rankStars())];
   $('#trophySummary').innerHTML=`<b>${n}</b> of ${TROPHIES.length} trophies · Rank: <b>${r[1]}</b> (top ${r[2]}%)<br>⭐ ${num(stats.stars)} stars · ${num(stats.wins)} wins · 🔥 best streak ${stats.bestStreak}<br><small style="opacity:.7">Scores compared with player data pulled from Vita Mahjong</small>`;
   const played=ALL_LAYOUTS.filter(L=>stats.bests[L.name]!=null);
   const gs=stats.games, avg=gs.length ? gs.reduce((a,g)=>a+g.s/g.t,0)/gs.length : 0;
@@ -3751,10 +3791,18 @@ function boostBadges(){
   const u=$('#fullUndo'); if(u) u.textContent = boostCount('undo')>0 ? `Undo (${boostCount('undo')} left)` : stats.stars>=boostPrice('undo') ? `Undo for ⭐ ${num(boostPrice('undo'))}` : 'No Undos left';
   if(u) u.disabled = boostCount('undo')===0 && stats.stars<boostPrice('undo');
 }
+// 3 tiles waiting and nothing free matches any of them: the next tap can only fill the tray.
+function trayDead(){
+  if(!settings.tray || G.tray.length<3) return false;
+  const live=boardTiles(), ids=live.filter(t=>isFree(t, live)).map(t=>t.id);
+  return !G.tray.some(id=>findMate(byId(id), ids));
+}
 function undo(force){
   if(busy || autoRunning || !history.length){ if(!history.length) toast('Nothing to undo'); return }
   if(!useBoost('undo', force===true)) return;
-  restore(history.pop()); G.undos++; selected=null; clearHint(); render(); save();
+  restore(history.pop());
+  if(force===true) while(history.length && trayDead()) restore(history.pop());
+  G.undos++; selected=null; clearHint(); render(); save();
 }
 function hint(){
   if(busy || autoRunning) return;
@@ -3853,6 +3901,8 @@ function reshuffle(){
   }
   if(assign) assign.forEach((f,t)=>{ t.face=f });
   else { const faces=shuffle(board.map(t=>t.face)); board.forEach((t,i)=>{ t.face=faces[i] }) }
+  if(G.bomb && !G.bomb.done) rearmBomb();
+  if(G.hot && !G.hot.done) G.hot.done=true;
   render(); save();
   // Spin in only the tiles drawn right now. Later redraws create fresh tiles without this class.
   document.querySelectorAll('#board .tile').forEach((el,i)=>{ el.style.animationDelay=(i%12)*12+'ms'; el.classList.add('spinin') });
@@ -3924,7 +3974,7 @@ $('#dailyBtn').addEventListener('click', openToday);
 $('#levelLabel').addEventListener('click', openJourney);
 $('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry'].includes(o.id)) closeAll() }));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose'].includes(o.id)) closeAll() }));
 let resizeT=null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ measure(); render() }, 120) });
 setInterval(()=>{
@@ -3950,18 +4000,23 @@ function lightningTick(){
 /* ---------- update check ---------- */
 async function checkForUpdate(){
   try{
+    if(document.hidden) return;
     const res=await fetch(location.pathname+'?check='+Date.now(), {cache:'no-store'});
     if(!res.ok) return;
-    const m=(await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    const RE=/const APP_VERSION = '([^']+)'/; let m=null;
+    if(res.body && res.body.getReader && window.TextDecoder){
+      const rd=res.body.getReader(), dec=new TextDecoder(); let txt='';
+      for(;;){ const {done, value}=await rd.read(); if(done) break; txt+=dec.decode(value, {stream:true}); m=txt.match(RE); if(m){ rd.cancel().catch(()=>{}); break } }
+    } else m=(await res.text()).match(RE);
     if(m && m[1]!==APP_VERSION){ $('#update').classList.add('show'); $('#updateBtn').dataset.v=m[1] }
   }catch(e){}
 }
 $('#updateBtn').addEventListener('click', ()=>{
-  try{ if(G) save(); saveStats(); saveSettings() }catch(e){}
+  try{ if(G) save(); saveStats(true); saveSettings() }catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent($('#updateBtn').dataset.v||Date.now()));
 });
 setTimeout(checkForUpdate, 4000);
-setInterval(checkForUpdate, 5*60*1000);
+setInterval(checkForUpdate, 10*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate() });
 
 /* ---------- start ---------- */
@@ -3997,7 +4052,8 @@ showTitle();
     newGame(jump>0 ? jump : START_LEVEL);
   } else if(saved && saved.tiles && !saved.won){
     G=adopt(saved); applyScene(); measure(); render();
-    if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) trayFull();
+    if(isLost(G)) showLoss(lostKind(G));
+    else if(settings.tray && G.tray.length>=4 && !findMate(byId(G.tray[3]), G.tray)) trayFull();
     toast(`Welcome back! Level ${G.level}`);
   } else {
     newGame(saved && saved.won ? saved.level+1 : store.get('mfb.level', 1));

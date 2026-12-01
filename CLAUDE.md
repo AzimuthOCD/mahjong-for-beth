@@ -66,6 +66,14 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
 - On iPhone, the Home Screen app and Safari have separate storage. Options has Copy/Paste my progress
   (`exportCode`, `importCode`, which merges with `mergeStats`). Keep new saved fields mergeable there.
+- Saving: `saveStats()` batches into one write at the end of the task; code that reads localStorage right after
+  (export, import, the update button) uses `saveStats(true)`. `statsHold` blocks writes while a pasted progress code reloads.
+- A lost level stays lost: `isLost`/`lostKind` bring the loss screen back after a reload, the loss card ignores backdrop taps,
+  and a full tray never takes a 5th tile. The full-tray Undo rewinds past dead ends (`trayDead`) for one Undo.
+  Shuffle on a bomb level re-arms the bomb on a pair from the new winning line (`rearmBomb`), so it stays defusable.
+- Rank uses `rankStars()` (balance plus what Waddles, the closet and tile styles cost), so spending never lowers it.
+  Advent doors are per year (`advYear`). A Daily finished just after midnight counts for the day it was dealt.
+- Audio goes through `ac()`, which suspends the AudioContext after 15 quiet seconds (music off) or when hidden.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
