@@ -926,7 +926,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.11.30.41';
+const APP_VERSION = '2026.12.01.42';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2512,7 +2512,7 @@ const ITEMS=[
   {id:'pearls', slot:'neck', name:'Pearl Necklace', price:2500, svg:`<path d="M60 130 Q100 158 140 130" stroke="#b39b6b" stroke-width="1.2" fill="none"/>`+Array.from({length:11},(_,i)=>{const t=i/10,x=62+t*76,y=131+Math.sin(t*Math.PI)*15;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.4" fill="#f3e9d2" stroke="#a8916a" stroke-width="1.2"/><circle cx="${(x-1.6).toFixed(1)}" cy="${(y-1.8).toFixed(1)}" r="1.8" fill="#fff"/>`}).join('')+`<circle cx="100" cy="150" r="7" fill="#f3e9d2" stroke="#a8916a" stroke-width="1.4"/><circle cx="98" cy="148" r="2.4" fill="#fff"/>`},
   // hold
   {id:'book', slot:'hold', name:'A Good Book', price:700, svg:`<g transform="rotate(-12 160 160)"><rect x="140" y="140" width="40" height="48" rx="3" fill="#6a4c93"/><rect x="144" y="144" width="34" height="40" fill="#fdf6e3"/><rect x="140" y="140" width="6" height="48" fill="#4a2f73"/><path d="M152 156 h20 M152 164 h16 M152 172 h18" stroke="#c9b8a0" stroke-width="2"/></g>`},
-  {id:'coffee', slot:'hold', name:'$1 Iced Coffee', price:1000, svg:`<path d="M146 134 L176 134 L172 190 L150 190Z" fill="rgba(255,255,255,.75)" stroke="#aaa" stroke-width="1.5"/><path d="M148 150 L174 150 L172 190 L150 190Z" fill="#a0673d"/><rect x="152" y="154" width="8" height="8" fill="#e8f4ff" opacity=".8"/><rect x="162" y="160" width="8" height="8" fill="#e8f4ff" opacity=".8"/><rect x="144" y="130" width="34" height="6" rx="3" fill="#fff" stroke="#aaa"/><path d="M164 132 L170 108" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>`},
+  {id:'coffee', slot:'hold', name:'$1 Iced Coffee (Perfect Mix)', proper:true, price:800, say:'Perfect mix. Today is going to be a good day. ☀️', svg:icedCoffee('#a8703f', `<path d="M150 156 q10 -6 20 0 q-10 6 -20 0Z" fill="#e8c9a6" opacity=".8"/>`)},
   {id:'tulips', slot:'hold', name:'Tulip Bouquet', price:1500, svg:`<path d="M160 196 L152 150 M160 196 L162 146 M160 196 L172 152" stroke="#2f7d45" stroke-width="3"/>`+[[152,146,'#e53935'],[162,140,'#f06292'],[172,148,'#ffca28']].map(([x,y,c])=>`<path d="M${x-6} ${y} Q${x-7} ${y-12} ${x} ${y-14} Q${x+7} ${y-12} ${x+6} ${y}Z" fill="${c}"/>`).join('')+`<path d="M150 176 L170 176 L164 196 L156 196Z" fill="#fff" stroke="#e0cfa9"/>`},
   {id:'marg', slot:'hold', name:"4 O'Clock Marg", price:2000, svg:`<path d="M138 134 L184 134 L166 160 L156 160Z" fill="#c8f08a" stroke="#9ccc65" stroke-width="2"/><path d="M138 134 L184 134" stroke="#fff" stroke-width="4" stroke-dasharray="2 2"/><path d="M161 160 V188 M150 190 H172" stroke="#9ccc65" stroke-width="3"/><circle cx="182" cy="134" r="8" fill="#9ccc65"/><circle cx="182" cy="134" r="5" fill="#dcedc8"/>`},
   {id:'tile', slot:'hold', name:'Lucky Tile', price:3000, svg:`<g transform="rotate(10 162 164)"><rect x="144" y="140" width="38" height="48" rx="6" fill="#2f8a57"/><rect x="144" y="138" width="36" height="46" rx="6" fill="#fdfaf1"/><circle cx="162" cy="161" r="11" fill="none" stroke="#c0392b" stroke-width="4"/><circle cx="162" cy="161" r="4" fill="#c0392b"/></g>`},
@@ -2564,7 +2564,6 @@ const ITEMS=[
   // Beth's everyday life.
   {id:'santafe', slot:'hold', name:'Santa Fe Keys', proper:true, price:900, say:'Where are my keys? Oh. In my flipper. Every single time.', svg:`<circle cx="164" cy="144" r="9" fill="none" stroke="#b0bec5" stroke-width="3"/><path d="M164 153 L164 160" stroke="#b0bec5" stroke-width="3"/><rect x="155" y="160" width="18" height="28" rx="7" fill="#212121"/><circle cx="164" cy="168" r="3" fill="#424242"/><circle cx="164" cy="177" r="3" fill="#424242"/><path d="M162 166 h4 M164 164 v4" stroke="#90a4ae" stroke-width="1"/><path d="M170 138 L188 132 L190 136 L185 138 L186 141 L182 142" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1"/><g transform="rotate(16 150 150)"><rect x="136" y="146" width="20" height="10" rx="2" fill="#8d6e63"/><text x="146" y="153.5" font-size="4.6" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">SANTA FE</text></g>`},
   {id:'mombun', slot:'hat', name:'Mom Bun & Claw Clip', price:1100, say:"Mom bun activated. Nobody talk to me until I've had my $1 coffee.", svg:`<circle cx="100" cy="54" r="17" fill="#6d4c41"/><path d="M86 50 q14 -12 28 0 M88 58 q12 8 24 0" stroke="#4e342e" stroke-width="2.5" fill="none"/><path d="M112 42 q10 -6 12 4 M90 40 q-8 -4 -10 4" stroke="#6d4c41" stroke-width="2.5" fill="none" stroke-linecap="round"/><g transform="translate(0 6) rotate(-20 110 58)"><rect x="98" y="54" width="26" height="10" rx="4" fill="#a1683a"/><path d="M101 54 v-5 M106 54 v-6 M111 54 v-6 M116 54 v-6 M121 54 v-5" stroke="#a1683a" stroke-width="2.5" stroke-linecap="round"/><circle cx="104" cy="59" r="1.6" fill="#5d3a1a"/><circle cx="113" cy="58" r="1.4" fill="#5d3a1a"/><circle cx="119" cy="60" r="1.6" fill="#5d3a1a"/></g>`},
-  {id:'coffeeperfect', slot:'hold', name:'$1 Iced Coffee (Perfect Mix)', proper:true, price:800, say:'Perfect mix. Today is going to be a good day. ☀️', svg:icedCoffee('#a8703f', `<path d="M150 156 q10 -6 20 0 q-10 6 -20 0Z" fill="#e8c9a6" opacity=".8"/>`)},
   {id:'coffeecream', slot:'hold', name:'$1 Iced Coffee (Too Much Cream)', proper:true, price:800, say:"Too much cream. It's basically milk now. I'll allow it. 😐", svg:icedCoffee('#efe1c9')},
   {id:'coffeeflavor', slot:'hold', name:'$1 Iced Coffee (THEY ADDED A FLAVOR)', proper:true, angry:true, price:800, say:'THEY ADDED A DAMN FLAVOR. 😡', svg:icedCoffee('#c4875a', `<rect x="148" y="168" width="24" height="10" rx="2" fill="#ab47bc"/><text x="160" y="175.5" font-size="5.2" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">+VANILLA</text>`)},
   {id:'boxwine', slot:'hold', name:'Box of Wine', price:1300, say:"It's a box. Of wine. Whoever invented this is a genius. 🍷", svg:`<rect x="140" y="138" width="46" height="48" rx="3" fill="#7b1f3a" stroke="#4a1023" stroke-width="1.5"/><rect x="155" y="142" width="16" height="6" rx="3" fill="#4a1023"/><rect x="146" y="152" width="34" height="22" rx="2" fill="#f3e5d0"/>`+[[156,158],[161,158],[166,158],[158.5,163],[163.5,163],[161,168]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#6a1b9a"/>`).join('')+`<path d="M161 155 q3 -4 6 -3" stroke="#2e7d32" stroke-width="1.6" fill="none"/><text x="172" y="166" font-size="4.6" font-weight="900" text-anchor="middle" fill="#7b1f3a" font-family="Georgia,serif">VINO</text><rect x="140" y="182" width="8" height="8" rx="1.5" fill="#222"/><rect x="141" y="189" width="6" height="4" fill="#c62828"/>`},
@@ -3481,7 +3480,7 @@ function pengFace(svg, f, ms=2600){
   if(!svg) return; FACES.forEach(x=>svg.classList.remove('f-'+x)); if(!f) return;
   svg.classList.add('f-'+f); clearTimeout(svg._ft); if(ms) svg._ft=setTimeout(()=>svg.classList.remove('f-'+f), ms);
 }
-const ITEM_LOVES=['chicken','coffee','coffeeperfect','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
+const ITEM_LOVES=['chicken','coffee','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
   'ipa','boxwine','mombun','broadway','playbill','witchhat','bubblewand','elle','tiedye','flagstaff','courtroom','lcsw','crown','cloudslides','airpods','peace','nau','uta',
   'homes','gavel','marg','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades','barroco','mimosa','sushi','poke','talarico'];
 const ITEM_MEH=['coffeecream','dsm5','rois','sallyport','piv','rainboots','reading','book','chef'];
@@ -3978,6 +3977,11 @@ else if(stats.penguin.adopted===undefined){
   if(!bought){ stats.penguin.owned=[]; stats.penguin.wear={}; relocked=true }
   saveStats();
 }
+// The two identical "$1 Iced Coffee" items were merged; keep anything owned or worn under the old id.
+(()=>{ const pg=stats.penguin; if(!pg) return; let ch=false;
+  if((pg.owned||[]).includes('coffeeperfect')){ pg.owned=[...new Set(pg.owned.map(i=>i==='coffeeperfect'?'coffee':i))]; ch=true }
+  if(pg.wear && pg.wear.hold==='coffeeperfect'){ pg.wear.hold='coffee'; ch=true }
+  if(ch) saveStats() })();
 applyScene();
 showTitle();
 (function start(){
