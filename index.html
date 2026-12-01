@@ -117,6 +117,12 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .bloom{width:110px;height:80px;margin:0 auto;display:block;position:relative;z-index:1;overflow:visible}
 /* Win screen entrance */
 #win .panel{overflow-x:hidden}
+/* The next-level button stays pinned to the bottom of the win card, so it's never below the fold on a phone. */
+#win .winGo{position:sticky;bottom:-20px;z-index:5;margin:6px -18px -20px;padding:16px 18px 18px;background:linear-gradient(rgba(22,12,5,0),#160c05 34%)}
+.peng .ppet{transform-box:fill-box;transform-origin:50% 100%;animation:petBob 2.6s ease-in-out infinite}
+.peng.scene .ppet,.cItem .peng .ppet{animation:none}
+@keyframes petBob{0%,100%{transform:none}50%{transform:translateY(-1.5px) rotate(-1.5deg)}}
+@media (prefers-reduced-motion: reduce){.peng .ppet{animation:none}}
 .rays{position:absolute;left:50%;top:-110px;width:380px;height:380px;margin-left:-190px;border-radius:50%;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(from 0deg,rgba(255,206,110,.22) 0deg 9deg,transparent 9deg 20deg);
   -webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
@@ -216,8 +222,8 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
   box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;width:max-content;max-width:92%;text-align:center;pointer-events:none;font-size:15px;line-height:1.25}
 .cBubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px;font-size:16px;font-weight:700;text-align:center}
-.cTabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
-.cTab{flex:none;border:none;border-radius:16px;padding:8px 12px;font:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e0cfa9}
+.cTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:2px 2px 8px}
+.cTab{flex:none;border:none;border-radius:16px;padding:7px 11px;font:inherit;font-size:14.5px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e0cfa9}
 .cTab.on{background:var(--ink);color:#fff;box-shadow:none}
 .cGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cItem{position:relative;border:none;border-radius:14px;background:#fff;padding:4px 4px 6px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 0 #e0cfa9}
@@ -866,7 +872,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="funAsk" id="funAsk"><span class="q">Was this level fun?</span><div class="funBtns"><button class="funBtn" data-fun="1">👍 Yes</button><button class="funBtn" data-fun="0">👎 No</button></div><span class="thx"></span></div>
   <p id="winMsg"></p>
   <div class="prog" id="sceneProg"></div>
-  <button class="btn big" id="nextBtn">Level 2</button>
+  <div class="winGo"><button class="btn big" id="nextBtn">Level 2</button></div>
 </div></div>
 
 <div class="overlay" id="daily"><div class="panel todayPanel">
@@ -926,7 +932,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.44';
+const APP_VERSION = '2026.12.01.45';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1115,14 +1121,14 @@ function checkTrophies(){
 
 /* ---------- Prize Wheel ---------- */
 const PRIZES = [
-  {label:'+100',   sub:'Stars',  type:'stars',   v:100,  w:3,   c:'#f2b632'},
+  {label:'+500',   sub:'Stars',  type:'stars',   v:500,  w:3,   c:'#f2b632'},
   {label:'Golden', sub:'Tiles',  type:'golden',  v:3,    w:2,   c:'#d98a2b'},
-  {label:'+250',   sub:'Stars',  type:'stars',   v:250,  w:2,   c:'#4caf5f'},
+  {label:'+1,000', sub:'Stars',  type:'stars',   v:1000, w:2,   c:'#4caf5f'},
   {label:'Love',   sub:'Note',   type:'note',            w:2,   c:'#e0668f'},
-  {label:'+50',    sub:'Stars',  type:'stars',   v:50,   w:3,   c:'#3f95d1'},
+  {label:'+300',   sub:'Stars',  type:'stars',   v:300,  w:3,   c:'#3f95d1'},
   {label:'Scene',  sub:'Boost',  type:'boost',   v:3,    w:2,   c:'#8e5bc4'},
-  {label:'+500',   sub:'Stars',  type:'stars',   v:500,  w:1,   c:'#ef7d3a'},
-  {label:'JACKPOT',sub:'2,000',  type:'jackpot', v:2000, w:0.6, c:'#d63b3b'}
+  {label:'+2,000', sub:'Stars',  type:'stars',   v:2000, w:1,   c:'#ef7d3a'},
+  {label:'JACKPOT',sub:'10,000', type:'jackpot', v:10000, w:0.6, c:'#d63b3b'}
 ];
 
 /* ---------- sound ---------- */
@@ -1416,7 +1422,7 @@ const CHALLENGE = [
      P1(2)([[3,3],[5,3],[3,5],[5,5]]), [[4,4,3]])}
 ];
 const ALL_LAYOUTS=[...LAYOUTS, ...BIG, ...CHALLENGE];   // GRAVITY boards are added right after they're defined
-const isChallengeLevel = level => level>LAYOUTS.length && tierFor(level)>=2 && hashStr('challenge-'+level)%3===0;
+const isChallengeLevel = level => level>LAYOUTS.length && baseTier(level)>=2 && hashStr('challenge-'+level)%3===0;
 // Gravity boards: one layer of tiles in columns. Clear a tile and everything above it in that column falls.
 const columns = heights => { const top=Math.max(...heights), a=[]; heights.forEach((h,c)=>{ for(let k=0;k<h;k++) a.push([c*2, (top-1-k)*2, 0]) }); return a };
 const GRAVITY = [
@@ -1426,8 +1432,8 @@ const GRAVITY = [
 ];
 ALL_LAYOUTS.push(...GRAVITY);
 // Lightning rounds: timed levels on about 1 in 3 EZ PZ and CHILL levels, on the smaller, gentler boards.
-const isLightningLevel = level => level>LAYOUTS.length && tierFor(level)<=1 && hashStr('bolt-'+level)%2===0;
-const isGravityLevel = level => level>LAYOUTS.length && tierFor(level)>=1 && !isChallengeLevel(level) && hashStr('gravity-'+level)%5===0;
+const isLightningLevel = level => level>LAYOUTS.length && !isGravityLevel(level) && tierFor(level)<=1 && hashStr('bolt-'+level)%2===0;
+const isGravityLevel = level => level>LAYOUTS.length && baseTier(level)>=1 && !isChallengeLevel(level) && hashStr('gravity-'+level)%5===0;
 // Let every tile in a gravity board settle to the bottom of its column, keeping their order.
 function settle(list){
   const bottom=Math.max(...list.map(t=>t.oy0!=null?t.oy0:t.oy)), cols={};
@@ -1467,7 +1473,8 @@ const TIERS=[
    boards:['Grand Tower','Mountain'],                                                    deal:{maxOpen:3, pOpen:.92, pEasy:0, tries:48}}
 ];
 const tierCache=new Map();
-function tierFor(level){
+function tierFor(level){ const t=baseTier(level); return isGravityLevel(level) ? Math.min(t,1) : t }
+function baseTier(level){
   if(level<=LAYOUTS.length) return level<=7 ? 0 : 1;
   if(tierCache.has(level)) return tierCache.get(level);
   let start=LAYOUTS.length+1, c=0;
@@ -1618,7 +1625,8 @@ function makeGame(L, extra, cfg){
   }
   best.forEach((f,t)=>{ t.face=f });
   // Special Challenge: about a third of the tiles start face-down.
-  if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.38) t.hidden=true });
+  if(extra.mercy){ /* Waddles flipped them all face up */ }
+  else if(extra.challenge) tiles.forEach(t=>{ if(RNG()<0.38) t.hidden=true });
   // UNBEATABLE: about a third of the tiles start face-down on every level, not just Special Challenges.
   else if(extra.tier===4 && !L.gravity) tiles.forEach(t=>{ if(RNG()<0.35) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
@@ -1628,7 +1636,9 @@ function makeGame(L, extra, cfg){
 function newGame(level){
   const L = layoutFor(level);
   const tier=tierFor(level);
-  makeGame(L, {level, tier, challenge:!!L.steamers, look:lookFor('level-'+level)}, TIERS[tier].deal);
+  // Lost this UNBEATABLE level twice in a row? Waddles helps: every tile face up, no bomb, and a HARD-sized deal. Same stars.
+  const ta=stats.tryAgain, mercy = tier===4 && ta && ta.l===level && ta.n>=2 ? ta.n : 0;
+  makeGame(L, {level, tier, mercy, challenge:!!L.steamers, look:lookFor('level-'+level)}, mercy ? TIERS[3].deal : TIERS[tier].deal);
   store.set('mfb.level', level);
   stats.maxLevel=Math.max(stats.maxLevel, level); saveStats();
   // About 2.2 seconds a tile on EZ PZ, 2 on CHILL, plus a little breathing room.
@@ -1871,6 +1881,7 @@ function onTap(e){
   if(e.button>0) return;
   if(e.target.closest('#board .steamer') && !e.target.closest('#board .tile')){ toast('Clear the tiles on top of the steamer to lift its lid'); return }
   const el=e.target.closest('#board .tile'); if(!el || busy || autoRunning || G.won) return;
+  if(isLost(G)){ showLoss(lostKind(G)); return }   // a lost board stays lost, even if a pop-up covered the loss screen
   const t=byId(+el.dataset.id);
   if(!t || t.where!=='board') return;
   const live=boardTiles();
@@ -2110,6 +2121,7 @@ function win(){
   if(G.layout==='Great Pyramid' || G.layout==='Jade Pyramid') stats.pyramid++;
   const wasGolden = stats.golden>0; if(wasGolden) stats.golden--;
   let spinNow=false;
+  if(!G.daily) stats.tryAgain=null;
   const dDay = G.daily ? (dayDiff(G.daily, today())===1 ? G.daily : today()) : null;   // finished just after midnight: it's still that day's puzzle
   if(G.daily){
     const d=dDay;
@@ -2185,6 +2197,8 @@ function showEntry(){
     : G.gravity ? '<b>🌊 Gravity Level</b><br>Clear a tile and everything above it in that column falls down. Watch what drops!'
     : hid4 ? '<b>💀 Face-down tiles</b><br>About a third of the tiles are hidden. Tap a free one to peek (2 at a time), and remember what you saw.'
     : '<b>✨ Special Challenge</b><br>Tap a hidden tile to peek (2 at a time). Clear the tiles on a steamer to lift its lid.';
+  if(G.mercy){ $('#eChal').style.display='block'; $('#eLine').textContent='Waddles is helping out on this one. 🐧'
+    $('#eChal').innerHTML="<b>🐧 Waddles is helping out!</b><br>He flipped every tile face up, hid the bomb, and loosened the deal a little. Same stars. Let's get it!" }
   if(G.bomb) $('#eChal').innerHTML = `<b>💣 Bomb tiles!</b><br>Clear the two bomb tiles within <b>${G.bomb.fuse} moves</b>, or they explode and you lose the level.`+(G.challenge||hid4?'<br><br>'+$('#eChal').innerHTML:'');
   [...$('#ePips').children].forEach((p,i)=>{ p.classList.toggle('on', i<=G.tier); p.style.animationDelay=(0.85+i*0.12)+'s' });
   o.classList.remove('play','t0','t1','t2','t3','t4'); void o.offsetWidth;
@@ -2206,6 +2220,7 @@ function playWinEntrance(earned){
   panel.classList.remove('play');
   let k=0;
   [...panel.children].forEach(el=>{
+    if(el.matches('.winGo')){ el.classList.add('rise'); el.style.animationDelay='1.1s'; return }   // the pinned button comes in early, not after every chip
     if(el.matches('.rays,.glow,.spark,.bloom,h2')) return;
     if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=(0.75+k++*0.12)+'s' });
     else { el.classList.add('rise'); el.style.animationDelay=(0.75+k++*0.12)+'s' }
@@ -2501,7 +2516,7 @@ function openDaily(){
    An original penguin she dresses up with stars. Art is drawn in a 200 x 240 box: the head's top is near
    y 60, eyes at y 104, neck at y 132, belly 110 to 215, and the right flipper near x 160. */
 function itemLabel(it){ return it.proper ? it.name : it.name.toLowerCase() }
-const PSLOTS=[['hat','Hats','🎩'],['eyes','Glasses','👓'],['neck','Neck','🧣'],['hold','Hold','☕'],['body','Outfits','👕'],['feet','Shoes','👢'],['bg','Places','🏞️']];
+const PSLOTS=[['hat','Hats','🎩'],['eyes','Glasses','👓'],['neck','Neck','🧣'],['hold','Hold','☕'],['body','Outfits','👕'],['feet','Shoes','👢'],['pet','Pets','🐾'],['bg','Places','🏞️']];
 const flowerDot=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r*.7).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r*.7).toFixed(1)}" r="${r*.55}" fill="${c}"/>`).join('')}<circle r="${r*.4}" fill="#ffe27a"/></g>`;
 // A $1 iced coffee in a clear cup, with the given coffee color and anything extra on top.
 const icedCoffee=(c, extra='')=>`<path d="M146 134 L176 134 L172 190 L150 190Z" fill="rgba(255,255,255,.75)" stroke="#aaa" stroke-width="1.5"/><path d="M148 148 L174 148 L172 190 L150 190Z" fill="${c}"/>${extra}<rect x="152" y="154" width="8" height="8" rx="1.5" fill="#f3f8fb" opacity=".8"/><rect x="162" y="162" width="8" height="8" rx="1.5" fill="#f3f8fb" opacity=".8"/><path d="M166 136 L176 108" stroke="#e53935" stroke-width="4" stroke-linecap="round"/><ellipse cx="161" cy="134" rx="15" ry="3.5" fill="none" stroke="#aaa" stroke-width="1.5"/>`;
@@ -2683,7 +2698,7 @@ function pengSVG(wear, extra='', o={}){
     <path class="pbeakL" d="M94 117 Q100 119.5 106 117 Q100 125 94 117Z" fill="#e08c14"/><path class="pbeakU" d="M93.5 116.5 Q100 111.5 106.5 116.5 Q100 120 93.5 116.5Z" fill="#f5a623"/><g class="pfx"><g class="fx-love"><path d="M86 112 L77.5 103.5 A4.8 4.8 0 0 1 86 97.5 A4.8 4.8 0 0 1 94.5 103.5Z M114 112 L105.5 103.5 A4.8 4.8 0 0 1 114 97.5 A4.8 4.8 0 0 1 122.5 103.5Z" fill="#e53935"/><path d="M81 101 l2 -1.5 M109 101 l2 -1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g><g class="fx-happy"><path d="M77 107 Q86 96 95 107 M105 107 Q114 96 123 107" stroke="#222" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g class="fx-meh"><path d="M75.5 105 a10.6 10.6 0 0 1 21.2 0Z M103.3 105 a10.6 10.6 0 0 1 21.2 0Z" fill="#fbf7ee"/><path d="M75 105 H97 M103 105 H125" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M75 93 L94 95 M106 95 L125 93" stroke="#222" stroke-width="2.6" stroke-linecap="round"/></g><g class="fx-wow"><ellipse cx="100" cy="121" rx="5" ry="6.5" fill="#6d3400"/><path d="M77 95 Q86 90 95 94 M105 94 Q114 90 123 95" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g class="fx-worried"><path d="M76 97 L94 92 M124 97 L106 92" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M134 90 q-4 6 0 8 q4 -2 0 -8Z" fill="#7fd3ff"/></g><g class="fx-blush"><path d="M63 119 l4 -5 M68 120 l4 -5 M73 120 l4 -5 M123 120 l4 -5 M128 120 l4 -5 M133 119 l4 -5" stroke="#e05570" stroke-width="1.6" stroke-linecap="round"/></g></g>${angry?ANGRY_FACE:''}${eyes}${hat}${o.head||''}
    </g>
    <g class="pflipR"><ellipse cx="162" cy="148" rx="13" ry="29" fill="#2c3440" transform="rotate(-22 162 148)"/>${hold}</g>
-  </g></svg>`;
+  </g>${wear.pet ? `<g class="ppet">${L('pet')}</g>` : ''}</svg>`;
 }
 // Random idle moves, played now and then on any Waddles on screen.
 const PENG_MOVES=['wave','flap','look','tilt','hop','dance','wave','look','stretch','yawn','preen','fluff','nod','chirp','look','preen'];
@@ -2849,6 +2864,11 @@ ITEMS.push(
     [[12,170,'#e53935'],[24,150,'#fdd835'],[14,130,'#42a5f5'],[26,176,'#ec407a'],[20,118,'#e53935']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')+
     `<rect x="172" y="196" width="24" height="18" fill="#e53935"/><path d="M184 196 v18 M172 205 h24" stroke="#fdd835" stroke-width="3"/><rect x="176" y="214" width="20" height="14" fill="#1e88e5"/><path d="M186 214 v14" stroke="#fff" stroke-width="3"/>`}
 );
+// Prices went up 2.5x in Dec 2026: wins pay a lot more than when these were set, so the closet stays something to save for.
+const PRICE_SCALE=2.5;
+ITEMS.forEach(i=>{ i.price = i.id==='crown' ? 60000 : Math.round(i.price*PRICE_SCALE/100)*100 });
+// Waddles' pet. The most expensive thing in the closet.
+ITEMS.push({id:'mochi', slot:'pet', name:'Mochi the Seal Pup', price:150000, say:"This is Mochi. Mochi is my best friend. Mochi stays. 🦭", svg:`<ellipse cx="31" cy="234" rx="27" ry="4" fill="rgba(0,0,0,.15)"/><path d="M11 225 Q2 219 3 211 Q8 216 13 218 Q11 210 16 206 Q18 214 20 220Z" fill="#d6dfe9"/><path d="M10 226 C8 212 22 203 37 203 C51 203 58 212 56 222 C55 232 44 235 32 235 C20 235 11 232 10 226Z" fill="#f6f9fc" stroke="#c4cfdc" stroke-width="1.5"/><path d="M18 222 q5 3 10 1 M22 228 q5 2 9 0" stroke="#dbe3ec" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="231" rx="7" ry="3.2" fill="#dde5ee" transform="rotate(-14 42 231)"/><circle cx="44" cy="207" r="14" fill="#f9fbfd" stroke="#c4cfdc" stroke-width="1.5"/><path d="M38 194 q2 -5 5 -1 q2 -4 5 0" stroke="#c4cfdc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M53 196 l-6 -3.6 v7.2Z M53 196 l6 -3.6 v7.2Z" fill="#ff7aa8"/><circle cx="53" cy="196" r="1.8" fill="#e0558a"/><circle cx="38.5" cy="205" r="3.7" fill="#1d1d24"/><circle cx="49.5" cy="205" r="3.7" fill="#1d1d24"/><circle cx="39.8" cy="203.6" r="1.3" fill="#fff"/><circle cx="50.8" cy="203.6" r="1.3" fill="#fff"/><ellipse cx="34" cy="211.5" rx="2.8" ry="1.7" fill="#f8a5b5" opacity=".85"/><ellipse cx="54" cy="211.5" rx="2.8" ry="1.7" fill="#f8a5b5" opacity=".85"/><ellipse cx="44" cy="211" rx="2.4" ry="1.7" fill="#2c2c35"/><path d="M41.6 213.6 q1.2 1.6 2.4 0 q1.2 1.6 2.4 0" stroke="#2c2c35" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M37 211 l-7 -1.2 M37 213 l-7 1.4 M51 211 l7 -1.2 M51 213 l7 1.4" stroke="#9aa7b5" stroke-width=".8" stroke-linecap="round"/>`});
 const shopItems = slot => ITEMS.filter(i=>i.slot===slot && (!i.holiday || isDecember() || P().owned.includes(i.id)));
 
 /* ---------- 1. Daily goals ---------- */
@@ -2891,7 +2911,7 @@ function goalProgress(w){
 
 /* ---------- 3. Treasure chest: a gem per win, 5 gems opens it ---------- */
 function chestReward(){
-  const r=Math.random(), cheap=ITEMS.filter(i=>!i.holiday && !P().owned.includes(i.id) && i.price<=2500);
+  const r=Math.random(), cheap=ITEMS.filter(i=>!i.holiday && !P().owned.includes(i.id) && i.price<=2500*PRICE_SCALE);
   if(r<.15 && adopted() && cheap.length){ const it=pick(cheap); P().owned.push(it.id); return {icon:'🎁', text:`A ${it.name} for ${P().name}!`, item:it} }
   if(r<.32){ stats.golden+=2; applyScene(); return {icon:'✨', text:'Golden Tiles! Double stars for your next 2 games.'} }
   const s=pick([500,750,1000,1000,1500,2000]); stats.stars+=s; return {icon:'⭐', text:`${num(s)} stars!`};
@@ -2924,7 +2944,7 @@ function checkPostcard(){
   const p=P(); if(!p.nextPostcard){ p.nextPostcard=nowMs()+20*3.6e6; saveStats(); return false }
   if(nowMs()<p.nextPostcard) return false;
   const pc=pick(isDecember()?[...POSTCARDS,...XMAS_POSTCARDS,...XMAS_POSTCARDS]:POSTCARDS);
-  let gift, cheap=ITEMS.filter(i=>!i.holiday && !p.owned.includes(i.id) && i.price<=2500);
+  let gift, cheap=ITEMS.filter(i=>!i.holiday && !p.owned.includes(i.id) && i.price<=2500*PRICE_SCALE);
   if(Math.random()<.4 && cheap.length){ const it=pick(cheap); p.owned.push(it.id); gift=`a <b>${it.name}</b>! It's in your Closet.` }
   else { const s=pick([400,500,750,1000,1200]); stats.stars+=s; gift=`<b>${num(s)} stars</b>! ⭐` }
   p.nextPostcard=nowMs()+(30+Math.random()*24)*3.6e6; p.postcards=(p.postcards||0)+1; moodUp(8); saveStats();
@@ -3316,6 +3336,7 @@ const TILE_THEMES=[
   {id:'rose',     name:'Rose Gold',     price:4000, face:['#fffaf8','#fbede8','#f2d9cf'], base:['#f1d1c1','#d9a68b','#b0745a']},
   {id:'honey',    name:'Honey',         price:5000, face:['#fffcf1','#fbefcf','#f2dca6'], base:['#efd79c','#d8ae5e','#a57826']}
 ];
+TILE_THEMES.forEach(t=>{ if(t.price) t.price=Math.round(t.price*PRICE_SCALE/100)*100 });
 const ownsTheme = t => t.price===0 || !!(stats.tileThemes||{})[t.id];
 function applyTileTheme(){
   const t=TILE_THEMES.find(x=>x.id===settings.tileTheme && ownsTheme(x)) || TILE_THEMES[0], b=document.body.style;
@@ -3507,7 +3528,7 @@ function pengFace(svg, f, ms=2600){
   if(!svg) return; FACES.forEach(x=>svg.classList.remove('f-'+x)); if(!f) return;
   svg.classList.add('f-'+f); clearTimeout(svg._ft); if(ms) svg._ft=setTimeout(()=>svg.classList.remove('f-'+f), ms);
 }
-const ITEM_LOVES=['chicken','coffee','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
+const ITEM_LOVES=['mochi','chicken','coffee','owenboots','joeyboots','prideflag','biband','hhnh','vajacket','coin','gradcap','santorini','hamburg','paris','dublin',
   'ipa','boxwine','mombun','broadway','playbill','witchhat','bubblewand','elle','tiedye','flagstaff','courtroom','lcsw','crown','cloudslides','airpods','peace','nau','uta',
   'homes','gavel','santa','spartan','cape','beach','otftank','suv','santafe','ivoted','dissent','hippieshades','barroco','mimosa','sushi','poke','talarico'];
 const ITEM_MEH=['coffeecream','dsm5','rois','sallyport','piv','rainboots','reading','book','chef'];
@@ -3587,7 +3608,7 @@ async function funSync(){
 }
 setTimeout(funSync, 6000);
 window.addEventListener('online', funSync);
-const funKind = g => g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular';
+const funKind = g => (g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular')+(g.mercy?' (Waddles helped)':'');
 function funReset(){
   funCtx={ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
   const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.querySelector('.thx').textContent='';
@@ -3645,7 +3666,7 @@ const bombBadge = id => isBomb(id) ? `<span class="bombBadge${G.bomb.left<=3?' u
 const SOOT=`<g opacity=".55" fill="#3a3a3a"><ellipse cx="72" cy="96" rx="7" ry="5"/><ellipse cx="128" cy="116" rx="6" ry="4"/><ellipse cx="100" cy="88" rx="5" ry="3"/></g><g class="psmoke" fill="#9e9e9e" opacity=".7"><circle cx="122" cy="40" r="8"/><circle cx="132" cy="30" r="6"/><circle cx="140" cy="20" r="4"/></g>`;
 function setupBomb(level){
   G.bomb=null;
-  if(!settings.tray || G.tier==null || G.tier<2 || G.gravity || G.daily || hashStr('bomb-'+level)%3) return false;
+  if(!settings.tray || G.tier==null || G.tier<2 || G.gravity || G.daily || G.mercy || hashStr('bomb-'+level)%3) return false;
   const line=solveFrom(60000, true); if(!line || !line.length) return false;
   // Replay the winning line to see which pairs it clears, and on which move.
   const tray=[], key=id=>keyOf(G.tiles[id].face); let best=null;
@@ -3676,7 +3697,7 @@ function bombAfterMove(){
   const B=G.bomb; if(!B || B.done || autoRunning) return;
   const [a,b]=B.ids.map(byId);
   if(a.where==='gone' && b.where==='gone'){
-    B.done=true; B.defused=true; const bonus=100*(G.tier||1); stats.stars+=bonus; stats.bombsDefused=(stats.bombsDefused||0)+1; saveStats();
+    B.done=true; B.defused=true; const bonus=Math.round(250*TIERS[G.tier||2].mult); stats.stars+=bonus; stats.bombsDefused=(stats.bombsDefused||0)+1; saveStats();
     setTimeout(()=>{ const ps=$('#pengBtnIcon svg'); pengFace(ps,'wow',1000); setTimeout(()=>pengFace(ps,'love',1600),1000); praise('Bomb defused! ✂️'); tone(880,0.1,'triangle',0.1); tone(1320,0.22,'sine',0.1,0.1); toast(`💣 Defused with ${B.left} move${B.left===1?'':'s'} to spare! +${bonus} ⭐`) }, FLY_MS);
     return;
   }
@@ -3730,6 +3751,7 @@ function trayFull(){
 }
 function showLoss(kind){
   const bomb=kind==='bomb';
+  if(!G.lossCounted && !G.daily){ const r=stats.tryAgain; stats.tryAgain={l:G.level, n:(r&&r.l===G.level?r.n:0)+1} }
   if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
   $('#loseTitle').textContent = bomb ? 'KABOOM! 💥' : 'Level lost';
@@ -3739,7 +3761,8 @@ function showLoss(kind){
   [392,370,349].forEach((f,i)=>tone(f,0.32,'triangle',0.1,i*0.3)); tone(311,0.8,'triangle',0.1,0.9); buzz([60,80,120]);
   clearTimeout(loseT); loseT=setTimeout(()=>{ if(!$('#lose').classList.contains('open')) return;
     $('#losePeng').innerHTML=pengSVG(w, ' happy'+pengCls());
-    const b=$('#loseSay'); b.textContent=pick(PEP_TALK); b.classList.add('pep'); tone(1250,0.06,'sine',0.09); tone(1550,0.08,'sine',0.07,0.07) }, 2600);
+    const ta=stats.tryAgain, helpNext=!G.daily && G.tier===4 && ta && ta.l===G.level && ta.n>=2;
+    const b=$('#loseSay'); b.textContent=helpNext ? (G.mercy ? "Still tough? I'm still helping. We've got this together! 🐧" : "Okay, next try I'm helping out. We've got this together! 🐧") : pick(PEP_TALK); b.classList.add('pep'); tone(1250,0.06,'sine',0.09); tone(1550,0.08,'sine',0.07,0.07) }, 2600);
 }
 $('#loseRetry').addEventListener('click', ()=>{ clearTimeout(loseT); closeAll(); restartCurrent() });
 $('#loseHome').addEventListener('click', ()=>{ clearTimeout(loseT); closeAll(); restartCurrent(); setTimeout(()=>{ closeEntry(); closeAll(); showHome() }, 60) });

@@ -74,6 +74,14 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Rank uses `rankStars()` (balance plus what Waddles, the closet and tile styles cost), so spending never lowers it.
   Advent doors are per year (`advYear`). A Daily finished just after midnight counts for the day it was dealt.
 - Audio goes through `ac()`, which suspends the AudioContext after 15 quiet seconds (music off) or when hidden.
+- Economy (Dec 2026): `PRICE_SCALE` (2.5) multiplies closet and tile-style prices once at load; Royal Crown is 60,000,
+  adopting stays 30,000, and chest/postcard gift pools use `2500*PRICE_SCALE`. The Prize Wheel pays 300-2,000 (jackpot 10,000);
+  a defused bomb pays `250*mult`.
+- Pets: the `pet` slot (Pets tab) draws beside Waddles' left foot, outside `pbody` (class `ppet`). Mochi the Seal Pup is 150,000.
+- UNBEATABLE mercy: `stats.tryAgain` counts straight losses on one level; from the 3rd try Waddles helps (`G.mercy`):
+  HARD-sized deal, no face-down tiles, no bomb, same stars. Logged as "(Waddles helped)" in the fun/loss kind.
+- Gravity levels can't really be lost, so `tierFor` caps them at CHILL (`baseTier` is the streak tier) and they're never lightning.
+- The win card's Next button is pinned (`.winGo`, sticky) so it's never below the fold on a phone.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
