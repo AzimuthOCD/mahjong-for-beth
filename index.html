@@ -371,6 +371,7 @@ svg.peng{overflow:visible}
 .advPanel h2 small{display:block;font-style:italic;font-size:15px;color:#7a5a33;margin-top:2px}
 .advPanel .advLine b,.advPanel .advTip{font-family:"IM Fell English",Georgia,serif}
 .advPanel .advLine b{font-weight:400;font-size:18px}
+.advMap .advStamp{font-family:"IM Fell English",Georgia,serif;font-size:12px;letter-spacing:.08em;fill:#a8361f}
 .advMap .advRose{font-family:"IM Fell English",Georgia,serif;font-size:12px;fill:#5b3d22}
 .advPage{font-family:"IM Fell English",Georgia,"Times New Roman",serif;color:#3f2a16}
 .advPage .advCh{font-style:italic;font-size:16px;letter-spacing:.06em;color:#8a5a2b;margin-top:2px}
@@ -1007,7 +1008,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.52';
+const APP_VERSION = '2026.12.02.53';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3232,40 +3233,48 @@ function openJourney(){
    adventures he grows a stage (advStages), which pengSVG draws as a bigger Waddles. State lives in stats.adv. */
 const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[1,1,2,2,3], ADV_PER_DAY=2;   // about 50 wins to fill his energy   // wins can cut a trip to half, at most
 const ADV_ART={
-  canyon:`<rect width="200" height="240" fill="#ffd9a0"/><circle cx="150" cy="58" r="22" fill="#fff3c4"/><path d="M0 120 L30 112 L38 96 L70 96 L78 116 L120 112 L128 92 L165 92 L172 118 L200 114 V240 H0Z" fill="#d97a4a"/><path d="M0 150 L40 146 L50 132 L90 132 L98 150 L140 146 L150 134 L200 136 V240 H0Z" fill="#b8562f"/><path d="M0 186 Q100 170 200 186 V240 H0Z" fill="#8f3f22"/><path d="M0 214 Q100 200 200 214 V240 H0Z" fill="#e3a06a"/>`,
-  sedona:`<rect width="200" height="240" fill="#cfe9ff"/><rect y="120" width="200" height="120" fill="#f6d7a8"/><path d="M14 196 L22 110 L30 100 L40 104 L46 196Z M120 196 L128 84 L138 72 L150 78 L156 120 L172 124 L178 196Z" fill="#c4502f"/><path d="M22 110 L30 100 L40 104 L38 120 L24 122Z M128 84 L138 72 L150 78 L148 96 L130 98Z" fill="#a33e22"/><g fill="#6f9a4a"><circle cx="70" cy="200" r="9"/><circle cx="82" cy="204" r="7"/><circle cx="186" cy="206" r="8"/></g><rect y="208" width="200" height="32" fill="#e8bf86"/>`,
+  desert:`<rect width="200" height="240" fill="#ffd98a"/><rect y="70" width="200" height="60" fill="#ffc46b"/><circle cx="150" cy="56" r="26" fill="#fff1b8"/><path d="M0 150 L40 138 L80 146 L130 134 L200 142 V240 H0Z" fill="#d99257"/><rect y="176" width="200" height="64" fill="#efc489"/>
+    <g fill="#4f8a4b" stroke="#2f5d2e" stroke-width="1.5"><path d="M30 196 v-52 a7 7 0 0 1 14 0 v52Z M30 168 h-8 v-14 a4 4 0 0 1 8 0Z M44 160 h8 v-18 a4 4 0 0 0 -8 0Z"/><path d="M168 200 v-40 a6 6 0 0 1 12 0 v40Z M168 178 h-7 v-10 a3.5 3.5 0 0 1 7 0Z"/></g>`,
+  blueridge:`<rect width="200" height="240" fill="#e3eef8"/><path d="M0 120 Q40 84 80 110 T160 96 T200 104 V240 H0Z" fill="#a9c2dc"/><path d="M0 146 Q50 112 100 136 T200 126 V240 H0Z" fill="#7f9fc4"/><rect y="176" width="200" height="64" fill="#8cbf6a"/>
+    <rect x="24" y="128" width="80" height="54" fill="#b4573b"/><path d="M18 130 L64 104 L110 130Z" fill="#7b3a26"/><g fill="#fbf6ea"><rect x="36" y="134" width="6" height="48"/><rect x="52" y="134" width="6" height="48"/><rect x="70" y="134" width="6" height="48"/><rect x="86" y="134" width="6" height="48"/></g>`,
+  wales:`<rect width="200" height="240" fill="#e4edf0"/><path d="M0 132 Q60 92 120 124 T200 112 V240 H0Z" fill="#8dbb73"/><path d="M0 166 Q70 136 140 160 T200 152 V240 H0Z" fill="#6fa55c"/><rect y="196" width="200" height="44" fill="#5f9750"/>
+    <g>${[[16,124],[186,116],[18,196],[184,204],[168,150]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.2" fill="#fbfbf6"/><circle cx="${x+(x<100?8:-8)}" cy="${y-2}" r="3.2" fill="#2b2b2b"/><path d="M${x-4} ${y+5} v4 M${x+4} ${y+5} v4" stroke="#2b2b2b" stroke-width="1.5"/>`).join('')}</g>`,
+  airport:`<rect width="200" height="240" fill="#e7ebef"/><rect x="12" y="28" width="176" height="120" rx="6" fill="#bfe3ff" stroke="#9aa6b1" stroke-width="4"/><path d="M100 28 V148" stroke="#9aa6b1" stroke-width="3"/>
+    <g transform="translate(2 -24) scale(.72)"><path d="M30 120 L70 100 L72 86 L78 86 L80 96 L120 78 L126 82 L90 104 L132 102 L136 108 L86 114 L60 126Z" fill="#fbfbfb" stroke="#8a96a1" stroke-width="2"/></g><path d="M12 136 Q60 124 188 132 V148 H12Z" fill="#dfe8ef"/>
+    <rect x="128" y="40" width="52" height="34" rx="3" fill="#232a31"/><g fill="#ffcf3a"><rect x="133" y="46" width="30" height="4"/><rect x="133" y="54" width="22" height="4"/><rect x="133" y="62" width="36" height="4"/></g><rect y="168" width="200" height="72" fill="#c8ced4"/>`,
   campus:`<rect width="200" height="240" fill="#d6ecff"/><rect y="186" width="200" height="54" fill="#8cc56a"/><rect x="34" y="88" width="132" height="100" fill="#b65a3c"/><path d="M26 92 L100 52 L174 92Z" fill="#8e3f28"/><g fill="#f4efe2"><rect x="46" y="102" width="20" height="24" rx="2"/><rect x="90" y="102" width="20" height="24" rx="2"/><rect x="134" y="102" width="20" height="24" rx="2"/><rect x="46" y="140" width="20" height="24" rx="2"/><rect x="134" y="140" width="20" height="24" rx="2"/></g><rect x="88" y="142" width="24" height="44" rx="10" fill="#5a2c1c"/><path d="M100 52 V30" stroke="#555" stroke-width="2"/><path d="M100 30 h18 l-4 5 l4 5 h-18Z" fill="#1e5aa8"/>`
 };
+// Props drawn just for a story (when no closet item fits). Same spot as held items: Waddles' right flipper.
+const ADV_PROPS={ espresso:`<g transform="translate(152 150)"><ellipse cy="12" rx="13" ry="3.4" fill="#fff" stroke="#9a9a9a" stroke-width="1.2"/><path d="M-7.5 0 h15 l-2.2 11 h-10.6Z" fill="#fff" stroke="#9a9a9a" stroke-width="1.2"/><path d="M7 3 q6 .5 4.5 5 q-1.2 3 -5.4 2.2" fill="none" stroke="#9a9a9a" stroke-width="1.6"/><ellipse cy=".6" rx="7.2" ry="1.7" fill="#5a3a22"/><path d="M-2 -4 q-2 -4 1 -7 M3 -4 q-2 -4 1 -7" stroke="#c9c2b8" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>` };
 const ADV_STOPS=[
   {id:'home', ic:'🏠', name:'Home Igloo', where:'Where every journey starts', dd:'hills'},
-  {id:'point', ic:'🧊', name:'Penguin Point', where:'Antarctica', bg:'snow', hold:'fishing', dd:'ice', ch:'In Which Waddles Visits His Cousins',
-   story:"Waddles waddled all the way to Penguin Point to visit his cousins. There was a belly-slide race (he won by a beak), a great deal of fish, and a long story by the fire about you."},
+  {id:'prescott', ic:'🎄', name:'Prescott', where:'Arizona', bg:'night', hold:'cocoa', dd:'pines', ch:'In Which Waddles Finds the Coziest Town',
+   story:"Waddles found the courthouse square in Prescott all lit up for the holidays and decided at once that it was the coziest town in Arizona. He sat on a bench with a cocoa and counted the lights until the stars came out."},
+  {id:'phoenix', ic:'🌵', name:'Phoenix', where:'Arizona', art:'desert', hold:'boba', dd:'mesas', ch:'In Which It Is Far Too Hot',
+   story:"It was a hundred and seventeen degrees in Phoenix. Waddles lasted four minutes outside, then found the nearest air-conditioned mall and refused to leave until sundown."},
   {id:'flag', ic:'🌲', name:'Flagstaff', where:'Arizona', bg:'flagstaff', hold:'book', dd:'pines', ch:'In Which It Snows in Arizona',
    story:"In the tall pines of Flagstaff, Waddles found NAU and stood outside the social work building like a proud parent. Then, quite unexpectedly, it snowed. In Arizona. He was beside himself."},
-  {id:'canyon', ic:'🏜️', name:'Grand Canyon', where:'Arizona', art:'canyon', hold:'thermos', dd:'mesas', ch:'In Which Waddles Shouts Into a Canyon',
-   story:"At the edge of the Grand Canyon, Waddles took a deep breath and shouted MAHJONG. The canyon shouted it right back. After some thought, he declared it a tie."},
-  {id:'sedona', ic:'⛰️', name:'Sedona', where:'Arizona', art:'sedona', hold:'bubblewand', dd:'peaks', ch:'In Which Waddles Finds a Vortex',
-   story:"Among the red rocks of Sedona, Waddles found a vortex, spun around three times, and came away able to see auras. Yours, he reports, is gold."},
+  {id:'lex', ic:'⛰️', name:'Lexington', where:'Virginia', art:'blueridge', hold:'thermos', dd:'peaks', ch:'In Which Waddles Is Given a Biscuit',
+   story:"In Lexington, Virginia, Waddles strolled the old brick streets beneath the blue mountains, and a kind stranger handed him a warm biscuit. He thinks about that biscuit often."},
   {id:'uta', ic:'🎓', name:'Arlington', where:'Texas', art:'campus', hold:'dsm5', dd:'town', ch:'In Which Waddles Goes Back to School',
    story:"Waddles crept into a UTA social work class, sat very still in the back row, and took excellent notes. He now holds strong opinions about treatment plans."},
-  {id:'dallas', ic:'☕', name:'Dallas', where:'Texas', bg:'suv', hold:'coffee', dd:'town', ch:'In Which a Perfect Coffee Is Found',
-   story:"In Dallas, after a long search, Waddles found it at last: a $1 iced coffee, perfect mix. He bought two. The second one is yours."},
-  {id:'ellis', ic:'⚖️', name:'Ellis County', where:'Texas', bg:'courtroom', hold:'gavel', dd:'hills', ch:'In Which Waddles Claps Too Loudly',
-   story:"Waddles went to a Veteran Treatment Court graduation in Ellis County and clapped so hard the judge asked him to sit down. He regrets nothing."},
-  {id:'nyc', ic:'🗽', name:'New York City', where:'Broadway', bg:'broadway', hold:'playbill', dd:'town', ch:'In Which Waddles Tries to Defy Gravity',
-   story:"Under the bright lights of Broadway, Waddles saw Wicked and tried to defy gravity. He rose about two inches. He has been humming Popular ever since."},
-  {id:'london', ic:'💂', name:'London', where:'England', bg:'london', hold:'cocoa', dd:'town', ch:'In Which a Guard Does Not Laugh',
-   story:"Waddles spent a whole afternoon trying to make a Royal Guard laugh. The guard did not. Waddles respects this deeply and is practicing a serious face of his own."},
-  {id:'paris', ic:'🥐', name:'Paris', where:'France', bg:'paris', hold:'mimosa', dd:'town', ch:'In Which Waddles Orders a Croissant',
-   story:"In a little bakery in Paris, Waddles ordered a croissant in flawless French. (He said peep.) The baker was so charmed she gave him two."},
   {id:'dublin', ic:'☘️', name:'Dublin', where:'Ireland', bg:'dublin', hold:'ipa', dd:'hills', ch:'In Which Waddles Learns a Song',
    story:"On a rainy night in Dublin, Waddles wandered into a warm pub and learned a song. He does not know the words, but he knows the feeling."},
+  {id:'wales', ic:'🐑', name:'Wales', where:'Not a single whale', art:'wales', hold:'fishing', dd:'hills', ch:'In Which There Are No Whales',
+   story:"Waddles went to Wales fully expecting whales. There were no whales. There were, however, about four hundred sheep, and he spent the afternoon trying to pronounce the name of one very long town."},
+  {id:'london', ic:'💂', name:'London', where:'England', bg:'london', hold:'cocoa', dd:'town', ch:'In Which a Guard Does Not Laugh',
+   story:"Waddles spent a whole afternoon trying to make a Royal Guard laugh. The guard did not. Waddles respects this deeply and is practicing a serious face of his own."},
+  {id:'ellis', ic:'⚖️', name:'Ellis County', where:'Texas', bg:'courtroom', hold:'gavel', dd:'hills', ch:'In Which Waddles Claps Too Loudly',
+   story:"Waddles went to a Veteran Treatment Court graduation in Ellis County and clapped so hard the judge asked him to sit down. He regrets nothing."},
+  {id:'paris', ic:'🥐', name:'Paris', where:'France', bg:'paris', hold:'mimosa', dd:'town', ch:'In Which Waddles Orders a Croissant',
+   story:"In a little bakery in Paris, Waddles ordered a croissant in flawless French. (He said peep.) The baker was so charmed she gave him two."},
+  {id:'hamburg', ic:'🎄', name:'Hamburg', where:'Germany', bg:'hamburg', hold:'candycane', dd:'pines', ch:'In Which Waddles Befriends a Nutcracker',
+   story:"At the Christmas market in Hamburg, Waddles rode the carousel eleven times and made a friend for life: a very handsome nutcracker."},
   {id:'berlin', ic:'🥨', name:'Berlin', where:'Germany', bg:'berlin', hold:'tile', dd:'town', ch:'In Which There Is a Very Large Pretzel',
    story:"Waddles found the largest pretzel in all of Berlin. He could not finish it, so he wore it as a necklace for the rest of the day."},
-  {id:'hamburg', ic:'🎄', name:'Hamburg', where:'Germany', bg:'hamburg', hold:'cocoa', dd:'pines', ch:'In Which Waddles Befriends a Nutcracker',
-   story:"At the Christmas market in Hamburg, Waddles rode the carousel eleven times and made a friend for life: a very handsome nutcracker."},
-  {id:'greece', ic:'⛵', name:'Santorini', where:'Greece', bg:'santorini', dd:'sea', ch:'In Which Waddles Sails a Little Greek Ship',
-   story:"Waddles sailed into Santorini aboard a little Greek ship, just like the one on Lukas's arm. He says the sunset is lovely, though not as lovely as you."},
+  {id:'milan', ic:'✈️', name:'Milan Airport', where:'Italy (sort of)', art:'airport', hold:'espresso', dd:'plane', skip:true, ch:'In Which Waddles Does Not See Milan',
+   story:"Waddles landed in Milan, took one look around the airport, and decided that counted. He had a very small espresso at the gate, waved at the mountains through the window, and got right back on the plane. Milan will have to wait.",
+   again:"Waddles landed in Milan once more and, once more, did not leave the airport. It's tradition now."},
   {id:'back', ic:'🏡', name:'Home Again', where:'The end of the road, for now', bg:'cozy', dd:'hills', ch:'In Which Waddles Comes Home Again',
    story:"And so, after a long road, Waddles came home again: to his warm igloo, his own little chair, and you. He hung up every postcard and fell asleep before supper."}
 ];
@@ -3282,7 +3291,10 @@ function advStage(n){
   const S=advStages(); let i=0; S.forEach((s,k)=>{ if(n>=s[0]) i=k });
   return {i, name:S[i][1], scale:S[i][2], ic:S[i][3], next:S[i+1] ? {at:S[i+1][0], name:S[i+1][1]} : null};
 }
-function advState(){ if(!stats.adv) stats.adv={energy:0, at:0, trip:null, done:0, tour:1}; return stats.adv }
+function advState(){
+  if(!stats.adv) stats.adv={energy:0, at:0, trip:null, done:0, tour:1, route:2};
+  const a=stats.adv; if(a.route!==2){ a.route=2; if(!a.trip && a.at<=1) a.at=0 }   // the old first stop (Penguin Point) is gone
+  return a }
 const advNextStop = a => a.at+1 < ADV_STOPS.length ? a.at+1 : 1;
 const advSentToday = a => a.sent && a.sent.d===today() ? a.sent.n : 0;   // he heads out at most ADV_PER_DAY times a day
 const advCanGo = a => adopted() && !a.trip && a.energy>=100 && advSentToday(a)<ADV_PER_DAY;
@@ -3312,8 +3324,8 @@ function advStoryNotice(a){
   const stars=(last?5000:1500)+500*st.i, g=s.bg && itemById(s.bg), gift=g && !P().owned.includes(g.id) ? g : null;
   let story=s.story;
   if(last){ if(tour>1) story=`And so the ${['','first','second','third','fourth','fifth'][tour]||'next'} long journey came to its end. Waddles came home again, put the kettle on, and is already looking at the map.` }
-  else if(tour>1){ const r=mulberry32(hashStr('again-'+tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name); title=`In Which Waddles Returns to ${s.name}` }
-  const hold=s.hold && itemById(s.hold) ? itemById(s.hold).svg : undefined;
+  else if(tour>1){ const r=mulberry32(hashStr('again-'+tour+s.id)); story=s.again || ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name); title=s.skip ? s.ch : `In Which Waddles Returns to ${s.name}` }
+  const hold=s.hold ? (itemById(s.hold) ? itemById(s.hold).svg : ADV_PROPS[s.hold]) : undefined;
   const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
   return {html:`<div class="advPage"><div class="advCh">Chapter ${roman(chap)}</div><h2>${title}</h2><div class="advArt">${art}</div><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 A souvenir for the closet: <b>${gift.name}</b>`:''}</p></div>`,
     btn:'Turn the page 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more) }};
@@ -3368,6 +3380,7 @@ function advDoodle(kind, x, y){
     case 'town': return [[-8,0],[3,-3],[12,1]].map(([dx,dy])=>`<path d="M${x+dx-4} ${y+dy+5} v-6 l4 -4 l4 4 v6Z" fill="#f3e3bd" ${st}/>`).join('');
     case 'hills': return `<path d="M${x-15} ${y+5} q7 -11 14 0 q6 -8 13 0" fill="#9fb878" ${st}/>`;
     case 'ice': return `<path d="M${x-11} ${y+5} l4 -10 l3 4 l3 -7 l5 13Z M${x+4} ${y+5} l3 -6 l4 6" fill="#f4fbff" ${st}/>`;
+    case 'plane': return `<path d="M${x-10} ${y+4} l8 -3 l2 -7 h2 l0 6 l9 -3 l1 2 l-9 4 l6 3 l-1 2 l-8 -2 l-6 3Z" fill="#fbf6ea" ${st}/>`;
     case 'sea': return `<path d="M${x-12} ${y+3} q3 -3 6 0 t6 0 t6 0 M${x-7} ${y-4} q3 -3 6 0 t6 0" stroke="#4f7d78" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
     default: return '';
   }
@@ -3420,7 +3433,8 @@ function advMapSVG(a){
       ${home ? ADV_HOME_ICON : `<text y="8.5" text-anchor="middle" font-size="22">${s.ic}</text>`}
       ${been?`<g transform="translate(19 -19)"><circle r="9" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width="1"/><path d="M-4 0 l3 3 l5 -6" stroke="#fbf2dc" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`:''}
       ${nx?`<g transform="translate(-27 -26)"><path d="M0 14 V-6" stroke="${ADV_INK}" stroke-width="1.6"/><path d="M0 -6 l11 4 l-11 4Z" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width=".8"/></g>`:''}</g>
-      <text x="${p.x}" y="${p.y+47}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+61}" text-anchor="middle" class="advWhere">${s.where}</text>` });
+      <text x="${p.x}" y="${p.y+47}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+61}" text-anchor="middle" class="advWhere">${s.where}</text>
+      ${s.skip && been ? `<path d="M${p.x-s.name.length*3.9} ${p.y+42} H${p.x+s.name.length*3.9}" stroke="${ADV_RED}" stroke-width="2" stroke-linecap="round"/><g transform="translate(${Math.min(W-44, Math.max(44, p.x+(p.x>W/2?74:-74)))} ${p.y-4}) rotate(-12)"><rect x="-30" y="-10" width="60" height="19" rx="3" fill="none" stroke="${ADV_RED}" stroke-width="2"/><text y="4.5" text-anchor="middle" class="advStamp">SKIPPED</text></g>` : ''}` });
   // Waddles: standing beside his stop, or partway down the road while he travels
   const tp = a.trip ? bez(ctl(a.at), advFrac(a)) : {x:pts[a.at].x+(pts[a.at].x>W/2?-44:44), y:pts[a.at].y+22};
   if(adopted()) g+=pengSVG(Object.assign({}, pengWear(), {bg:null}), ' calm scene', {grow:1}).replace('<svg ', `<svg x="${(tp.x-27).toFixed(0)}" y="${(tp.y-70).toFixed(0)}" width="54" height="65" `)+(a.trip?`<text x="${(tp.x+16).toFixed(0)}" y="${(tp.y-28).toFixed(0)}" font-size="16">🎒</text>`:'');

@@ -98,7 +98,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   Its look is a cozy storybook, "Home and Back Again": an old hand-inked map (`advMapSVG`, `advDoodle`, `ADV_HOME_ICON` with a
   round green door), red footprints on the road walked, chapter cards ("Chapter VI: In Which...", `roman`, `.advPage` drop cap),
   "wanderlust" instead of energy, and the IM Fell English web font (loaded without blocking; Georgia offline). Keep it original:
-  no Tolkien names, places, or quotes.
+  no Tolkien names, places, or quotes. The road (route 2, Dec 2026): Home Igloo, Prescott, Phoenix, Flagstaff, Lexington VA,
+  Arlington TX (UTA), Dublin, Wales (no whales), London, Ellis County, Paris, Hamburg, Berlin, Milan Airport (`skip:true`: he never
+  leaves the airport; crossed out with a SKIPPED stamp), Home Again. `advState` moves anyone who'd only reached the old first stop
+  back to Home. Stops can use `ADV_PROPS` for a story-only prop and `again` for their own repeat-visit line.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
