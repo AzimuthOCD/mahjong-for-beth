@@ -363,6 +363,32 @@ svg.peng{overflow:visible}
 .moodRow>span{white-space:nowrap}
 .moodRow .hearts{font-size:18px;letter-spacing:1px}
 /* journey map */
+/* Waddles' Adventures: a parchment treasure map */
+.advPanel{max-width:440px;padding:14px 12px 12px;background:linear-gradient(#f8eed6,#ecd9ae);color:#4a2f18}
+.advPanel h2{margin:2px 50px 10px 4px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:26px;color:#5b3a1e;text-align:left}
+.advStatus{background:#fff9ea;border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 0 #d9c28f}
+.advLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;margin:2px 0 4px}
+.advLine span{font-weight:800;white-space:nowrap}
+.advBar{height:14px;border-radius:8px;background:rgba(91,58,30,.15);overflow:hidden;margin-bottom:8px}
+.advBar i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(90deg,#ffd54f,#ff9f1a);transition:transform .6s}
+.advBar.trip i{background:linear-gradient(90deg,#8fd0c7,#3a8f86)}
+.advTip{margin:0;font-size:14.5px;line-height:1.35;opacity:.9}
+.btn.advGo{display:block;width:100%;margin:4px 0 2px;font-size:21px;background:linear-gradient(#ffad5a,#e8661c);box-shadow:0 4px 0 #a9461a}
+.advScroll{height:min(48vh,460px);overflow-y:auto;border-radius:14px;background:#f2e3bf;box-shadow:inset 0 0 0 2px #b08d57;-webkit-overflow-scrolling:touch}
+.advMap{display:block;width:100%;height:auto}
+.advMap .advName{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;fill:#4a2f18}
+.advMap .advWhere{font-size:11px;fill:#7a5a33}
+.advGrow{display:flex;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;font-size:15px;flex-wrap:wrap;text-align:center}
+.advPips i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(91,58,30,.2);margin:0 2px}
+.advPips i.on{background:#e8661c}
+.advArt{width:170px;height:204px;margin:4px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 4px var(--gold),0 6px 18px rgba(0,0,0,.35)}
+.advArt svg{width:100%;height:100%;display:block}
+.advStory{font-size:18px;line-height:1.4;margin:0 0 10px}
+.advPrize{font-size:17px;font-weight:800;margin:0 0 6px}
+.advGrow2{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:4px 0 8px}
+.advGrow2>div{width:104px;text-align:center}
+.advGrow2 svg{width:104px;height:125px;display:block}
+.advGrow2 small{font-weight:800;opacity:.75}
 .journeyPanel{max-width:440px;padding:14px 10px 12px;background:linear-gradient(#e9f7ef,#cdebd8)}
 .jScroll{height:min(64vh,560px);overflow-y:auto;border-radius:14px;background:linear-gradient(#bfe3cf,#9fd3b4);position:relative}
 .jWrap{position:relative}
@@ -690,9 +716,9 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
 .hmGo .s{display:block;font-size:17px;font-weight:800;opacity:.92}
 .hmGo:active{transform:translateY(4px);box-shadow:0 2px 0 #1d6b28}
 @keyframes hmPulse{50%{transform:scale(1.04)}}
-.hmRow{display:flex;gap:12px}
-.hmRow button{width:68px;height:68px;border:none;border-radius:20px;background:rgba(0,0,0,.28);color:#fff;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;line-height:1.1}
-.hmRow small{font-size:12px;font-weight:800;margin-top:3px}
+.hmRow{display:flex;gap:8px;justify-content:center}
+.hmRow button{position:relative;width:min(64px,16.5vw);height:min(64px,16.5vw);border:none;border-radius:20px;background:rgba(0,0,0,.28);color:#fff;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;line-height:1.1}
+.hmRow small{font-size:min(12px,3vw);font-weight:800;margin-top:3px}
 
 .funAsk{margin:10px 0 6px;padding:10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.12);text-align:center}
 .funAsk .q{display:block;font-size:17px;font-weight:900;margin-bottom:8px}
@@ -802,7 +828,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="hmTitle"><span class="a">Made of</span><span class="b">MAHJONG</span></div>
   <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><div class="hmName" id="hmName">Waddles</div></div>
   <button class="hmGo" id="hmGo"><span class="t">Mahjong!</span><span class="s" id="hmLevel">Level 1</span></button>
-  <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Closet</small></button><button data-hm="trophies">🏆<small>Trophies</small></button></div>
+  <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Closet</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
 
 <div id="tileDefs"></div>
@@ -943,6 +969,14 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="cGrid" id="cGrid"></div>
 </div></div>
 
+<div class="overlay" id="adv"><div class="panel advPanel">
+  <button class="close" data-close>&times;</button>
+  <h2>Waddles' Adventures</h2>
+  <div class="advStatus" id="advStatus"></div>
+  <div class="advScroll" id="advScroll"></div>
+  <div class="advGrow" id="advGrow"></div>
+</div></div>
+
 <div class="overlay" id="journey"><div class="panel journeyPanel">
   <button class="close" data-close>&times;</button>
   <h2 style="margin-bottom:2px">🗺️ Your Journey</h2><p id="jTitle" style="text-align:center;margin:0 0 8px;font-weight:700;opacity:.75"></p>
@@ -959,7 +993,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.48';
+const APP_VERSION = '2026.12.02.49';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1106,6 +1140,8 @@ function currentScene(){ const un=unlockedScenes(); return un.find(sc=>sc.id===s
 
 /* ---------- trophies ---------- */
 const TROPHIES = [
+  {id:'adv1',     icon:'🗺️', name:'Bon Voyage',       desc:'Send Waddles on his first adventure',        goal:s=>[(s.adv&&s.adv.done)||0,1]},
+  {id:'advWorld', icon:'🌍', name:'World Traveler',   desc:'Waddles makes it around the whole map',      goal:s=>[((s.adv&&s.adv.tour)||1)-1,1]},
   {id:'first',    icon:'🥇', name:'First Win',        desc:'Win your first game',                       goal:s=>[s.wins,1]},
   {id:'w10',      icon:'🔟', name:'Getting Warm',     desc:'Win 10 games',                              goal:s=>[s.wins,10]},
   {id:'w50',      icon:'🌟', name:'Tile Pro',         desc:'Win 50 games',                              goal:s=>[s.wins,50]},
@@ -2736,8 +2772,10 @@ function pengSVG(wear, extra='', o={}){
   const hold = o.hold!=null ? o.hold : L('hold'), eyes = o.eyes!=null ? o.eyes : L('eyes'), hat = o.hat!=null ? o.hat : L('hat');
   const angry = o.hold==null && wear.hold && (itemById(wear.hold)||{}).angry;
   // Each Waddles blinks on his own rhythm (some double-blink), so two on screen never blink in sync.
+  // He grows with adventures (advStage): drawn smaller from his feet, so every item still lines up.
+  const gs=o.grow!=null ? o.grow : advStage().scale, gt=gs===1 ? '' : `translate(100 226) scale(${gs}) translate(-100 -226)`;
   const bl=(3+Math.random()*3.5).toFixed(2), bd=(Math.random()*4).toFixed(2), b2=Math.random()<.35?' b2':'';
-  return `<svg class="peng${hold?' holding':''}${angry?' angry':''}${b2}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" style="--blink:${bl}s;--bd:-${bd}s">${o.noBg?'':L('bg')}<ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
+  return `<svg class="peng${hold?' holding':''}${angry?' angry':''}${b2}${extra}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" style="--blink:${bl}s;--bd:-${bd}s">${o.noBg?'':(o.bgSvg||L('bg'))}<g${gt?` transform="${gt}"`:''}><ellipse class="pshadow" cx="100" cy="224" rx="52" ry="9" fill="rgba(0,0,0,.18)"/>
   <g class="pbody">
    ${wear.feet ? '' : `<g class="pfootL"><ellipse cx="78" cy="218" rx="18" ry="8.5" fill="#f5a623"/><path d="M66 219 l-3 3 M78 221 v3.5 M90 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g><g class="pfootR"><ellipse cx="122" cy="218" rx="18" ry="8.5" fill="#f5a623"/><path d="M110 219 l-3 3 M122 221 v3.5 M134 219 l3 3" stroke="#d98a12" stroke-width="2" stroke-linecap="round"/></g>`}
    <g class="ptorso"><ellipse cx="100" cy="141" rx="67" ry="79" fill="#2c3440"/><ellipse cx="100" cy="160" rx="50" ry="56" fill="#fbf7ee"/><ellipse cx="86" cy="146" rx="13" ry="18" fill="#fff" opacity=".22"/><path d="M76 120 q24 10 48 0" stroke="#e9e2d2" stroke-width="2" fill="none" opacity=".7"/>${L('body')}</g>
@@ -2752,7 +2790,7 @@ function pengSVG(wear, extra='', o={}){
     <path class="pbeakL" d="M94 117 Q100 119.5 106 117 Q100 125 94 117Z" fill="#e08c14"/><path class="pbeakU" d="M93.5 116.5 Q100 111.5 106.5 116.5 Q100 120 93.5 116.5Z" fill="#f5a623"/><g class="pfx"><g class="fx-love"><path d="M86 112 L77.5 103.5 A4.8 4.8 0 0 1 86 97.5 A4.8 4.8 0 0 1 94.5 103.5Z M114 112 L105.5 103.5 A4.8 4.8 0 0 1 114 97.5 A4.8 4.8 0 0 1 122.5 103.5Z" fill="#e53935"/><path d="M81 101 l2 -1.5 M109 101 l2 -1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g><g class="fx-happy"><path d="M77 107 Q86 96 95 107 M105 107 Q114 96 123 107" stroke="#222" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g class="fx-meh"><path d="M75.5 105 a10.6 10.6 0 0 1 21.2 0Z M103.3 105 a10.6 10.6 0 0 1 21.2 0Z" fill="#fbf7ee"/><path d="M75 105 H97 M103 105 H125" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M75 93 L94 95 M106 95 L125 93" stroke="#222" stroke-width="2.6" stroke-linecap="round"/></g><g class="fx-wow"><ellipse cx="100" cy="121" rx="5" ry="6.5" fill="#6d3400"/><path d="M77 95 Q86 90 95 94 M105 94 Q114 90 123 95" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g class="fx-worried"><path d="M76 97 L94 92 M124 97 L106 92" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M134 90 q-4 6 0 8 q4 -2 0 -8Z" fill="#7fd3ff"/></g><g class="fx-blush"><path d="M63 119 l4 -5 M68 120 l4 -5 M73 120 l4 -5 M123 120 l4 -5 M128 120 l4 -5 M133 119 l4 -5" stroke="#e05570" stroke-width="1.6" stroke-linecap="round"/></g></g>${angry?ANGRY_FACE:''}${eyes}${hat}${o.head||''}
    </g>
    <g class="pflipR"><ellipse cx="162" cy="148" rx="13" ry="29" fill="#2c3440" transform="rotate(-22 162 148)"/>${hold}</g>
-  </g>${wear.pet ? `<g class="ppet">${L('pet')}</g>` : ''}</svg>`;
+  </g></g>${wear.pet ? `<g class="ppet">${L('pet')}</g>` : ''}</svg>`;
 }
 // Battery: after 20 seconds with no taps, the always-on loops (Waddles idling, snow, scenery) pause until the next tap.
 let idleT=null;
@@ -2809,7 +2847,7 @@ function renderCloset(){
   if(!adopted()) return renderAdopt();
   $('#cName').textContent=pg.name+' ✏️';
   const m=pg.mood??70, eta=(pg.nextPostcard||0)-nowMs();
-  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span><span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`;
+  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span><span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span><span>· ${advStage().ic} ${advStage().name}</span>`;
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG(wearing());
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
@@ -3067,6 +3105,7 @@ function winExtras(w){
   if(streakFroze){ out.push('🧊 A streak freeze saved your streak!'); streakFroze=false }
   // Waddles
   if(adopted()){ moodUp(6); P().lastSeen=nowMs() }
+  advWin(out, w);
   // a surprise note, on about 1 in 4 days, with her first win that day
   const d=today();
   if(stats.noteDay!==d){ stats.noteDay=d;
@@ -3171,12 +3210,179 @@ function openJourney(){
   const sc=$('.jScroll'), cp=pos.find(p=>p.l===cur); sc.scrollTop=cp.y-sc.clientHeight/2;
 }
 
+/* ---------- Waddles' Adventures ----------
+   Wins give Waddles energy (harder levels give more, ADV_GAIN). At 100% Beth sends him to the next stop on the map.
+   The trip takes real time (ADV_TRIP_MS) and every win while he's away gets him there ADV_WIN_CUT sooner. When he
+   arrives something fun happens: a story card, stars, and a souvenir Place for the closet the first time. Every few
+   adventures he grows a stage (advStages), which pengSVG draws as a bigger Waddles. State lives in stats.adv. */
+const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[10,13,16,20,25];
+const ADV_ART={
+  canyon:`<rect width="200" height="240" fill="#ffd9a0"/><circle cx="150" cy="58" r="22" fill="#fff3c4"/><path d="M0 120 L30 112 L38 96 L70 96 L78 116 L120 112 L128 92 L165 92 L172 118 L200 114 V240 H0Z" fill="#d97a4a"/><path d="M0 150 L40 146 L50 132 L90 132 L98 150 L140 146 L150 134 L200 136 V240 H0Z" fill="#b8562f"/><path d="M0 186 Q100 170 200 186 V240 H0Z" fill="#8f3f22"/><path d="M0 214 Q100 200 200 214 V240 H0Z" fill="#e3a06a"/>`,
+  sedona:`<rect width="200" height="240" fill="#cfe9ff"/><rect y="120" width="200" height="120" fill="#f6d7a8"/><path d="M14 196 L22 110 L30 100 L40 104 L46 196Z M120 196 L128 84 L138 72 L150 78 L156 120 L172 124 L178 196Z" fill="#c4502f"/><path d="M22 110 L30 100 L40 104 L38 120 L24 122Z M128 84 L138 72 L150 78 L148 96 L130 98Z" fill="#a33e22"/><g fill="#6f9a4a"><circle cx="70" cy="200" r="9"/><circle cx="82" cy="204" r="7"/><circle cx="186" cy="206" r="8"/></g><rect y="208" width="200" height="32" fill="#e8bf86"/>`,
+  campus:`<rect width="200" height="240" fill="#d6ecff"/><rect y="186" width="200" height="54" fill="#8cc56a"/><rect x="34" y="88" width="132" height="100" fill="#b65a3c"/><path d="M26 92 L100 52 L174 92Z" fill="#8e3f28"/><g fill="#f4efe2"><rect x="46" y="102" width="20" height="24" rx="2"/><rect x="90" y="102" width="20" height="24" rx="2"/><rect x="134" y="102" width="20" height="24" rx="2"/><rect x="46" y="140" width="20" height="24" rx="2"/><rect x="134" y="140" width="20" height="24" rx="2"/></g><rect x="88" y="142" width="24" height="44" rx="10" fill="#5a2c1c"/><path d="M100 52 V30" stroke="#555" stroke-width="2"/><path d="M100 30 h18 l-4 5 l4 5 h-18Z" fill="#1e5aa8"/>`
+};
+const ADV_STOPS=[
+  {id:'home', ic:'🏠', name:'Home Igloo', where:'Where it all starts'},
+  {id:'point', ic:'🧊', name:'Penguin Point', where:'Antarctica', bg:'snow', hold:'fishing',
+   story:"Waddles visited his cousins at Penguin Point. They had a belly-slide race and he won by a beak. Then he talked about you for an hour straight."},
+  {id:'flag', ic:'🌲', name:'Flagstaff', where:'Arizona', bg:'flagstaff', hold:'book',
+   story:"Waddles toured NAU and stood outside the social work building like a proud parent. Then it snowed. In Arizona. He lost his mind."},
+  {id:'canyon', ic:'🏜️', name:'Grand Canyon', where:'Arizona', art:'canyon', hold:'thermos',
+   story:"Waddles yelled MAHJONG into the Grand Canyon. The canyon yelled it right back. He's calling it a tie."},
+  {id:'sedona', ic:'⛰️', name:'Sedona', where:'Arizona', art:'sedona', hold:'bubblewand',
+   story:"Waddles found a vortex in Sedona, spun around three times, and now says he can see auras. Yours is gold, obviously."},
+  {id:'uta', ic:'🎓', name:'Arlington', where:'Texas', art:'campus', hold:'dsm5',
+   story:"Waddles snuck into a UTA social work class and took very good notes. He has strong opinions about treatment plans now."},
+  {id:'dallas', ic:'☕', name:'Dallas', where:'Texas', bg:'suv', hold:'coffee',
+   story:"Waddles found a McDonald's with $1 iced coffee. Perfect mix. He bought two, and one is for you."},
+  {id:'ellis', ic:'⚖️', name:'Ellis County', where:'Texas', bg:'courtroom', hold:'gavel',
+   story:"Waddles went to a Veteran Treatment Court graduation in Ellis County. He clapped so hard the judge asked him to sit down. Worth it."},
+  {id:'nyc', ic:'🗽', name:'New York City', where:'Broadway', bg:'broadway', hold:'playbill',
+   story:"Waddles saw Wicked on Broadway and tried to defy gravity. He hopped about two inches. He's been humming Popular ever since."},
+  {id:'london', ic:'💂', name:'London', where:'England', bg:'london', hold:'cocoa',
+   story:"Waddles tried to make a Royal Guard laugh. The guard did not. Waddles respects the commitment and is practicing his serious face."},
+  {id:'paris', ic:'🥐', name:'Paris', where:'France', bg:'paris', hold:'mimosa',
+   story:"Waddles ordered a croissant in perfect French. (He said peep.) The baker gave him two."},
+  {id:'dublin', ic:'☘️', name:'Dublin', where:'Ireland', bg:'dublin', hold:'ipa',
+   story:"Waddles wandered into a pub in Dublin and learned a song. He doesn't know the words, but he knows the feeling."},
+  {id:'berlin', ic:'🥨', name:'Berlin', where:'Germany', bg:'berlin', hold:'tile',
+   story:"Waddles found the biggest pretzel in Berlin. He couldn't finish it, so he wore it as a necklace for the rest of the day."},
+  {id:'hamburg', ic:'🎄', name:'Hamburg', where:'Germany', bg:'hamburg', hold:'cocoa',
+   story:"Waddles went to the Christmas market in Hamburg, rode the carousel eleven times, and made friends with a nutcracker."},
+  {id:'greece', ic:'⛵', name:'Santorini', where:'Greece', bg:'santorini',
+   story:"Waddles sailed into Santorini on a little Greek ship, just like the one on Lukas's arm. He says the sunset is pretty, but not as pretty as you."},
+  {id:'back', ic:'🏡', name:'Home Sweet Home', where:'Around the world and back', bg:'cozy',
+   story:"Waddles made it all the way around the world and back home! He unpacked his tiny suitcase, hung up every postcard, and fell asleep in the closet."}
+];
+const ADV_AGAIN=["Waddles went back to {p} and made a new friend: a very polite seagull.","Waddles returned to {p} and got recognized. He signed one autograph. It was a footprint.",
+  "Waddles visited {p} again and found a lucky tile on the ground. He's saving it for you.","Waddles revisited {p} and tried the local snack. Ten out of ten. No notes.",
+  "Waddles went back to {p} and took 400 photos. They're all selfies.","Waddles toured {p} again, this time as the tour guide. Nobody understood him. Everyone tipped.",
+  "Waddles returned to {p}, got caught in a little rain, and did a puddle dance.","Waddles went back to {p} and wrote you a postcard. It just says PEEP, but he means it."];
+// Growth stages: [adventures needed, name, size, icon]. A function so pengSVG can use it before this block runs.
+function advStages(){ return [[0,'Hatchling',.82,'🐣'],[2,'Little Explorer',.87,'🐥'],[5,'Kiddo Explorer',.92,'🐧'],[9,'Big Explorer',.96,'🧭'],[14,'Grown-up Adventurer',1,'🏔️']] }
+function advStage(n){
+  if(n==null) n=(stats.adv && stats.adv.done) || 0;
+  const S=advStages(); let i=0; S.forEach((s,k)=>{ if(n>=s[0]) i=k });
+  return {i, name:S[i][1], scale:S[i][2], ic:S[i][3], next:S[i+1] ? {at:S[i+1][0], name:S[i+1][1]} : null};
+}
+function advState(){ if(!stats.adv) stats.adv={energy:0, at:0, trip:null, done:0, tour:1}; return stats.adv }
+const advNextStop = a => a.at+1 < ADV_STOPS.length ? a.at+1 : 1;
+const advLeft = a => a.trip ? Math.max(0, a.trip.start+a.trip.dur-(a.trip.cut||0)-nowMs()) : 0;
+const advFrac = a => a.trip ? Math.min(1, Math.max(0, 1-advLeft(a)/a.trip.dur)) : 0;
+function advFmt(ms){ const m=Math.max(1, Math.ceil(ms/60e3)), h=Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m} min` }
+function advEnergy(n){ if(!adopted()) return false; const a=advState(), was=a.energy; a.energy=Math.min(100, Math.round(a.energy+n)); return was<100 && a.energy>=100 }
+// On a win: speed up a trip in progress, add energy, and maybe he's arrived.
+function advWin(out, w){
+  if(!adopted()) return;
+  const a=advState();
+  if(a.trip && advLeft(a)>0){ a.trip.cut=(a.trip.cut||0)+ADV_WIN_CUT; out.push(`🧭 Your win got Waddles to ${ADV_STOPS[a.trip.to].name} 12 minutes sooner!`) }
+  const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?15:0));
+  if(full) out.push(a.trip ? '⚡ Waddles is fully charged for his next adventure!' : '🎒 Waddles is full of energy! Send him off from the Adventure map.');
+  else if(a.energy<100) out.push(`⚡ Waddles' energy: ${a.energy}%`);
+  advCheck(); advDots();
+}
+function advCheck(){ const a=stats.adv; return !!(a && a.trip && advLeft(a)===0 && advArrive()) }
+function advStart(){
+  const a=advState(); if(!adopted() || a.trip || a.energy<100) return;
+  const to=advNextStop(a); a.energy=0; a.trip={to, start:nowMs(), dur:ADV_TRIP_MS, cut:0}; saveStats();
+  tone(660,0.1,'triangle',0.1); tone(990,0.18,'sine',0.1,0.1); confetti(40);
+  toast(`🎒 Waddles is off to ${ADV_STOPS[to].name}! Back in ${advFmt(advLeft(a))}.`, 3200);
+  renderAdv(true); advDots();
+}
+function advArrive(){
+  const a=advState(); if(!a.trip) return false;
+  const s=ADV_STOPS[a.trip.to], before=advStage(), last=a.trip.to===ADV_STOPS.length-1;
+  a.at=a.trip.to; a.trip=null; a.done=(a.done||0)+1;
+  const stars=(last?5000:1500)+500*before.i; stats.stars+=stars;
+  let gift=null; const g=s.bg && itemById(s.bg); if(g && !P().owned.includes(g.id)){ P().owned.push(g.id); gift=g }
+  let story=s.story;
+  if(last){ if((a.tour||1)>1) story=`World tour number ${a.tour} is done! Waddles came home, unpacked his tiny suitcase, and is already planning the next one.`; a.tour=(a.tour||1)+1; a.at=0 }
+  else if((a.tour||1)>1){ const r=mulberry32(hashStr('again-'+a.tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name) }
+  const hold=s.hold && itemById(s.hold) ? itemById(s.hold).svg : undefined;
+  const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
+  pendingNotices.push({html:`<div class="advArt">${art}</div><h2>🗺️ Waddles made it to ${s.name}!</h2><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 Souvenir for the closet: <b>${gift.name}</b>`:''}</p>`, btn:'Yay! 🐧', after:()=>confetti(80)});
+  const now2=advStage();
+  if(now2.i>before.i){ stats.stars+=3000; pendingNotices.push(advGrowNotice(before, now2)) }
+  checkTrophies(); saveStats(); advDots(); return true;
+}
+function advGrowNotice(b, n){
+  const w=Object.assign({}, pengWear(), {bg:null}), d=(stats.adv && stats.adv.done) || 0;
+  return {html:`<div class="advGrow2"><div>${pengSVG(w,' scene',{grow:b.scale})}<small>Before</small></div><div>${pengSVG(w,' happy scene',{grow:n.scale})}<small>Now!</small></div></div>
+    <h2>${n.ic} Waddles grew up!</h2><p class="advStory">All that adventuring paid off. He's a <b>${n.name}</b> now.${n.next ? ` ${n.next.at-d} more adventures until he's a ${n.next.name}.` : ' Fully grown, and still your little guy.'}</p><p class="advPrize">+3,000 ⭐</p>`,
+    btn:'So proud! 💛', after:()=>confetti(120)};
+}
+function advDots(){ const d=$('#advDot'), a=stats.adv; if(!d) return;
+  d.style.display = adopted() && a && (a.trip ? advLeft(a)===0 : a.energy>=100) ? 'block' : 'none' }
+// The map: a parchment treasure map, one stop per island, a dotted trail, and Waddles walking it.
+function advMapSVG(a){
+  const n=ADV_STOPS.length, W=340, STEP=118, H=80+(n-1)*STEP+80;
+  const XS=[170,92,252,118,262,84,236,140,270,98,226,74,246,150,96,176];
+  const pts=ADV_STOPS.map((s,i)=>({x:XS[i%XS.length], y:70+i*STEP}));
+  const ctl=i=>{ const p=pts[i], q=pts[i+1]; return [p, {x:p.x, y:p.y+STEP*.55}, {x:q.x, y:q.y-STEP*.55}, q] };
+  const bez=(c,t)=>{ const u=1-t; return {x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x, y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y} };
+  const r=mulberry32(4242), R=(lo,hi)=>lo+r()*(hi-lo);
+  let g=`<defs><radialGradient id="advPaper" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#f4e6c4"/><stop offset="100%" stop-color="#dcc28c"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#advPaper)"/><rect x="7" y="7" width="${W-14}" height="${H-14}" rx="10" fill="none" stroke="#a9875a" stroke-width="1.5" stroke-dasharray="7 4"/>`;
+  for(let i=0;i<70;i++){ const x=R(18,W-30), y=R(30,H-30); g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -4 10 0 t10 0" stroke="#86b3ac" stroke-width="1.6" fill="none" opacity=".75"/>` }
+  g+=`<text x="${W-46}" y="${H*.42}" font-size="30" opacity=".85">🐳</text><text x="22" y="${H*.7}" font-size="26" opacity=".85">⛵</text><text x="${W-60}" y="${H*.86}" font-size="24" opacity=".8">🐙</text>`;
+  pts.forEach((p,i)=>{ const k=10, rr=[]; for(let j=0;j<k;j++) rr.push(40+r()*14);
+    const blob=sc=>{ let d=''; for(let j=0;j<=k;j++){ const a0=j/k*Math.PI*2, a1=(j+.5)/k*Math.PI*2, ra=rr[j%k]*sc, rb=rr[(j+1)%k]*sc;
+        const x0=p.x+Math.cos(a0)*ra, y0=p.y+8+Math.sin(a0)*ra*.78, cx=p.x+Math.cos(a1)*(ra+rb)/2*1.08, cy=p.y+8+Math.sin(a1)*(ra+rb)/2*.84;
+        d+= j ? ` Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x0.toFixed(1)} ${y0.toFixed(1)}` : `M${x0.toFixed(1)} ${y0.toFixed(1)}` }
+      return d+'Z' };
+    g+=`<path d="${blob(1)}" fill="#e8d39b" stroke="#8a6a3d" stroke-width="1.6"/><path d="${blob(.62)}" fill="#b9d08f" opacity=".9"/>` });
+  // compass rose
+  g+=`<g transform="translate(${W-44} 48)" opacity=".9"><circle r="22" fill="#fff6dc" stroke="#8a6a3d" stroke-width="1.5"/><path d="M0 -19 L5 0 L0 19 L-5 0Z" fill="#b5482e"/><path d="M-19 0 L0 -5 L19 0 L0 5Z" fill="#6b4a2b"/><text y="-24" text-anchor="middle" font-size="11" font-weight="800" fill="#6b4a2b">N</text></g>`;
+  // trail: walked part solid, the rest dotted
+  for(let i=0;i<n-1;i++){ const c=ctl(i), d=`M${c[0].x} ${c[0].y} C${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}`;
+    g+= i<a.at ? `<path d="${d}" stroke="#b5482e" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` : `<path d="${d}" stroke="#b5482e" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="1 10"/>` }
+  const nextI=a.trip ? a.trip.to : advNextStop(a);
+  pts.forEach((p,i)=>{ const s=ADV_STOPS[i], been=i<=a.at && i>0, cur=!a.trip && i===a.at, nx=i===nextI;
+    g+=`<g transform="translate(${p.x} ${p.y})">${cur||nx?`<circle r="32" fill="none" stroke="${nx?'#b5482e':'#e8a33a'}" stroke-width="3" stroke-dasharray="${nx?'5 5':'none'}"/>`:''}
+      <circle r="25" fill="#fff8e6" stroke="#6b4a2b" stroke-width="2.5"/><text y="9" text-anchor="middle" font-size="24">${s.ic}</text>
+      ${been?'<g transform="translate(19 -19)"><circle r="9" fill="#c0392b"/><path d="M-4 0 l3 3 l5 -6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>':''}
+      ${nx?'<text x="-30" y="-24" font-size="20">🚩</text>':''}</g>
+      <text x="${p.x}" y="${p.y+46}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+60}" text-anchor="middle" class="advWhere">${s.where}</text>` });
+  // Waddles: standing on his stop, or partway down the trail while he travels
+  const tp = a.trip ? bez(ctl(a.at), advFrac(a)) : {x:pts[a.at].x+(pts[a.at].x>W/2?-44:44), y:pts[a.at].y+22};   // at a stop he stands beside it
+  if(adopted()) g+=pengSVG(Object.assign({}, pengWear(), {bg:null}), ' calm scene', {grow:1}).replace('<svg ', `<svg x="${(tp.x-27).toFixed(0)}" y="${(tp.y-70).toFixed(0)}" width="54" height="65" `)+(a.trip?`<text x="${(tp.x+16).toFixed(0)}" y="${(tp.y-28).toFixed(0)}" font-size="16">🎒</text>`:'');
+  return {svg:`<svg class="advMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet">${g}</svg>`, ty:tp.y/H};
+}
+let advTimer=null;
+function renderAdv(scroll){
+  const a=advState(), st=advStage(), nx=ADV_STOPS[a.trip ? a.trip.to : advNextStop(a)];
+  let s='';
+  if(!adopted()) s=`<p class="advTip">Adopt Waddles in the Closet first. Then he can go exploring! 🥚</p><button class="btn" id="advCloset" style="margin-top:8px">Go to the Closet</button>`;
+  else {
+    s=`<div class="advLine"><b>⚡ Energy</b><span>${a.energy}%</span></div><div class="advBar"><i style="transform:scaleX(${(a.energy/100).toFixed(3)})"></i></div>`;
+    if(a.trip){ const left=advLeft(a);
+      s+=`<div class="advLine"><b>🧭 On the way to ${nx.name}</b></div><div class="advBar trip"><i style="transform:scaleX(${advFrac(a).toFixed(3)})"></i></div><p class="advTip"><b>${left>0?'Arrives in '+advFmt(left):'Arriving now!'}</b> Every win gets him there 12 minutes sooner.</p>` }
+    else if(a.energy>=100) s+=`<button class="btn big advGo" id="advGo">🎒 Send Waddles to ${nx.name}!</button>`;
+    else s+=`<p class="advTip">Win levels to fill his energy (harder levels give more). At 100% he can set off for <b>${nx.name}</b>.</p>`;
+  }
+  $('#advStatus').innerHTML=s;
+  const m=advMapSVG(a), sc=$('#advScroll'); sc.innerHTML=m.svg;
+  const done=a.done||0, S=advStages();
+  $('#advGrow').innerHTML=`<span>${st.ic} <b>${st.name}</b></span><span class="advPips">${S.map((x,i)=>`<i class="${i<=st.i?'on':''}"></i>`).join('')}</span><span>${done} adventure${done===1?'':'s'}${st.next?` · ${st.next.at-done} more to grow`:''}</span>`;
+  if(scroll) requestAnimationFrame(()=>{ sc.scrollTop=Math.max(0, m.ty*sc.scrollHeight-sc.clientHeight*.45) });
+  const go=$('#advGo'); if(go) go.onclick=advStart;
+  const cl=$('#advCloset'); if(cl) cl.onclick=openCloset;
+}
+function openAdventure(){
+  if(advCheck()){ showNotices(openAdventure); return }
+  closeAll(); renderAdv(true); open('#adv');
+  clearInterval(advTimer); advTimer=setInterval(()=>{
+    if(!$('#adv').classList.contains('open')){ clearInterval(advTimer); return }
+    if(advCheck()){ clearInterval(advTimer); showNotices(openAdventure) } else renderAdv(false) }, 20000);
+}
+
 /* ---------- On open / coming back to the app ---------- */
 function returnChecks(){
   ensureGoals(); moodDecay(); festive();
   let any=false;
   if(checkDatedNotes()) any=true;
   if(checkPostcard()) any=true;
+  if(advCheck()) any=true;
   return any;
 }
 document.addEventListener('visibilitychange', ()=>{
@@ -3223,6 +3429,7 @@ function mergeStats(a, b){
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
     if(k==='fun'||k==='lossLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(-3000); return }
+    if(k==='adv'){ const dx=x.done||0, dy=y.done||0; out[k]= dy>dx || (dy===dx && !x.trip && (y.trip || (y.energy||0)>(x.energy||0))) ? y : x; return }
     if(k==='boosts'||k==='lossByTier'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
@@ -3627,6 +3834,8 @@ function homeSay(first){
   else if(first){ const h=now().getHours();
     t = h<5||h>=22 ? 'Up late? Me too. 🌙' : h<11 ? 'Good morning, Beth! ☀️' : h<17 ? 'Hi Beth! 💛' : 'Evening, Beth! 🌙'; }
   else { const m=P().mood??70; t=fillItem(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) }
+  const av=stats.adv;
+  if(adopted() && av && !first && Math.random()<.45){ if(av.trip && advLeft(av)>0) t=`Almost to ${ADV_STOPS[av.trip.to].name}! 🎒`; else if(!av.trip && av.energy>=100) t='I have SO much energy. Adventure time? 🗺️' }
   const b=$('#hmBubble'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
 }
 function showHome(){
@@ -3635,7 +3844,7 @@ function showHome(){
   $('#hmLevel').textContent = G && G.daily ? 'Daily Challenge' : `Level ${num(G ? G.level : 1)}`;
   $('#hmPeng').innerHTML = pengSVG(pengWear(), ' happy'+pengCls());
   $('#hmName').textContent = adopted() ? P().name : '???';
-  h.classList.remove('out'); h.classList.add('show'); homeSay(true);
+  h.classList.remove('out'); h.classList.add('show'); homeSay(true); advDots();
   pengFace($('#hmPeng svg'), 'happy', 2400);
   setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
 }
@@ -3643,7 +3852,7 @@ function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.cla
 $('#hmGo').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
   setTimeout(()=>{ const s=$('#pengBtnIcon svg'); if(s) pengMove(s,'wave') }, 700) });
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
-  ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies})[b.dataset.hm]() });
+  ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
 $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
 
 /* ---------- "Was this level fun?" on every win, saved with what kind of level it was ---------- */
@@ -3814,6 +4023,7 @@ function trayFull(){
 }
 function showLoss(kind){
   const bomb=kind==='bomb';
+  if(!G.lossCounted) advEnergy(4);   // trying counts a little
   if(!G.lossCounted && !G.daily){ const r=stats.tryAgain; stats.tryAgain={l:G.level, n:(r&&r.l===G.level?r.n:0)+1} }
   if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
