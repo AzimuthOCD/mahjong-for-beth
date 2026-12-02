@@ -1266,6 +1266,14 @@ const TILE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidd
   <linearGradient id="bR" x1="0" x2="1"><stop offset="0" stop-color="#8e1f14"/><stop offset=".35" stop-color="#ec5a48"/><stop offset=".6" stop-color="#c0392b"/><stop offset="1" stop-color="#7a1a10"/></linearGradient>
   <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cbb7a"/><stop offset="1" stop-color="#17663a"/></linearGradient>
   <radialGradient id="fRose" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ff7a86"/><stop offset="1" stop-color="#b3162b"/></radialGradient>
+  <!-- watercolor bleeds for the rose: color that fades out to nothing, so edges look soaked in without any blur filter -->
+  <radialGradient id="wcPink"><stop offset="0" stop-color="#ef7b88" stop-opacity="0.62"/><stop offset=".55" stop-color="#ef7b88" stop-opacity="0.34"/><stop offset="1" stop-color="#ef7b88" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcCoral"><stop offset="0" stop-color="#f59a7e" stop-opacity="0.55"/><stop offset=".55" stop-color="#f59a7e" stop-opacity="0.30"/><stop offset="1" stop-color="#f59a7e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcLav"><stop offset="0" stop-color="#b98fd8" stop-opacity="0.45"/><stop offset=".55" stop-color="#b98fd8" stop-opacity="0.25"/><stop offset="1" stop-color="#b98fd8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcLime"><stop offset="0" stop-color="#c6d84f" stop-opacity="0.6"/><stop offset=".55" stop-color="#c6d84f" stop-opacity="0.33"/><stop offset="1" stop-color="#c6d84f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcTeal"><stop offset="0" stop-color="#6fcabd" stop-opacity="0.55"/><stop offset=".55" stop-color="#6fcabd" stop-opacity="0.30"/><stop offset="1" stop-color="#6fcabd" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcBlue"><stop offset="0" stop-color="#6f97d8" stop-opacity="0.5"/><stop offset=".55" stop-color="#6f97d8" stop-opacity="0.28"/><stop offset="1" stop-color="#6f97d8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wcYellow"><stop offset="0" stop-color="#f3d35e" stop-opacity="0.55"/><stop offset=".55" stop-color="#f3d35e" stop-opacity="0.30"/><stop offset="1" stop-color="#f3d35e" stop-opacity="0"/></radialGradient>
   <linearGradient id="fSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f29d12"/></linearGradient>
   <linearGradient id="fTulip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ab8"/><stop offset="1" stop-color="#d81b60"/></linearGradient>
   <linearGradient id="fBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9dff"/><stop offset="1" stop-color="#2741a8"/></linearGradient>
@@ -1331,8 +1339,8 @@ const bonnetSpike=(cx,base,rows)=>{
 const palmate=(x,y)=>[-70,-35,0,35,70].map(a=>`<ellipse cx="${x}" cy="${y-6}" rx="1.8" ry="6" fill="url(#lf)" transform="rotate(${a} ${x} ${y})"/>`).join('');
 const daisy=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${Array.from({length:14},(_,i)=>`<ellipse cx="0" cy="-7" rx="2" ry="6" fill="#ffffff" stroke="#b9c3b2" stroke-width=".5" transform="rotate(${i*360/14})"/>`).join('')}<circle r="3.6" fill="#f6b81e"/><circle cx="-1" cy="-1" r="1.3" fill="#ffe27a"/></g>`;
 const INK='stroke="#2b2b2b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-// Her watercolor rose tattoo (right forearm), lying on its side: the rose's face opens to the left (a small spiral at the front,
-// big ruffled petals behind it with pale folded edges and deep red in the folds), and the leafy sprig trails right from its base:
+// Her watercolor rose tattoo (right forearm), lying on its side with the stem on the left: the rose's face opens to the right (a small spiral at the front,
+// big ruffled petals behind it with pale folded edges and deep red in the folds), and the leafy sprig trails left from its base:
 // a lime leaf by the bloom, then rounded sage leaves on a vine ending in a teal splash, a yellow wash, and blue splatters.
 // No SVG filters: layered translucent washes only, so it's crisp at any size.
 function roseWC(){
@@ -1340,6 +1348,19 @@ function roseWC(){
   const L=(d,c,o,w=.7)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot=(x,y,r,c,o=.75)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
   let g='';
+  const B=(cx,cy,rx,ry,id,a=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id})" transform="rotate(${a} ${cx} ${cy})"/>`;
+  // a painted streak: a broad brush drag that thins toward its end and finishes soft and round, not in a point
+  const S=(x1,y1,x2,y2,w,c,o,bend=0,we=w*.35)=>{ const dx=x2-x1, dy=y2-y1, l=Math.hypot(dx,dy), ux=dx/l, uy=dy/l, nx=-uy, ny=ux, mx=(x1+x2)/2+nx*bend, my=(y1+y2)/2+ny*bend, f=v=>v.toFixed(1);
+    return `<path d="M${f(x1+nx*w)} ${f(y1+ny*w)} Q${f(mx+nx*w*.8)} ${f(my+ny*w*.8)} ${f(x2+nx*we)} ${f(y2+ny*we)} Q${f(x2+ux*we*1.6)} ${f(y2+uy*we*1.6)} ${f(x2-nx*we)} ${f(y2-ny*we)} Q${f(mx-nx*w*.8)} ${f(my-ny*w*.8)} ${f(x1-nx*w)} ${f(y1-ny*w)} Q${f(x1-ux*w*1.2)} ${f(y1-uy*w*1.2)} ${f(x1+nx*w)} ${f(y1+ny*w)}Z" fill="${c}" opacity="${o}"/>` };
+  // a drip: a thin run that narrows, ending in a little bead
+  const D=(x,y,len,w,c,o)=>`<path d="M${x-w} ${y} C${x-w*.6} ${y+len*.5} ${x-w*.25} ${y+len*.8} ${x} ${y+len} C${x+w*.25} ${y+len*.8} ${x+w*.6} ${y+len*.5} ${x+w} ${y}Z" fill="${c}" opacity="${o}"/><circle cx="${x}" cy="${y+len}" r="${(w*.75).toFixed(2)}" fill="${c}" opacity="${o}"/>`;
+  // bleeds: pigment soaking out past the petals and leaves
+  g+=B(20,44,24,20,'wcPink',-8)+B(14,52,12,9,'wcCoral',20)+B(22,30,12,7,'wcLav',-12)+B(38,38,10,8,'wcYellow',-20)+B(40,46,9,8,'wcLime')+B(56,50,8,10,'wcTeal',15)+B(5,46,8,13,'wcBlue',10);
+  // streaks: broad drags of paint running off the bloom along the arm, and along the sprig
+  g+=S(29,38,1.5,35,3.4,'#ef8a95',.3,-1.5)+S(27,51,2,55,2.8,'#f4a3a6',.3,1.5)+S(25,44,4,44.5,1.5,'#e46a7a',.28,-.6)+S(22,31,5,28.5,1.6,'#b98fd8',.24,.8);
+  g+=S(35,47.5,58.5,50,2.2,'#7cc3b2',.28,-1)+S(39,42,58,38.5,1.6,'#c6d84f',.3,1)+S(11,41,3,47,1.5,'#6f97d8',.32,.8);
+  // drips running down from the bloom and the sprig
+  g+=D(16,57,9,1.1,'#ef8a95',.45)+D(22.6,58,6,.8,'#e46a7a',.4)+D(53,51,6.5,.85,'#7cc3b2',.45);
   // washes bleeding past the shapes
   g+=W('M4 43 C4 33 11 26 21 26 C31 25 39 32 39 43 C39 54 31 62 20 62 C10 62 4 53 4 43Z','#f4a09c',.28);
   // vine and leaves (rounded, with pointed tips), tilted down a little like hers
@@ -1353,19 +1374,19 @@ function roseWC(){
   g+=leaf('M52 45.5 C52 41.5 55 39.5 58.5 40 C58 43.5 55.5 45.5 52 45.5Z','#86b998','M52 45.5 C54.5 43.5 56.5 41.5 58.5 40');
   g+='</g>';
   // the rose: back petals, the dark base where it joins the sprig, then the face with its spiral
-  g+=W('M14 34 C18 26 30 25 36 32 C37 37 35 40 32 41 C28 36 21 33 14 34Z','#f6b0ab',.92);              // back petal, top
-  g+=W('M14 54 C19 61 31 60 36 52 C36 48 34 46 31 46 C27 52 20 55 14 54Z','#ee8f90',.92);              // back petal, bottom
+  g+=W('M14 34 C18 26 30 25 36 32 C37 37 35 40 32 41 C28 36 21 33 14 34Z','#f6b0ab',.8);              // back petal, top
+  g+=W('M14 54 C19 61 31 60 36 52 C36 48 34 46 31 46 C27 52 20 55 14 54Z','#ee8f90',.82);              // back petal, bottom
   g+=W('M29 37 C35 39 38 45 34 51 C31 47 30 42 29 37Z','#d65a66',.9);                                  // base, in shade
-  g+=W('M7 44 C6 35 13 30 20 31 C27 32 29 38 28 44 C28 52 23 57 15 56 C10 55 7 50 7 44Z','#f08a8e',.94);  // the face
-  g+=W('M8 38 C7 31 12 26.5 18 27 C16 29 15 31 16 33.5 C12.5 33.5 10 35.5 8 38Z','#f7b9b3',.95);      // petal flaring up, tip curled
-  g+=W('M8 50 C8 56 13.5 60.5 20 60.5 C17 58.5 15 56.5 15 54.5 C11.5 54.5 9.5 52.5 8 50Z','#f3a3a1',.95); // petal flaring down
+  g+=W('M7 44 C6 35 13 30 20 31 C27 32 29 38 28 44 C28 52 23 57 15 56 C10 55 7 50 7 44Z','#f08a8e',.86);  // the face
+  g+=W('M8 38 C7 31 12 26.5 18 27 C16 29 15 31 16 33.5 C12.5 33.5 10 35.5 8 38Z','#f7b9b3',.85);      // petal flaring up, tip curled
+  g+=W('M8 50 C8 56 13.5 60.5 20 60.5 C17 58.5 15 56.5 15 54.5 C11.5 54.5 9.5 52.5 8 50Z','#f3a3a1',.85); // petal flaring down
   g+=W('M10.5 44 C10.5 38.5 14.5 35.5 19 36.5 C23.5 37.5 25 41.5 23.5 45 C21.5 41.5 17 40.5 13.5 43Z','#e86f79',.95); // inner petal
   g+=W('M12.5 46 C12.5 50 16 52.5 19.5 51.5 C23 50.5 24 47 22.5 44.5 C21.5 47.5 18 48.5 15 47.5Z','#dc5866',.95);   // inner petal, lower
   g+=W('M15.5 42.5 C17.5 41 20.5 42.5 19.8 45.2 C19 47 16.2 46.6 15.6 44.6Z','#b8324a',.85);            // heart of the spiral
   g+=W('M20 33 C26 35 28.5 42 27.5 47 C25.5 42 23.5 38 20 33Z','#d9545f',.35)+W('M11 52 C14 56 20 57 25 54 C20 55 15 54.5 11 52Z','#f7a072',.35)+W('M16 30 C21 27.5 28 28 33 31.5 C28 30.5 22 30.5 16 30Z','#b993d6',.28);
   // pale rims and folds (what makes it read as her rose)
-  g+=L('M14 34 C18 26.5 29.5 25.5 35.5 31.5','#fff1ec',.8,.8)+L('M8.4 37.6 C7.6 31.5 12 27.4 17.6 27.2','#fff1ec',.85,.8)+L('M8.4 50.5 C8.8 56 13.8 60 19.6 60.2','#fff1ec',.75,.8);
-  g+=L('M10.8 43.6 C10.8 38.6 14.6 35.8 19 36.8 C23 37.8 24.6 41.2 23.6 44.6','#ffe8e2',.85,.85)+L('M12.8 46.4 C13.2 49.8 16.4 52 19.6 51.2','#ffe8e2',.75,.75)+L('M16.4 44.6 C16.2 43 17.8 42.2 19 43.2','#8f1f35',.6,.6);
+  g+=L('M14 34 C18 26.5 29.5 25.5 35.5 31.5','#fff1ec',.8,.8)+L('M8.4 37.6 C7.6 31.5 12 27.4 17.6 27.2','#fff1ec',.72,.8)+L('M8.4 50.5 C8.8 56 13.8 60 19.6 60.2','#fff1ec',.75,.8);
+  g+=L('M10.8 43.6 C10.8 38.6 14.6 35.8 19 36.8 C23 37.8 24.6 41.2 23.6 44.6','#ffe8e2',.75,.85)+L('M12.8 46.4 C13.2 49.8 16.4 52 19.6 51.2','#ffe8e2',.75,.75)+L('M16.4 44.6 C16.2 43 17.8 42.2 19 43.2','#8f1f35',.6,.6);
   g+=L('M22 33.5 L24.6 37.4 L24 41.6','#fff1ec',.6,.7)+L('M24 50 L26.4 47.4 L27.4 44','#fff1ec',.5,.7)+L('M30.5 30.5 L29.5 34.8','#fff1ec',.5,.6);
   g+=L('M26.5 36 C28.5 40 28.6 47 25.5 52','#a8263c',.5,.75)+L('M21 39.5 C23 40.5 24 43 23.4 45','#9e2338',.55,.7)+L('M15 34 C18 33 21 33.4 24 35','#b02c43',.35,.6);
   // warm bare-skin highlights
@@ -1373,7 +1394,7 @@ function roseWC(){
   // blue splatters on the far side of the bloom
   [[3.6,36,.9],[2.8,41.5,.55],[4.4,48,.7],[3,53,.45],[6.5,58.5,.8],[10.5,62.5,.55],[8,31,.45],[5.6,33.2,.3]].forEach(([x,y,r])=>{ g+=dot(x,y,r,'#6f95d4') });
   g+=L('M2.6 45 l1.4 1 M7.6 61 l1.8 .6','#5b84c8',.6,.8);
-  return `<g transform="translate(29.5 41.5) scale(1.0) translate(-30.5 -44)">${g}</g>`;
+  return `<g transform="translate(60 0) scale(-1 1)"><g transform="translate(29.5 41.5) scale(1.0) translate(-30.5 -44)">${g}</g></g>`;   // mirrored: stem on the left
 }
 const FLOWERS = [
   // Tulips: a little bunch of three

@@ -88,7 +88,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   never animated `filter`. Lower-layer faces are shaded with a black `.face::after` overlay (`--dfa`), not `filter:brightness`, and the flying tile (`.flyclone`) has `will-change:transform`, so a tray move never repaints the board. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
   transform/opacity, not animated SVG children (Safari runs those on the main thread). The footer Waddles is `calm` (blinks,
   moves now and then); after 20s without a tap `body.idle` pauses decoration loops. The FX canvas is capped at 2x density. Tile faces use no SVG filters (they blur on iPhone): the rose (`roseWC`, her right-forearm
-  watercolor rose tattoo, lying on its side) is layered translucent washes and pigment edges.
+  watercolor rose tattoo, lying on its side, stem on the left) is layered translucent washes and pigment edges, with
+  soaked-in bleeds from fade-to-clear radial gradients in `TILE_DEFS` (`wcPink`, `wcTeal`...), brush-drag streaks, and drips.
 - Waddles' Adventures (block after `openJourney`): wins add energy to `stats.adv` (`ADV_GAIN` 1/1/2/2/3 by tier, +5 Daily, +1 on a loss: about 50 wins to fill);
   at 100% she sends him (`advStart`, at most `ADV_PER_DAY` = 2 a day) to the next of `ADV_STOPS` on the parchment map
   (`openAdventure`/`renderAdv`/`advMapSVG`). Trips take `ADV_TRIP_MS` (2h); each win cuts 12 min, capped at half the trip.
