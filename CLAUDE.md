@@ -81,7 +81,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - UNBEATABLE mercy: `stats.tryAgain` counts straight losses on one level; from the 3rd try Waddles helps (`G.mercy`):
   HARD-sized deal, no face-down tiles, no bomb, same stars. Logged as "(Waddles helped)" in the fun/loss kind.
 - Gravity levels can't really be lost, so `tierFor` caps them at CHILL (`baseTier` is the streak tier) and they're never lightning.
-- The win card's Next button is pinned (`.winGo`, sticky) so it's never below the fold on a phone.
+- The win card's Next button is pinned (`.winGo`, sticky) so it's never below the fold on a phone. In the closet, `.cHead`
+  (close button, name, stars, Waddles' stage, and the Buy button in `#cAction`) is sticky, so Waddles stays in view while the merch grid scrolls.
 - Performance (keep it smooth on her iPhone): `render()` keeps tile elements between draws (`tileEls`, keyed by id) and only
   touches what changed; a new G or tile size rebuilds. Glows (hint/hot/bomb) are `::after` box-shadows whose opacity pulses,
   never animated `filter`. Lower-layer faces are shaded with a black `.face::after` overlay (`--dfa`), not `filter:brightness`, and the flying tile (`.flyclone`) has `will-change:transform`, so a tray move never repaints the board. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with

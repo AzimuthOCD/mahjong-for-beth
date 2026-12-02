@@ -219,6 +219,12 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .pengBtn{overflow:hidden;padding:0}
 .pengBtn svg{width:58px;height:66px;margin-top:8px}
 .closetPanel{max-width:440px;padding:14px 14px 16px;background:linear-gradient(#fff8ec,#f6e8cf)}
+/* Waddles, the stars and the Buy button stay pinned at the top while the merch grid scrolls under them. */
+.cHead{position:sticky;top:-14px;z-index:6;margin:-14px -14px 0;padding:14px 14px 2px;background:#fff8ec;border-radius:18px 18px 0 0;transition:box-shadow .2s}
+.closetPanel.scrolled .cHead{box-shadow:0 8px 10px -8px rgba(90,60,20,.35)}
+@media (max-height:760px){.cStage{height:200px!important}.cAction{font-size:14px;min-height:44px}}
+.cName,.cStars{white-space:nowrap}
+@media (max-width:360px){.cName{font-size:19px!important}.cStars{font-size:14px!important;padding:3px 8px!important}.cTop{gap:4px}}
 .cTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 46px 6px 0}
 .cName{border:none;background:none;font:inherit;font-size:26px;font-weight:900;color:var(--ink);cursor:pointer;padding:0}
 .cStars{font-size:18px;font-weight:900;background:#fff;border-radius:16px;padding:4px 12px;box-shadow:0 2px 0 #e0cfa9}
@@ -228,7 +234,7 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .cBubble{position:absolute;left:50%;top:10px;transform:translateX(-50%) scale(.6);z-index:2;background:#fff;color:var(--ink);font-weight:800;font-size:16px;padding:8px 14px;border-radius:16px;
   box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;width:max-content;max-width:92%;text-align:center;pointer-events:none;font-size:15px;line-height:1.25}
 .cBubble.show{opacity:1;transform:translateX(-50%) scale(1)}
-.cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px;font-size:16px;font-weight:700;text-align:center}
+.cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 4px;font-size:16px;font-weight:700;text-align:center}
 .cTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:2px 2px 8px}
 .cTab{flex:none;border:none;border-radius:16px;padding:7px 11px;font:inherit;font-size:14.5px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e0cfa9}
 .cTab.on{background:var(--ink);color:#fff;box-shadow:none}
@@ -926,11 +932,13 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 </div><div class="flash"></div></div>
 
 <div class="overlay" id="closet"><div class="panel closetPanel">
-  <button class="close" data-close>&times;</button>
-  <div class="cTop"><button class="cName" id="cName">Waddles ✏️</button><div class="cStars" id="cStars">⭐ 0</div></div>
-  <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div></div>
+  <div class="cHead">
+    <button class="close" data-close>&times;</button>
+    <div class="cTop"><button class="cName" id="cName">Waddles ✏️</button><div class="cStars" id="cStars">⭐ 0</div></div>
+    <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div></div>
+    <div class="cAction" id="cAction"></div>
+  </div>
   <div class="moodRow" id="cMood"></div>
-  <div class="cAction" id="cAction"></div>
   <div class="cTabs" id="cTabs"></div>
   <div class="cGrid" id="cGrid"></div>
 </div></div>
@@ -951,7 +959,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.01.47';
+const APP_VERSION = '2026.12.02.48';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2772,7 +2780,7 @@ let cTab='hat', tryOn=null, bubbleT=null;
 // Waddles has to be adopted first, for 30,000 stars.
 const ADOPT_PRICE=30000;
 const adopted = () => !!(P() && P().adopted);
-function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet');
+function openCloset(){ closeAll(); tryOn=null; renderCloset(); open('#closet'); const cp=$('.closetPanel'); cp.scrollTop=0; cp.classList.remove('scrolled');
   setTimeout(()=>pengSay(adopted() ? `Hi Beth! ${pick(['Want to play dress-up?','I missed you!','Look at me! 🐧'])}` : pick(['Is someone there? 👀','...peep?','*tiny waddling sounds*'])), 300) }
 function renderAdopt(){
   const have=Math.min(stats.stars, ADOPT_PRICE), pct=100*have/ADOPT_PRICE, ok=stats.stars>=ADOPT_PRICE;
@@ -2831,6 +2839,7 @@ function pengSay(txt){
   clearTimeout(bubbleT); bubbleT=setTimeout(()=>b.classList.remove('show'), 2600);
 }
 $('#cTabs').addEventListener('click', e=>{ const b=e.target.closest('.cTab'); if(!b) return; cTab=b.dataset.k; renderCloset(); tone(700,0.05,'triangle',0.06) });
+$('.closetPanel').addEventListener('scroll', e=>{ e.currentTarget.classList.toggle('scrolled', e.currentTarget.scrollTop>4) }, {passive:true});
 $('#cGrid').addEventListener('click', e=>{
   const b=e.target.closest('.cItem'); if(!b) return; const it=itemById(b.dataset.id), pg=P();
   if(pg.owned.includes(it.id)){ pg.wear[it.slot] = pg.wear[it.slot]===it.id ? null : it.id; tryOn=null; checkTrophies(); saveStats(); render();
