@@ -85,7 +85,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   (close button, name, stars, Waddles' stage, and the Buy button in `#cAction`) is sticky, so Waddles stays in view while the merch grid scrolls.
 - Performance (keep it smooth on her iPhone): `render()` keeps tile elements between draws (`tileEls`, keyed by id) and only
   touches what changed; a new G or tile size rebuilds. Glows (hint/hot/bomb) are `::after` box-shadows whose opacity pulses,
-  never animated `filter`. Lower-layer faces are shaded with a black `.face::after` overlay (`--dfa`), not `filter:brightness`, and the flying tile (`.flyclone`) has `will-change:transform`, so a tray move never repaints the board. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
+  never animated `filter`. Lower-layer faces are shaded with a black `.face::after` overlay (`--dfa`), not `filter:brightness`, and the flying tile (`.flyclone`) has `will-change:transform`, so a tray move never repaints the board. Tray tiles glide to new slots (a FLIP animation in `render`), the
+  flying tile drops its shading and glow before it lands, and a landed tile settles with a small scale bounce. Moving decorations (snow `.flake`, scenery `.fallH`, twinkles `.twH`) are HTML elements animated with
   transform/opacity, not animated SVG children (Safari runs those on the main thread). The footer Waddles is `calm` (blinks,
   moves now and then); after 20s without a tap `body.idle` pauses decoration loops. The FX canvas is capped at 2x density. Tile faces use no SVG filters (they blur on iPhone): the rose (`roseWC`, her right-forearm
   watercolor rose tattoo, lying on its side, stem on the left) is layered translucent washes and pigment edges, with

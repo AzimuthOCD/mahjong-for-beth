@@ -166,7 +166,7 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
   25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 
 /* Tile flying to the tray */
-.flyclone{will-change:transform}
+.flyclone{will-change:transform;--dfa:0!important;transition:box-shadow .12s ease-out}
 .tile.flying{box-shadow:0 0 16px 4px rgba(255,214,110,.75),2px 6px 12px rgba(0,0,0,.4)}
 
 
@@ -1008,7 +1008,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.54';
+const APP_VERSION = '2026.12.02.55';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1976,7 +1976,11 @@ function render(){
     const id=G.tray[i];
     th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}${isBomb(id)?' bomb':''}${isHot(id)?' hot':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}${hotBadge(id)+bombBadge(id)}</div>`:''}</div>`;
   }
+  const was={}; tray.querySelectorAll('.tile[data-id]').forEach(e=>{ was[e.dataset.id]=e.getBoundingClientRect().left });
   tray.innerHTML=th;
+  // Tiles already in the tray glide to their new slot (e.g. after a match clears) instead of jumping.
+  tray.querySelectorAll('.tile[data-id]:not(.pending)').forEach(e=>{ const x0=was[e.dataset.id]; if(x0==null) return;
+    const dx=x0-e.getBoundingClientRect().left; if(Math.abs(dx)>1) e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:220, easing:'cubic-bezier(.2,.8,.2,1)'}) });
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
   const tr=G.tier!=null ? TIERS[G.tier] : null;
@@ -2013,6 +2017,7 @@ function fly(id, srcEl, from, target, onLand){
     const cx=(sx+to.left)/2+nx*bend, cy=(sy+to.top)/2+ny*bend;
     const x=u*u*sx+2*u*e*cx+e*e*to.left, y=u*u*sy+2*u*e*cy+e*e*to.top, sc=1+(to.width/from.width-1)*e;
     c.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+    if(p>.8 && c.classList.contains('flying')) c.classList.remove('flying');   // glow fades out (CSS transition) before it lands
     trail.pts.push({x:x+from.width*sc/2, y:y+from.height*sc/2});
     if(p<1){ requestAnimationFrame(step); return }
     trail.done=true; landSparkle(to);
@@ -2126,6 +2131,7 @@ function toTray(t, el){
     fly(t.id, el, from, ()=>{ const e=trayEl(t.id); return e ? e.getBoundingClientRect() : null }, ()=>{
       const e=trayEl(t.id); if(!e) return;
       e.classList.remove('pending');
+      e.animate([{transform:'scale(1.06)'},{transform:'scale(.985)', offset:.6},{transform:'none'}], {duration:200, easing:'ease-out'});
       const sl=e.parentNode; sl.classList.remove('landed'); void sl.offsetWidth; sl.classList.add('landed');
     });
     if(G.tray.length>=4){ busy=true; save(); const g=G; setTimeout(()=>{ busy=false; if(G!==g) return; sfx.bad(); buzz(60); trayFull() }, FLY_MS+80) }
