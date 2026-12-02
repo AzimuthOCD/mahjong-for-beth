@@ -995,7 +995,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.50';
+const APP_VERSION = '2026.12.02.51';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3218,7 +3218,7 @@ function openJourney(){
    The trip takes real time (ADV_TRIP_MS) and every win while he's away gets him there ADV_WIN_CUT sooner. When he
    arrives something fun happens: a story card, stars, and a souvenir Place for the closet the first time. Every few
    adventures he grows a stage (advStages), which pengSVG draws as a bigger Waddles. State lives in stats.adv. */
-const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[10,13,16,20,25], ADV_PER_DAY=2;   // wins can cut a trip to half, at most
+const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[1,1,2,2,3], ADV_PER_DAY=2;   // about 50 wins to fill his energy   // wins can cut a trip to half, at most
 const ADV_ART={
   canyon:`<rect width="200" height="240" fill="#ffd9a0"/><circle cx="150" cy="58" r="22" fill="#fff3c4"/><path d="M0 120 L30 112 L38 96 L70 96 L78 116 L120 112 L128 92 L165 92 L172 118 L200 114 V240 H0Z" fill="#d97a4a"/><path d="M0 150 L40 146 L50 132 L90 132 L98 150 L140 146 L150 134 L200 136 V240 H0Z" fill="#b8562f"/><path d="M0 186 Q100 170 200 186 V240 H0Z" fill="#8f3f22"/><path d="M0 214 Q100 200 200 214 V240 H0Z" fill="#e3a06a"/>`,
   sedona:`<rect width="200" height="240" fill="#cfe9ff"/><rect y="120" width="200" height="120" fill="#f6d7a8"/><path d="M14 196 L22 110 L30 100 L40 104 L46 196Z M120 196 L128 84 L138 72 L150 78 L156 120 L172 124 L178 196Z" fill="#c4502f"/><path d="M22 110 L30 100 L40 104 L38 120 L24 122Z M128 84 L138 72 L150 78 L148 96 L130 98Z" fill="#a33e22"/><g fill="#6f9a4a"><circle cx="70" cy="200" r="9"/><circle cx="82" cy="204" r="7"/><circle cx="186" cy="206" r="8"/></g><rect y="208" width="200" height="32" fill="#e8bf86"/>`,
@@ -3281,7 +3281,7 @@ function advWin(out, w){
   if(!adopted()) return;
   const a=advState();
   if(a.trip && advLeft(a)>0){ const c0=a.trip.cut||0; a.trip.cut=Math.min(a.trip.dur/2, c0+ADV_WIN_CUT); if(a.trip.cut>c0) out.push(`🧭 Your win got Waddles to ${ADV_STOPS[a.trip.to].name} sooner!`) }
-  const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?15:0));
+  const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?5:0));
   if(advCheck()) out.push(`🗺️ Waddles made it to ${ADV_STOPS[a.trip.to].name}! His story is next.`);
   else if(full) out.push(a.trip ? '⚡ Waddles is fully charged for his next adventure!' : advSentToday(a)>=ADV_PER_DAY ? '⚡ Waddles is full of energy! He can head out again tomorrow.' : '🎒 Waddles is full of energy and ready to go!');
   else if(a.energy<100) out.push(`⚡ Waddles' energy: ${a.energy}%`);
@@ -4067,7 +4067,7 @@ function trayFull(){
 }
 function showLoss(kind){
   const bomb=kind==='bomb';
-  if(!G.lossCounted) advEnergy(4);   // trying counts a little
+  if(!G.lossCounted) advEnergy(1);   // trying counts a little
   if(!G.lossCounted && !G.daily){ const r=stats.tryAgain; stats.tryAgain={l:G.level, n:(r&&r.l===G.level?r.n:0)+1} }
   if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
