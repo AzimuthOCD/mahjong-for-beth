@@ -378,6 +378,7 @@ svg.peng{overflow:visible}
 .advMap{display:block;width:100%;height:auto}
 .advMap .advName{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;fill:#4a2f18}
 .advMap .advWhere{font-size:11px;fill:#7a5a33}
+.advMap .advName,.advMap .advWhere{paint-order:stroke;stroke:#f4e6c4;stroke-width:4px;stroke-linejoin:round}
 .advGrow{display:flex;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;font-size:15px;flex-wrap:wrap;text-align:center}
 .advPips i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(91,58,30,.2);margin:0 2px}
 .advPips i.on{background:#e8661c}
@@ -846,6 +847,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="row" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn" id="homeBtn">🏠 Home</button>
+    <button class="btn" id="advBtn">🗺️ Adventure</button>
     <button class="btn" id="funBtn">👍 Fun tracker</button>
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
@@ -993,7 +995,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.49';
+const APP_VERSION = '2026.12.02.50';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1140,7 +1142,7 @@ function currentScene(){ const un=unlockedScenes(); return un.find(sc=>sc.id===s
 
 /* ---------- trophies ---------- */
 const TROPHIES = [
-  {id:'adv1',     icon:'🗺️', name:'Bon Voyage',       desc:'Send Waddles on his first adventure',        goal:s=>[(s.adv&&s.adv.done)||0,1]},
+  {id:'adv1',     icon:'🗺️', name:'Bon Voyage',       desc:'Waddles finishes his first adventure',       goal:s=>[(s.adv&&s.adv.done)||0,1]},
   {id:'advWorld', icon:'🌍', name:'World Traveler',   desc:'Waddles makes it around the whole map',      goal:s=>[((s.adv&&s.adv.tour)||1)-1,1]},
   {id:'first',    icon:'🥇', name:'First Win',        desc:'Win your first game',                       goal:s=>[s.wins,1]},
   {id:'w10',      icon:'🔟', name:'Getting Warm',     desc:'Win 10 games',                              goal:s=>[s.wins,10]},
@@ -2847,7 +2849,7 @@ function renderCloset(){
   if(!adopted()) return renderAdopt();
   $('#cName').textContent=pg.name+' ✏️';
   const m=pg.mood??70, eta=(pg.nextPostcard||0)-nowMs();
-  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span><span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span><span>· ${advStage().ic} ${advStage().name}</span>`;
+  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span>${stats.adv&&stats.adv.trip?`<span style="opacity:.7">· 🎒 Off to ${ADV_STOPS[stats.adv.trip.to].name}</span>`:`<span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`}<span>· ${advStage().ic} ${advStage().name}</span>`;
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG(wearing());
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
@@ -2893,7 +2895,7 @@ $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=promp
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
-function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted(); if(k===pengBtnKey) return; pengBtnKey=k;
+function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
   $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w, ' calm') : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
@@ -3041,6 +3043,7 @@ const POSTCARDS=[
 const XMAS_POSTCARDS=[{place:'the Christmas Market', bg:'xmastree', msg:'Everything is sparkly here! I got you a treat. 🎄'},{place:'the North Pole', bg:'snow', msg:'Santa says you\'re definitely on the nice list. 🎅'}];
 function checkPostcard(){
   if(!adopted()) return false;
+  const av=stats.adv; if(av && av.trip && advLeft(av)>0) return false;   // he's away; the postcard waits until he's back
   const p=P(); if(!p.nextPostcard){ p.nextPostcard=nowMs()+20*3.6e6; saveStats(); return false }
   if(nowMs()<p.nextPostcard) return false;
   const pc=pick(isDecember()?[...POSTCARDS,...XMAS_POSTCARDS,...XMAS_POSTCARDS]:POSTCARDS);
@@ -3215,7 +3218,7 @@ function openJourney(){
    The trip takes real time (ADV_TRIP_MS) and every win while he's away gets him there ADV_WIN_CUT sooner. When he
    arrives something fun happens: a story card, stars, and a souvenir Place for the closet the first time. Every few
    adventures he grows a stage (advStages), which pengSVG draws as a bigger Waddles. State lives in stats.adv. */
-const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[10,13,16,20,25];
+const ADV_TRIP_MS=2*3600e3, ADV_WIN_CUT=12*60e3, ADV_GAIN=[10,13,16,20,25], ADV_PER_DAY=2;   // wins can cut a trip to half, at most
 const ADV_ART={
   canyon:`<rect width="200" height="240" fill="#ffd9a0"/><circle cx="150" cy="58" r="22" fill="#fff3c4"/><path d="M0 120 L30 112 L38 96 L70 96 L78 116 L120 112 L128 92 L165 92 L172 118 L200 114 V240 H0Z" fill="#d97a4a"/><path d="M0 150 L40 146 L50 132 L90 132 L98 150 L140 146 L150 134 L200 136 V240 H0Z" fill="#b8562f"/><path d="M0 186 Q100 170 200 186 V240 H0Z" fill="#8f3f22"/><path d="M0 214 Q100 200 200 214 V240 H0Z" fill="#e3a06a"/>`,
   sedona:`<rect width="200" height="240" fill="#cfe9ff"/><rect y="120" width="200" height="120" fill="#f6d7a8"/><path d="M14 196 L22 110 L30 100 L40 104 L46 196Z M120 196 L128 84 L138 72 L150 78 L156 120 L172 124 L178 196Z" fill="#c4502f"/><path d="M22 110 L30 100 L40 104 L38 120 L24 122Z M128 84 L138 72 L150 78 L148 96 L130 98Z" fill="#a33e22"/><g fill="#6f9a4a"><circle cx="70" cy="200" r="9"/><circle cx="82" cy="204" r="7"/><circle cx="186" cy="206" r="8"/></g><rect y="208" width="200" height="32" fill="#e8bf86"/>`,
@@ -3259,7 +3262,7 @@ const ADV_AGAIN=["Waddles went back to {p} and made a new friend: a very polite 
   "Waddles went back to {p} and took 400 photos. They're all selfies.","Waddles toured {p} again, this time as the tour guide. Nobody understood him. Everyone tipped.",
   "Waddles returned to {p}, got caught in a little rain, and did a puddle dance.","Waddles went back to {p} and wrote you a postcard. It just says PEEP, but he means it."];
 // Growth stages: [adventures needed, name, size, icon]. A function so pengSVG can use it before this block runs.
-function advStages(){ return [[0,'Hatchling',.82,'🐣'],[2,'Little Explorer',.87,'🐥'],[5,'Kiddo Explorer',.92,'🐧'],[9,'Big Explorer',.96,'🧭'],[14,'Grown-up Adventurer',1,'🏔️']] }
+function advStages(){ return [[0,'Hatchling',.72,'🐣'],[3,'Little Explorer',.79,'🐥'],[7,'Kiddo Explorer',.86,'🐧'],[13,'Big Explorer',.93,'🧭'],[21,'Grown-up Adventurer',1,'🏔️']] }
 function advStage(n){
   if(n==null) n=(stats.adv && stats.adv.done) || 0;
   const S=advStages(); let i=0; S.forEach((s,k)=>{ if(n>=s[0]) i=k });
@@ -3267,52 +3270,77 @@ function advStage(n){
 }
 function advState(){ if(!stats.adv) stats.adv={energy:0, at:0, trip:null, done:0, tour:1}; return stats.adv }
 const advNextStop = a => a.at+1 < ADV_STOPS.length ? a.at+1 : 1;
+const advSentToday = a => a.sent && a.sent.d===today() ? a.sent.n : 0;   // he heads out at most ADV_PER_DAY times a day
+const advCanGo = a => adopted() && !a.trip && a.energy>=100 && advSentToday(a)<ADV_PER_DAY;
 const advLeft = a => a.trip ? Math.max(0, a.trip.start+a.trip.dur-(a.trip.cut||0)-nowMs()) : 0;
 const advFrac = a => a.trip ? Math.min(1, Math.max(0, 1-advLeft(a)/a.trip.dur)) : 0;
 function advFmt(ms){ const m=Math.max(1, Math.ceil(ms/60e3)), h=Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m} min` }
 function advEnergy(n){ if(!adopted()) return false; const a=advState(), was=a.energy; a.energy=Math.min(100, Math.round(a.energy+n)); return was<100 && a.energy>=100 }
-// On a win: speed up a trip in progress, add energy, and maybe he's arrived.
+// On a win: speed up a trip in progress (to half its length at most), add energy, and maybe he's arrived.
 function advWin(out, w){
   if(!adopted()) return;
   const a=advState();
-  if(a.trip && advLeft(a)>0){ a.trip.cut=(a.trip.cut||0)+ADV_WIN_CUT; out.push(`🧭 Your win got Waddles to ${ADV_STOPS[a.trip.to].name} 12 minutes sooner!`) }
+  if(a.trip && advLeft(a)>0){ const c0=a.trip.cut||0; a.trip.cut=Math.min(a.trip.dur/2, c0+ADV_WIN_CUT); if(a.trip.cut>c0) out.push(`🧭 Your win got Waddles to ${ADV_STOPS[a.trip.to].name} sooner!`) }
   const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?15:0));
-  if(full) out.push(a.trip ? '⚡ Waddles is fully charged for his next adventure!' : '🎒 Waddles is full of energy! Send him off from the Adventure map.');
+  if(advCheck()) out.push(`🗺️ Waddles made it to ${ADV_STOPS[a.trip.to].name}! His story is next.`);
+  else if(full) out.push(a.trip ? '⚡ Waddles is fully charged for his next adventure!' : advSentToday(a)>=ADV_PER_DAY ? '⚡ Waddles is full of energy! He can head out again tomorrow.' : '🎒 Waddles is full of energy and ready to go!');
   else if(a.energy<100) out.push(`⚡ Waddles' energy: ${a.energy}%`);
-  advCheck(); advDots();
+  advPackNotice(); advDots();
 }
-function advCheck(){ const a=stats.adv; return !!(a && a.trip && advLeft(a)===0 && advArrive()) }
+// When he's arrived, queue his story. Nothing changes until she taps it (advArrive), so a reload never loses the story.
+let advQueued=0;
+function advCheck(){ const a=stats.adv;
+  if(!a || !a.trip || advLeft(a)>0 || advQueued===a.trip.start) return false;
+  advQueued=a.trip.start; pendingNotices.push(advStoryNotice(a)); return true }
+function advStoryNotice(a){
+  const s=ADV_STOPS[a.trip.to], st=advStage(), last=a.trip.to===ADV_STOPS.length-1, start=a.trip.start, tour=a.tour||1;
+  const stars=(last?5000:1500)+500*st.i, g=s.bg && itemById(s.bg), gift=g && !P().owned.includes(g.id) ? g : null;
+  let story=s.story;
+  if(last){ if(tour>1) story=`World tour number ${tour} is done! Waddles came home, unpacked his tiny suitcase, and is already planning the next one.` }
+  else if(tour>1){ const r=mulberry32(hashStr('again-'+tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name) }
+  const hold=s.hold && itemById(s.hold) ? itemById(s.hold).svg : undefined;
+  const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
+  return {html:`<div class="advArt">${art}</div><h2>🗺️ Waddles made it to ${s.name}!</h2><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 Souvenir for the closet: <b>${gift.name}</b>`:''}</p>`,
+    btn:'Yay! 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more) }};
+}
+// "All packed" card: after a win (or his return) when he's full of energy and allowed out today. One tap sends him.
+function advPackNotice(){ const a=advState();
+  if(!advCanGo(a) || pendingNotices.some(n=>n.advGo)) return;
+  const nx=ADV_STOPS[advNextStop(a)];
+  pendingNotices.push({advGo:true, html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🎒 Waddles is all packed!</h2><p class="advStory">He's full of energy and ready for <b>${nx.name}</b>.</p>`,
+    btn:`Send him to ${nx.name}! 🗺️`, after:()=>advStart()});
+}
 function advStart(){
-  const a=advState(); if(!adopted() || a.trip || a.energy<100) return;
-  const to=advNextStop(a); a.energy=0; a.trip={to, start:nowMs(), dur:ADV_TRIP_MS, cut:0}; saveStats();
+  const a=advState(); if(!advCanGo(a)) return;
+  const to=advNextStop(a), n=advSentToday(a);
+  a.energy=0; a.sent={d:today(), n:n+1}; a.trip={to, start:nowMs(), dur:ADV_TRIP_MS, cut:0}; saveStats();
   tone(660,0.1,'triangle',0.1); tone(990,0.18,'sine',0.1,0.1); confetti(40);
   toast(`🎒 Waddles is off to ${ADV_STOPS[to].name}! Back in ${advFmt(advLeft(a))}.`, 3200);
   renderAdv(true); advDots();
 }
-function advArrive(){
-  const a=advState(); if(!a.trip) return false;
+// Applies a finished trip (from the story card's button) and returns the cards that follow it: growing up, trophies, packing again.
+function advArrive(stars){
+  const a=advState(); if(!a.trip) return [];
   const s=ADV_STOPS[a.trip.to], before=advStage(), last=a.trip.to===ADV_STOPS.length-1;
-  a.at=a.trip.to; a.trip=null; a.done=(a.done||0)+1;
-  const stars=(last?5000:1500)+500*before.i; stats.stars+=stars;
-  let gift=null; const g=s.bg && itemById(s.bg); if(g && !P().owned.includes(g.id)){ P().owned.push(g.id); gift=g }
-  let story=s.story;
-  if(last){ if((a.tour||1)>1) story=`World tour number ${a.tour} is done! Waddles came home, unpacked his tiny suitcase, and is already planning the next one.`; a.tour=(a.tour||1)+1; a.at=0 }
-  else if((a.tour||1)>1){ const r=mulberry32(hashStr('again-'+a.tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name) }
-  const hold=s.hold && itemById(s.hold) ? itemById(s.hold).svg : undefined;
-  const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
-  pendingNotices.push({html:`<div class="advArt">${art}</div><h2>🗺️ Waddles made it to ${s.name}!</h2><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 Souvenir for the closet: <b>${gift.name}</b>`:''}</p>`, btn:'Yay! 🐧', after:()=>confetti(80)});
-  const now2=advStage();
-  if(now2.i>before.i){ stats.stars+=3000; pendingNotices.push(advGrowNotice(before, now2)) }
-  checkTrophies(); saveStats(); advDots(); return true;
+  a.at=a.trip.to; a.trip=null; a.done=(a.done||0)+1; stats.stars+=stars;
+  const g=s.bg && itemById(s.bg); if(g && !P().owned.includes(g.id)) P().owned.push(g.id);
+  if(last){ a.tour=(a.tour||1)+1; a.at=0 }
+  const more=[], now2=advStage();
+  if(now2.i>before.i){ stats.stars+=3000; more.push(advGrowNotice(before, now2)) }
+  checkTrophies().forEach(t=>more.push({html:`<div class="big-num">${t.icon}</div><h2>Trophy Unlocked!</h2><p class="big-num" style="font-size:28px">${t.name}</p><p>${t.desc}</p>`, btn:'Yay!'}));
+  saveStats(); advDots(); refreshPengBtn(); try{ render() }catch(e){}
+  if(advCanGo(a) && !pendingNotices.some(n=>n.advGo)){ advPackNotice(); const p=pendingNotices.pop(); if(p) more.push(p) }
+  return more;
 }
 function advGrowNotice(b, n){
   const w=Object.assign({}, pengWear(), {bg:null}), d=(stats.adv && stats.adv.done) || 0;
-  return {html:`<div class="advGrow2"><div>${pengSVG(w,' scene',{grow:b.scale})}<small>Before</small></div><div>${pengSVG(w,' happy scene',{grow:n.scale})}<small>Now!</small></div></div>
+  const ey=(226-(226-105)*b.scale).toFixed(1), mark=`<path d="M0 ${ey} H200" stroke="#b5482e" stroke-width="3" stroke-dasharray="9 7" opacity=".75"/>`;
+  return {html:`<div class="advGrow2"><div>${pengSVG(w,' scene',{grow:b.scale, bgSvg:mark})}<small>Before</small></div><div>${pengSVG(w,' happy scene',{grow:n.scale, bgSvg:mark})}<small>Now!</small></div></div>
     <h2>${n.ic} Waddles grew up!</h2><p class="advStory">All that adventuring paid off. He's a <b>${n.name}</b> now.${n.next ? ` ${n.next.at-d} more adventures until he's a ${n.next.name}.` : ' Fully grown, and still your little guy.'}</p><p class="advPrize">+3,000 ⭐</p>`,
     btn:'So proud! 💛', after:()=>confetti(120)};
 }
 function advDots(){ const d=$('#advDot'), a=stats.adv; if(!d) return;
-  d.style.display = adopted() && a && (a.trip ? advLeft(a)===0 : a.energy>=100) ? 'block' : 'none' }
+  d.style.display = adopted() && a && (a.trip ? advLeft(a)===0 : advCanGo(a)) ? 'block' : 'none' }
 // The map: a parchment treasure map, one stop per island, a dotted trail, and Waddles walking it.
 function advMapSVG(a){
   const n=ADV_STOPS.length, W=340, STEP=118, H=80+(n-1)*STEP+80;
@@ -3326,7 +3354,7 @@ function advMapSVG(a){
   for(let i=0;i<70;i++){ const x=R(18,W-30), y=R(30,H-30); g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -4 10 0 t10 0" stroke="#86b3ac" stroke-width="1.6" fill="none" opacity=".75"/>` }
   g+=`<text x="${W-46}" y="${H*.42}" font-size="30" opacity=".85">🐳</text><text x="22" y="${H*.7}" font-size="26" opacity=".85">⛵</text><text x="${W-60}" y="${H*.86}" font-size="24" opacity=".8">🐙</text>`;
   pts.forEach((p,i)=>{ const k=10, rr=[]; for(let j=0;j<k;j++) rr.push(40+r()*14);
-    const blob=sc=>{ let d=''; for(let j=0;j<=k;j++){ const a0=j/k*Math.PI*2, a1=(j+.5)/k*Math.PI*2, ra=rr[j%k]*sc, rb=rr[(j+1)%k]*sc;
+    const blob=sc=>{ let d=''; for(let j=0;j<=k;j++){ const a0=j/k*Math.PI*2, a1=(j-.5)/k*Math.PI*2, ra=rr[j%k]*sc, rb=rr[(j-1+k)%k]*sc;
         const x0=p.x+Math.cos(a0)*ra, y0=p.y+8+Math.sin(a0)*ra*.78, cx=p.x+Math.cos(a1)*(ra+rb)/2*1.08, cy=p.y+8+Math.sin(a1)*(ra+rb)/2*.84;
         d+= j ? ` Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x0.toFixed(1)} ${y0.toFixed(1)}` : `M${x0.toFixed(1)} ${y0.toFixed(1)}` }
       return d+'Z' };
@@ -3348,6 +3376,16 @@ function advMapSVG(a){
   if(adopted()) g+=pengSVG(Object.assign({}, pengWear(), {bg:null}), ' calm scene', {grow:1}).replace('<svg ', `<svg x="${(tp.x-27).toFixed(0)}" y="${(tp.y-70).toFixed(0)}" width="54" height="65" `)+(a.trip?`<text x="${(tp.x+16).toFixed(0)}" y="${(tp.y-28).toFixed(0)}" font-size="16">🎒</text>`:'');
   return {svg:`<svg class="advMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet">${g}</svg>`, ty:tp.y/H};
 }
+// First time: explain adventures (and why he looks smaller). Existing adopters get a full tank for trip one.
+function advHello(){
+  if(!adopted() || (stats.adv && stats.adv.hi)) return false;
+  const first=!stats.adv, a=advState(); a.hi=1; if(first) a.energy=100; saveStats();
+  pendingNotices.push({html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🗺️ Waddles wants to see the world!</h2>
+    <p>Every level you win gives him energy. When he's full, send him off from the <b>🗺️ Adventure</b> button on the home page, and he'll come back with a story and a souvenir.</p>
+    <p>He's a little <b>🐣 Hatchling</b> explorer right now, so he looks a bit smaller. Adventures help him grow up!${first?' He already packed for his first trip.':''}</p>`,
+    btn:'Show me the map 🗺️', after:()=>setTimeout(()=>{ if(!document.querySelector('.overlay.open')) openAdventure() }, 60)});
+  return true;
+}
 let advTimer=null;
 function renderAdv(scroll){
   const a=advState(), st=advStage(), nx=ADV_STOPS[a.trip ? a.trip.to : advNextStop(a)];
@@ -3357,7 +3395,8 @@ function renderAdv(scroll){
     s=`<div class="advLine"><b>⚡ Energy</b><span>${a.energy}%</span></div><div class="advBar"><i style="transform:scaleX(${(a.energy/100).toFixed(3)})"></i></div>`;
     if(a.trip){ const left=advLeft(a);
       s+=`<div class="advLine"><b>🧭 On the way to ${nx.name}</b></div><div class="advBar trip"><i style="transform:scaleX(${advFrac(a).toFixed(3)})"></i></div><p class="advTip"><b>${left>0?'Arrives in '+advFmt(left):'Arriving now!'}</b> Every win gets him there 12 minutes sooner.</p>` }
-    else if(a.energy>=100) s+=`<button class="btn big advGo" id="advGo">🎒 Send Waddles to ${nx.name}!</button>`;
+    else if(advCanGo(a)) s+=`<button class="btn big advGo" id="advGo">🎒 Send Waddles to ${nx.name}!</button>`;
+    else if(a.energy>=100) s+=`<p class="advTip">😴 Two adventures today! He's resting up and can head out for <b>${nx.name}</b> again tomorrow.</p>`;
     else s+=`<p class="advTip">Win levels to fill his energy (harder levels give more). At 100% he can set off for <b>${nx.name}</b>.</p>`;
   }
   $('#advStatus').innerHTML=s;
@@ -3369,10 +3408,11 @@ function renderAdv(scroll){
   const cl=$('#advCloset'); if(cl) cl.onclick=openCloset;
 }
 function openAdventure(){
-  if(advCheck()){ showNotices(openAdventure); return }
+  if(advCheck() || pendingNotices.length){ showNotices(openAdventure); return }
   closeAll(); renderAdv(true); open('#adv');
   clearInterval(advTimer); advTimer=setInterval(()=>{
     if(!$('#adv').classList.contains('open')){ clearInterval(advTimer); return }
+    const a=stats.adv; if(!a || !a.trip) return;   // nothing moves without a trip (and a redraw would swap the Send button under her finger)
     if(advCheck()){ clearInterval(advTimer); showNotices(openAdventure) } else renderAdv(false) }, 20000);
 }
 
@@ -3382,12 +3422,15 @@ function returnChecks(){
   let any=false;
   if(checkDatedNotes()) any=true;
   if(checkPostcard()) any=true;
+  if(advHello()) any=true;
   if(advCheck()) any=true;
   return any;
 }
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){ if(adopted()){ P().lastSeen=nowMs(); saveStats() } return }
-  if(returnChecks() && !isOpen()) showNotices(()=>{});
+  const got=returnChecks(), mapUp=$('#adv').classList.contains('open');
+  if(got){ if(!isOpen()) showNotices(()=>{});
+    else if(!titleUp && !document.querySelector('.overlay.open:not(#adv)')) showNotices(mapUp ? openAdventure : ()=>{}) }
   render();
 });
 
@@ -3854,6 +3897,7 @@ $('#hmGo').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(11
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
 $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
+$('#advBtn').addEventListener('click', ()=>openAdventure());
 
 /* ---------- "Was this level fun?" on every win, saved with what kind of level it was ---------- */
 // Each answer: ts, d (date), l (level), dl (daily), t (tier), b (board), k (kind), y (1 fun / 0 not), s (seconds),
