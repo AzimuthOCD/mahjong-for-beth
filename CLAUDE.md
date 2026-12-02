@@ -95,6 +95,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   a story or pays twice. Arrival pays stars, gives the stop's Place item once, then grow/trophy/"all packed" cards. Growth stages
   (`advStages`, scale .72 to 1) are drawn by pengSVG as a feet-anchored scale wrapper (`o.grow` overrides), so items stay aligned.
   `advHello` explains it once (`stats.adv.hi`). `mergeStats` keeps the further-traveled `adv`. Postcards wait while he's away.
+  Its look is a cozy storybook, "Home and Back Again": an old hand-inked map (`advMapSVG`, `advDoodle`, `ADV_HOME_ICON` with a
+  round green door), red footprints on the road walked, chapter cards ("Chapter VI: In Which...", `roman`, `.advPage` drop cap),
+  "wanderlust" instead of energy, and the IM Fell English web font (loaded without blocking; Georgia offline). Keep it original:
+  no Tolkien names, places, or quotes.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" media="print" onload="this.media='all'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Made of Mahjong">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -364,8 +366,18 @@ svg.peng{overflow:visible}
 .moodRow .hearts{font-size:18px;letter-spacing:1px}
 /* journey map */
 /* Waddles' Adventures: a parchment treasure map */
-.advPanel{max-width:440px;padding:14px 12px 12px;background:linear-gradient(#f8eed6,#ecd9ae);color:#4a2f18}
-.advPanel h2{margin:2px 50px 10px 4px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:26px;color:#5b3a1e;text-align:left}
+.advPanel{max-width:440px;padding:14px 12px 12px;background:linear-gradient(#f6ead0,#e6cf9e);color:#4a2f18}
+.advPanel h2{margin:0 50px 10px 4px;font-family:"IM Fell English",Georgia,"Times New Roman",serif;font-weight:400;font-size:27px;line-height:1.1;color:#4a2f18;text-align:left}
+.advPanel h2 small{display:block;font-style:italic;font-size:15px;color:#7a5a33;margin-top:2px}
+.advPanel .advLine b,.advPanel .advTip{font-family:"IM Fell English",Georgia,serif}
+.advPanel .advLine b{font-weight:400;font-size:18px}
+.advMap .advRose{font-family:"IM Fell English",Georgia,serif;font-size:12px;fill:#5b3d22}
+.advPage{font-family:"IM Fell English",Georgia,"Times New Roman",serif;color:#3f2a16}
+.advPage .advCh{font-style:italic;font-size:16px;letter-spacing:.06em;color:#8a5a2b;margin-top:2px}
+.advPage h2{font-family:inherit;font-weight:400;font-size:25px;line-height:1.15;margin:2px 6px 10px;color:#4a2f18}
+.advPage .advStory{text-align:left;font-size:19px;line-height:1.42;margin:0 4px 10px}
+.advPage .advStory::first-letter{float:left;font-size:3.2em;line-height:.82;padding:5px 7px 0 0;color:#a8361f}
+.advPage .advPrize{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
 .advStatus{background:#fff9ea;border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 0 #d9c28f}
 .advLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;margin:2px 0 4px}
 .advLine span{font-weight:800;white-space:nowrap}
@@ -374,11 +386,11 @@ svg.peng{overflow:visible}
 .advBar.trip i{background:linear-gradient(90deg,#8fd0c7,#3a8f86)}
 .advTip{margin:0;font-size:14.5px;line-height:1.35;opacity:.9}
 .btn.advGo{display:block;width:100%;margin:4px 0 2px;font-size:21px;background:linear-gradient(#ffad5a,#e8661c);box-shadow:0 4px 0 #a9461a}
-.advScroll{height:min(48vh,460px);overflow-y:auto;border-radius:14px;background:#f2e3bf;box-shadow:inset 0 0 0 2px #b08d57;-webkit-overflow-scrolling:touch}
+.advScroll{height:min(48vh,460px);overflow-y:auto;border-radius:6px;background:#f2e3bf;box-shadow:0 0 0 2px #5b3d22,0 3px 10px rgba(60,35,15,.35);-webkit-overflow-scrolling:touch}
 .advMap{display:block;width:100%;height:auto}
-.advMap .advName{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;fill:#4a2f18}
-.advMap .advWhere{font-size:11px;fill:#7a5a33}
-.advMap .advName,.advMap .advWhere{paint-order:stroke;stroke:#f4e6c4;stroke-width:4px;stroke-linejoin:round}
+.advMap .advName{font-family:"IM Fell English",Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;fill:#3f2a16}
+.advMap .advWhere{font-family:"IM Fell English",Georgia,serif;font-size:11.5px;fill:#7a5a33}
+.advMap .advName,.advMap .advWhere{paint-order:stroke;stroke:#f1e0b8;stroke-width:4px;stroke-linejoin:round}
 .advGrow{display:flex;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;font-size:15px;flex-wrap:wrap;text-align:center}
 .advPips i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(91,58,30,.2);margin:0 2px}
 .advPips i.on{background:#e8661c}
@@ -973,7 +985,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 
 <div class="overlay" id="adv"><div class="panel advPanel">
   <button class="close" data-close>&times;</button>
-  <h2>Waddles' Adventures</h2>
+  <h2>Home and Back Again<small>The travels of Waddles the penguin</small></h2>
   <div class="advStatus" id="advStatus"></div>
   <div class="advScroll" id="advScroll"></div>
   <div class="advGrow" id="advGrow"></div>
@@ -995,7 +1007,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.51';
+const APP_VERSION = '2026.12.02.52';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1143,7 +1155,7 @@ function currentScene(){ const un=unlockedScenes(); return un.find(sc=>sc.id===s
 /* ---------- trophies ---------- */
 const TROPHIES = [
   {id:'adv1',     icon:'🗺️', name:'Bon Voyage',       desc:'Waddles finishes his first adventure',       goal:s=>[(s.adv&&s.adv.done)||0,1]},
-  {id:'advWorld', icon:'🌍', name:'World Traveler',   desc:'Waddles makes it around the whole map',      goal:s=>[((s.adv&&s.adv.tour)||1)-1,1]},
+  {id:'advWorld', icon:'🌍', name:'World Traveler',   desc:'Waddles goes all the way home and back again',goal:s=>[((s.adv&&s.adv.tour)||1)-1,1]},
   {id:'first',    icon:'🥇', name:'First Win',        desc:'Win your first game',                       goal:s=>[s.wins,1]},
   {id:'w10',      icon:'🔟', name:'Getting Warm',     desc:'Win 10 games',                              goal:s=>[s.wins,10]},
   {id:'w50',      icon:'🌟', name:'Tile Pro',         desc:'Win 50 games',                              goal:s=>[s.wins,50]},
@@ -2849,7 +2861,7 @@ function renderCloset(){
   if(!adopted()) return renderAdopt();
   $('#cName').textContent=pg.name+' ✏️';
   const m=pg.mood??70, eta=(pg.nextPostcard||0)-nowMs();
-  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span>${stats.adv&&stats.adv.trip?`<span style="opacity:.7">· 🎒 Off to ${ADV_STOPS[stats.adv.trip.to].name}</span>`:`<span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`}<span>· ${advStage().ic} ${advStage().name}</span>`;
+  $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span>${stats.adv&&stats.adv.trip?`<span style="opacity:.7">· 🎒 On the road to ${ADV_STOPS[stats.adv.trip.to].name}</span>`:`<span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`}<span>· ${advStage().ic} ${advStage().name}</span>`;
   $('#cStars').textContent='⭐ '+num(stats.stars);
   $('#cPeng').innerHTML=pengSVG(wearing());
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
@@ -3225,44 +3237,46 @@ const ADV_ART={
   campus:`<rect width="200" height="240" fill="#d6ecff"/><rect y="186" width="200" height="54" fill="#8cc56a"/><rect x="34" y="88" width="132" height="100" fill="#b65a3c"/><path d="M26 92 L100 52 L174 92Z" fill="#8e3f28"/><g fill="#f4efe2"><rect x="46" y="102" width="20" height="24" rx="2"/><rect x="90" y="102" width="20" height="24" rx="2"/><rect x="134" y="102" width="20" height="24" rx="2"/><rect x="46" y="140" width="20" height="24" rx="2"/><rect x="134" y="140" width="20" height="24" rx="2"/></g><rect x="88" y="142" width="24" height="44" rx="10" fill="#5a2c1c"/><path d="M100 52 V30" stroke="#555" stroke-width="2"/><path d="M100 30 h18 l-4 5 l4 5 h-18Z" fill="#1e5aa8"/>`
 };
 const ADV_STOPS=[
-  {id:'home', ic:'🏠', name:'Home Igloo', where:'Where it all starts'},
-  {id:'point', ic:'🧊', name:'Penguin Point', where:'Antarctica', bg:'snow', hold:'fishing',
-   story:"Waddles visited his cousins at Penguin Point. They had a belly-slide race and he won by a beak. Then he talked about you for an hour straight."},
-  {id:'flag', ic:'🌲', name:'Flagstaff', where:'Arizona', bg:'flagstaff', hold:'book',
-   story:"Waddles toured NAU and stood outside the social work building like a proud parent. Then it snowed. In Arizona. He lost his mind."},
-  {id:'canyon', ic:'🏜️', name:'Grand Canyon', where:'Arizona', art:'canyon', hold:'thermos',
-   story:"Waddles yelled MAHJONG into the Grand Canyon. The canyon yelled it right back. He's calling it a tie."},
-  {id:'sedona', ic:'⛰️', name:'Sedona', where:'Arizona', art:'sedona', hold:'bubblewand',
-   story:"Waddles found a vortex in Sedona, spun around three times, and now says he can see auras. Yours is gold, obviously."},
-  {id:'uta', ic:'🎓', name:'Arlington', where:'Texas', art:'campus', hold:'dsm5',
-   story:"Waddles snuck into a UTA social work class and took very good notes. He has strong opinions about treatment plans now."},
-  {id:'dallas', ic:'☕', name:'Dallas', where:'Texas', bg:'suv', hold:'coffee',
-   story:"Waddles found a McDonald's with $1 iced coffee. Perfect mix. He bought two, and one is for you."},
-  {id:'ellis', ic:'⚖️', name:'Ellis County', where:'Texas', bg:'courtroom', hold:'gavel',
-   story:"Waddles went to a Veteran Treatment Court graduation in Ellis County. He clapped so hard the judge asked him to sit down. Worth it."},
-  {id:'nyc', ic:'🗽', name:'New York City', where:'Broadway', bg:'broadway', hold:'playbill',
-   story:"Waddles saw Wicked on Broadway and tried to defy gravity. He hopped about two inches. He's been humming Popular ever since."},
-  {id:'london', ic:'💂', name:'London', where:'England', bg:'london', hold:'cocoa',
-   story:"Waddles tried to make a Royal Guard laugh. The guard did not. Waddles respects the commitment and is practicing his serious face."},
-  {id:'paris', ic:'🥐', name:'Paris', where:'France', bg:'paris', hold:'mimosa',
-   story:"Waddles ordered a croissant in perfect French. (He said peep.) The baker gave him two."},
-  {id:'dublin', ic:'☘️', name:'Dublin', where:'Ireland', bg:'dublin', hold:'ipa',
-   story:"Waddles wandered into a pub in Dublin and learned a song. He doesn't know the words, but he knows the feeling."},
-  {id:'berlin', ic:'🥨', name:'Berlin', where:'Germany', bg:'berlin', hold:'tile',
-   story:"Waddles found the biggest pretzel in Berlin. He couldn't finish it, so he wore it as a necklace for the rest of the day."},
-  {id:'hamburg', ic:'🎄', name:'Hamburg', where:'Germany', bg:'hamburg', hold:'cocoa',
-   story:"Waddles went to the Christmas market in Hamburg, rode the carousel eleven times, and made friends with a nutcracker."},
-  {id:'greece', ic:'⛵', name:'Santorini', where:'Greece', bg:'santorini',
-   story:"Waddles sailed into Santorini on a little Greek ship, just like the one on Lukas's arm. He says the sunset is pretty, but not as pretty as you."},
-  {id:'back', ic:'🏡', name:'Home Sweet Home', where:'Around the world and back', bg:'cozy',
-   story:"Waddles made it all the way around the world and back home! He unpacked his tiny suitcase, hung up every postcard, and fell asleep in the closet."}
+  {id:'home', ic:'🏠', name:'Home Igloo', where:'Where every journey starts', dd:'hills'},
+  {id:'point', ic:'🧊', name:'Penguin Point', where:'Antarctica', bg:'snow', hold:'fishing', dd:'ice', ch:'In Which Waddles Visits His Cousins',
+   story:"Waddles waddled all the way to Penguin Point to visit his cousins. There was a belly-slide race (he won by a beak), a great deal of fish, and a long story by the fire about you."},
+  {id:'flag', ic:'🌲', name:'Flagstaff', where:'Arizona', bg:'flagstaff', hold:'book', dd:'pines', ch:'In Which It Snows in Arizona',
+   story:"In the tall pines of Flagstaff, Waddles found NAU and stood outside the social work building like a proud parent. Then, quite unexpectedly, it snowed. In Arizona. He was beside himself."},
+  {id:'canyon', ic:'🏜️', name:'Grand Canyon', where:'Arizona', art:'canyon', hold:'thermos', dd:'mesas', ch:'In Which Waddles Shouts Into a Canyon',
+   story:"At the edge of the Grand Canyon, Waddles took a deep breath and shouted MAHJONG. The canyon shouted it right back. After some thought, he declared it a tie."},
+  {id:'sedona', ic:'⛰️', name:'Sedona', where:'Arizona', art:'sedona', hold:'bubblewand', dd:'peaks', ch:'In Which Waddles Finds a Vortex',
+   story:"Among the red rocks of Sedona, Waddles found a vortex, spun around three times, and came away able to see auras. Yours, he reports, is gold."},
+  {id:'uta', ic:'🎓', name:'Arlington', where:'Texas', art:'campus', hold:'dsm5', dd:'town', ch:'In Which Waddles Goes Back to School',
+   story:"Waddles crept into a UTA social work class, sat very still in the back row, and took excellent notes. He now holds strong opinions about treatment plans."},
+  {id:'dallas', ic:'☕', name:'Dallas', where:'Texas', bg:'suv', hold:'coffee', dd:'town', ch:'In Which a Perfect Coffee Is Found',
+   story:"In Dallas, after a long search, Waddles found it at last: a $1 iced coffee, perfect mix. He bought two. The second one is yours."},
+  {id:'ellis', ic:'⚖️', name:'Ellis County', where:'Texas', bg:'courtroom', hold:'gavel', dd:'hills', ch:'In Which Waddles Claps Too Loudly',
+   story:"Waddles went to a Veteran Treatment Court graduation in Ellis County and clapped so hard the judge asked him to sit down. He regrets nothing."},
+  {id:'nyc', ic:'🗽', name:'New York City', where:'Broadway', bg:'broadway', hold:'playbill', dd:'town', ch:'In Which Waddles Tries to Defy Gravity',
+   story:"Under the bright lights of Broadway, Waddles saw Wicked and tried to defy gravity. He rose about two inches. He has been humming Popular ever since."},
+  {id:'london', ic:'💂', name:'London', where:'England', bg:'london', hold:'cocoa', dd:'town', ch:'In Which a Guard Does Not Laugh',
+   story:"Waddles spent a whole afternoon trying to make a Royal Guard laugh. The guard did not. Waddles respects this deeply and is practicing a serious face of his own."},
+  {id:'paris', ic:'🥐', name:'Paris', where:'France', bg:'paris', hold:'mimosa', dd:'town', ch:'In Which Waddles Orders a Croissant',
+   story:"In a little bakery in Paris, Waddles ordered a croissant in flawless French. (He said peep.) The baker was so charmed she gave him two."},
+  {id:'dublin', ic:'☘️', name:'Dublin', where:'Ireland', bg:'dublin', hold:'ipa', dd:'hills', ch:'In Which Waddles Learns a Song',
+   story:"On a rainy night in Dublin, Waddles wandered into a warm pub and learned a song. He does not know the words, but he knows the feeling."},
+  {id:'berlin', ic:'🥨', name:'Berlin', where:'Germany', bg:'berlin', hold:'tile', dd:'town', ch:'In Which There Is a Very Large Pretzel',
+   story:"Waddles found the largest pretzel in all of Berlin. He could not finish it, so he wore it as a necklace for the rest of the day."},
+  {id:'hamburg', ic:'🎄', name:'Hamburg', where:'Germany', bg:'hamburg', hold:'cocoa', dd:'pines', ch:'In Which Waddles Befriends a Nutcracker',
+   story:"At the Christmas market in Hamburg, Waddles rode the carousel eleven times and made a friend for life: a very handsome nutcracker."},
+  {id:'greece', ic:'⛵', name:'Santorini', where:'Greece', bg:'santorini', dd:'sea', ch:'In Which Waddles Sails a Little Greek Ship',
+   story:"Waddles sailed into Santorini aboard a little Greek ship, just like the one on Lukas's arm. He says the sunset is lovely, though not as lovely as you."},
+  {id:'back', ic:'🏡', name:'Home Again', where:'The end of the road, for now', bg:'cozy', dd:'hills', ch:'In Which Waddles Comes Home Again',
+   story:"And so, after a long road, Waddles came home again: to his warm igloo, his own little chair, and you. He hung up every postcard and fell asleep before supper."}
 ];
-const ADV_AGAIN=["Waddles went back to {p} and made a new friend: a very polite seagull.","Waddles returned to {p} and got recognized. He signed one autograph. It was a footprint.",
-  "Waddles visited {p} again and found a lucky tile on the ground. He's saving it for you.","Waddles revisited {p} and tried the local snack. Ten out of ten. No notes.",
-  "Waddles went back to {p} and took 400 photos. They're all selfies.","Waddles toured {p} again, this time as the tour guide. Nobody understood him. Everyone tipped.",
-  "Waddles returned to {p}, got caught in a little rain, and did a puddle dance.","Waddles went back to {p} and wrote you a postcard. It just says PEEP, but he means it."];
+const ADV_AGAIN=["Waddles returned to {p} and made a new friend: a very polite seagull.","Waddles went back to {p} and was recognized at once. He signed one autograph. It was a footprint.",
+  "Waddles visited {p} again and found a lucky tile by the side of the road. He is saving it for you.","Waddles returned to {p} and tried the local snack. Ten out of ten. No notes.",
+  "Waddles went back to {p} and painted a little picture of it to hang by the fire.","Waddles toured {p} again, this time as the guide. Nobody understood him. Everyone tipped.",
+  "Waddles returned to {p}, got caught in a soft rain, and did a puddle dance.","Waddles went back to {p} and wrote you a letter. It just says PEEP, but he means every word."];
+// Old-style chapter numbers for the story cards.
+const roman = n => { let s=''; [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,c])=>{ while(n>=v){ s+=c; n-=v } }); return s };
 // Growth stages: [adventures needed, name, size, icon]. A function so pengSVG can use it before this block runs.
-function advStages(){ return [[0,'Hatchling',.72,'🐣'],[3,'Little Explorer',.79,'🐥'],[7,'Kiddo Explorer',.86,'🐧'],[13,'Big Explorer',.93,'🧭'],[21,'Grown-up Adventurer',1,'🏔️']] }
+function advStages(){ return [[0,'Hatchling',.72,'🐣'],[3,'Little Wanderer',.79,'🐥'],[7,'Young Traveler',.86,'🐧'],[13,'Seasoned Explorer',.93,'🧭'],[21,'Legendary Adventurer',1,'🏔️']] }
 function advStage(n){
   if(n==null) n=(stats.adv && stats.adv.done) || 0;
   const S=advStages(); let i=0; S.forEach((s,k)=>{ if(n>=s[0]) i=k });
@@ -3280,11 +3294,11 @@ function advEnergy(n){ if(!adopted()) return false; const a=advState(), was=a.en
 function advWin(out, w){
   if(!adopted()) return;
   const a=advState();
-  if(a.trip && advLeft(a)>0){ const c0=a.trip.cut||0; a.trip.cut=Math.min(a.trip.dur/2, c0+ADV_WIN_CUT); if(a.trip.cut>c0) out.push(`🧭 Your win got Waddles to ${ADV_STOPS[a.trip.to].name} sooner!`) }
+  if(a.trip && advLeft(a)>0){ const c0=a.trip.cut||0; a.trip.cut=Math.min(a.trip.dur/2, c0+ADV_WIN_CUT); if(a.trip.cut>c0) out.push(`🍃 Your win sent a tailwind Waddles' way. He'll reach ${ADV_STOPS[a.trip.to].name} sooner!`) }
   const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?5:0));
-  if(advCheck()) out.push(`🗺️ Waddles made it to ${ADV_STOPS[a.trip.to].name}! His story is next.`);
-  else if(full) out.push(a.trip ? '⚡ Waddles is fully charged for his next adventure!' : advSentToday(a)>=ADV_PER_DAY ? '⚡ Waddles is full of energy! He can head out again tomorrow.' : '🎒 Waddles is full of energy and ready to go!');
-  else if(a.energy<100) out.push(`⚡ Waddles' energy: ${a.energy}%`);
+  if(advCheck()) out.push(`🗺️ Waddles has reached ${ADV_STOPS[a.trip.to].name}! A new chapter awaits.`);
+  else if(full) out.push(a.trip ? "🌿 Waddles' wanderlust is full for his next journey!" : advSentToday(a)>=ADV_PER_DAY ? "🌿 Waddles' wanderlust is full! He'll set out again tomorrow." : "🎒 Waddles can't sit still! He's ready for the road.");
+  else if(a.energy<100) out.push(`🌿 Waddles' wanderlust: ${a.energy}%`);
   advPackNotice(); advDots();
 }
 // When he's arrived, queue his story. Nothing changes until she taps it (advArrive), so a reload never loses the story.
@@ -3293,29 +3307,30 @@ function advCheck(){ const a=stats.adv;
   if(!a || !a.trip || advLeft(a)>0 || advQueued===a.trip.start) return false;
   advQueued=a.trip.start; pendingNotices.push(advStoryNotice(a)); return true }
 function advStoryNotice(a){
-  const s=ADV_STOPS[a.trip.to], st=advStage(), last=a.trip.to===ADV_STOPS.length-1, start=a.trip.start, tour=a.tour||1;
+  const s=ADV_STOPS[a.trip.to], st=advStage(), last=a.trip.to===ADV_STOPS.length-1, start=a.trip.start, tour=a.tour||1, chap=(a.done||0)+1;
+  let title=s.ch;
   const stars=(last?5000:1500)+500*st.i, g=s.bg && itemById(s.bg), gift=g && !P().owned.includes(g.id) ? g : null;
   let story=s.story;
-  if(last){ if(tour>1) story=`World tour number ${tour} is done! Waddles came home, unpacked his tiny suitcase, and is already planning the next one.` }
-  else if(tour>1){ const r=mulberry32(hashStr('again-'+tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name) }
+  if(last){ if(tour>1) story=`And so the ${['','first','second','third','fourth','fifth'][tour]||'next'} long journey came to its end. Waddles came home again, put the kettle on, and is already looking at the map.` }
+  else if(tour>1){ const r=mulberry32(hashStr('again-'+tour+s.id)); story=ADV_AGAIN[Math.floor(r()*ADV_AGAIN.length)].replace('{p}', s.name); title=`In Which Waddles Returns to ${s.name}` }
   const hold=s.hold && itemById(s.hold) ? itemById(s.hold).svg : undefined;
   const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
-  return {html:`<div class="advArt">${art}</div><h2>🗺️ Waddles made it to ${s.name}!</h2><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 Souvenir for the closet: <b>${gift.name}</b>`:''}</p>`,
-    btn:'Yay! 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more) }};
+  return {html:`<div class="advPage"><div class="advCh">Chapter ${roman(chap)}</div><h2>${title}</h2><div class="advArt">${art}</div><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 A souvenir for the closet: <b>${gift.name}</b>`:''}</p></div>`,
+    btn:'Turn the page 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more) }};
 }
 // "All packed" card: after a win (or his return) when he's full of energy and allowed out today. One tap sends him.
 function advPackNotice(){ const a=advState();
   if(!advCanGo(a) || pendingNotices.some(n=>n.advGo)) return;
   const nx=ADV_STOPS[advNextStop(a)];
-  pendingNotices.push({advGo:true, html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🎒 Waddles is all packed!</h2><p class="advStory">He's full of energy and ready for <b>${nx.name}</b>.</p>`,
-    btn:`Send him to ${nx.name}! 🗺️`, after:()=>advStart()});
+  pendingNotices.push({advGo:true, html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🎒 Waddles can't sit still!</h2><p class="advStory">He has packed a scarf, a snack, and his map, and his feet are itching for the road to <b>${nx.name}</b>.</p>`,
+    btn:`Send him off to ${nx.name} 🗺️`, after:()=>advStart()});
 }
 function advStart(){
   const a=advState(); if(!advCanGo(a)) return;
   const to=advNextStop(a), n=advSentToday(a);
   a.energy=0; a.sent={d:today(), n:n+1}; a.trip={to, start:nowMs(), dur:ADV_TRIP_MS, cut:0}; saveStats();
   tone(660,0.1,'triangle',0.1); tone(990,0.18,'sine',0.1,0.1); confetti(40);
-  toast(`🎒 Waddles is off to ${ADV_STOPS[to].name}! Back in ${advFmt(advLeft(a))}.`, 3200);
+  toast(`🎒 Waddles locks his round door and sets off for ${ADV_STOPS[to].name}. Back in ${advFmt(advLeft(a))}.`, 3600);
   renderAdv(true); advDots();
 }
 // Applies a finished trip (from the story card's button) and returns the cards that follow it: growing up, trophies, packing again.
@@ -3336,12 +3351,31 @@ function advGrowNotice(b, n){
   const w=Object.assign({}, pengWear(), {bg:null}), d=(stats.adv && stats.adv.done) || 0;
   const ey=(226-(226-105)*b.scale).toFixed(1), mark=`<path d="M0 ${ey} H200" stroke="#b5482e" stroke-width="3" stroke-dasharray="9 7" opacity=".75"/>`;
   return {html:`<div class="advGrow2"><div>${pengSVG(w,' scene',{grow:b.scale, bgSvg:mark})}<small>Before</small></div><div>${pengSVG(w,' happy scene',{grow:n.scale, bgSvg:mark})}<small>Now!</small></div></div>
-    <h2>${n.ic} Waddles grew up!</h2><p class="advStory">All that adventuring paid off. He's a <b>${n.name}</b> now.${n.next ? ` ${n.next.at-d} more adventures until he's a ${n.next.name}.` : ' Fully grown, and still your little guy.'}</p><p class="advPrize">+3,000 ⭐</p>`,
+    <h2>${n.ic} Waddles has grown!</h2><p class="advStory">All those miles on the road have done him good. He's a <b>${n.name}</b> now.${n.next ? ` ${n.next.at-d} more journeys until he's a ${n.next.name}.` : ' The stuff of legend, and still your little guy.'}</p><p class="advPrize">+3,000 ⭐</p>`,
     btn:'So proud! 💛', after:()=>confetti(120)};
 }
 function advDots(){ const d=$('#advDot'), a=stats.adv; if(!d) return;
   d.style.display = adopted() && a && (a.trip ? advLeft(a)===0 : advCanGo(a)) ? 'block' : 'none' }
-// The map: a parchment treasure map, one stop per island, a dotted trail, and Waddles walking it.
+// The map: an old hand-inked map. Each stop sits on its own island with little ink doodles, Waddles' footprints mark
+// the road he's walked, a faint dashed line marks the road ahead, and he stands on the trail while he travels.
+const ADV_INK='#5b3d22', ADV_RED='#a8361f';
+function advDoodle(kind, x, y){
+  const k=ADV_INK, st=`stroke="${k}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"`;
+  switch(kind){
+    case 'pines': return [[-6,2],[0,-3],[6,2]].map(([dx,dy])=>`<path d="M${x+dx} ${y+dy-9} l-5 10 h10Z" fill="#6f8f4e" ${st}/><path d="M${x+dx} ${y+dy+1} v3" ${st}/>`).join('');
+    case 'mesas': return `<path d="M${x-14} ${y+5} l4 -9 h9 l3 9 M${x+1} ${y+5} l3 -6 h7 l3 6" fill="#d9a06a" ${st}/>`;
+    case 'peaks': return `<path d="M${x-14} ${y+5} l7 -12 l4 6 l4 -8 l9 14" fill="#e8d6aa" ${st}/><path d="M${x-7} ${y-7} l2 3 M${x+5} ${y-9} l2 3" ${st}/>`;
+    case 'town': return [[-8,0],[3,-3],[12,1]].map(([dx,dy])=>`<path d="M${x+dx-4} ${y+dy+5} v-6 l4 -4 l4 4 v6Z" fill="#f3e3bd" ${st}/>`).join('');
+    case 'hills': return `<path d="M${x-15} ${y+5} q7 -11 14 0 q6 -8 13 0" fill="#9fb878" ${st}/>`;
+    case 'ice': return `<path d="M${x-11} ${y+5} l4 -10 l3 4 l3 -7 l5 13Z M${x+4} ${y+5} l3 -6 l4 6" fill="#f4fbff" ${st}/>`;
+    case 'sea': return `<path d="M${x-12} ${y+3} q3 -3 6 0 t6 0 t6 0 M${x-7} ${y-4} q3 -3 6 0 t6 0" stroke="#4f7d78" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    default: return '';
+  }
+}
+// The Home Igloo: a snug dome with a round green door and a curl of chimney smoke.
+const ADV_HOME_ICON=`<path d="M-16 9 A16 15 0 0 1 16 9Z" fill="#fbfdff" stroke="${ADV_INK}" stroke-width="1.6"/><path d="M-12 1 h24 M-8 -6 h16 M-4 -6 v7 M5 -6 v7 M-9 1 v8 M9 1 v8" stroke="#9fb3c6" stroke-width="1"/>
+  <circle cy="4" r="6.2" fill="#3f7a4a" stroke="${ADV_INK}" stroke-width="1.4"/><circle cx="2.6" cy="4.5" r="1" fill="#f3c74a"/><path d="M-6.2 9 h12.4" stroke="${ADV_INK}" stroke-width="1.4"/>
+  <path d="M9 -10 v-4 h3 v6" fill="#c9a77a" stroke="${ADV_INK}" stroke-width="1.2"/><path d="M11 -16 q-3 -3 0 -6 q3 -3 0 -6" stroke="#9d8a74" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
 function advMapSVG(a){
   const n=ADV_STOPS.length, W=340, STEP=118, H=80+(n-1)*STEP+80;
   const XS=[170,92,252,118,262,84,236,140,270,98,226,74,246,150,96,176];
@@ -3349,30 +3383,46 @@ function advMapSVG(a){
   const ctl=i=>{ const p=pts[i], q=pts[i+1]; return [p, {x:p.x, y:p.y+STEP*.55}, {x:q.x, y:q.y-STEP*.55}, q] };
   const bez=(c,t)=>{ const u=1-t; return {x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x, y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y} };
   const r=mulberry32(4242), R=(lo,hi)=>lo+r()*(hi-lo);
-  let g=`<defs><radialGradient id="advPaper" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#f4e6c4"/><stop offset="100%" stop-color="#dcc28c"/></radialGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#advPaper)"/><rect x="7" y="7" width="${W-14}" height="${H-14}" rx="10" fill="none" stroke="#a9875a" stroke-width="1.5" stroke-dasharray="7 4"/>`;
-  for(let i=0;i<70;i++){ const x=R(18,W-30), y=R(30,H-30); g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -4 10 0 t10 0" stroke="#86b3ac" stroke-width="1.6" fill="none" opacity=".75"/>` }
-  g+=`<text x="${W-46}" y="${H*.42}" font-size="30" opacity=".85">🐳</text><text x="22" y="${H*.7}" font-size="26" opacity=".85">⛵</text><text x="${W-60}" y="${H*.86}" font-size="24" opacity=".8">🐙</text>`;
+  // aged paper, a few tea stains, a double ruled border with little corner curls
+  let g=`<defs><radialGradient id="advPaper" cx="50%" cy="45%" r="80%"><stop offset="55%" stop-color="#f3e4c1"/><stop offset="100%" stop-color="#d6b981"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#advPaper)"/>`;
+  for(let i=0;i<9;i++) g+=`<circle cx="${R(20,W-20).toFixed(0)}" cy="${R(40,H-40).toFixed(0)}" r="${R(14,34).toFixed(0)}" fill="#b98a4a" opacity="${R(.04,.08).toFixed(2)}"/>`;
+  g+=`<rect x="7" y="7" width="${W-14}" height="${H-14}" fill="none" stroke="${ADV_INK}" stroke-width="1.6"/><rect x="11" y="11" width="${W-22}" height="${H-22}" fill="none" stroke="${ADV_INK}" stroke-width=".7"/>`;
+  [[11,11,1,1],[W-11,11,-1,1],[11,H-11,1,-1],[W-11,H-11,-1,-1]].forEach(([x,y,sx,sy])=>{ g+=`<path d="M${x} ${y+sy*18} q${sx*2} ${-sy*14} ${sx*16} ${-sy*16} M${x+sx*6} ${y+sy*6} m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0" stroke="${ADV_INK}" stroke-width="1" fill="none"/>` });
+  // the sea: little ink waves, a sea serpent, a ship
+  for(let i=0;i<60;i++){ const x=R(22,W-34), y=R(30,H-30); g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q4 -4 8 0 t8 0" stroke="#5e8c86" stroke-width="1.2" fill="none" opacity=".55" stroke-linecap="round"/>` }
+  { const x=24, y=H*.43; g+=`<g stroke="#3f6b66" stroke-width="2" fill="none" stroke-linecap="round"><path d="M${x} ${y} q7 -14 14 0 q7 -14 14 0 q7 -14 14 0"/><path d="M${x+42} ${y} q6 -10 12 -6"/></g><circle cx="${x+52}" cy="${y-8}" r="4.5" fill="#6f9b94" stroke="#3f6b66" stroke-width="1.5"/><circle cx="${x+53.5}" cy="${y-9}" r="1" fill="#1d1d24"/><path d="M${x-6} ${y} q3 -5 6 0" stroke="#3f6b66" stroke-width="2" fill="none"/>` }
+  { const x=W-72, y=H*.71; g+=`<path d="M${x} ${y} h30 l-5 7 h-20Z" fill="#a86b3c" stroke="${ADV_INK}" stroke-width="1.3"/><path d="M${x+15} ${y} v-24" stroke="${ADV_INK}" stroke-width="1.3"/><path d="M${x+16} ${y-23} q12 9 0 20Z" fill="#fbf4e2" stroke="${ADV_INK}" stroke-width="1.2"/><path d="M${x+15} ${y-24} l7 -3 l-7 -2" fill="${ADV_RED}"/>` }
+  // islands, inked, with a faint inner coastline and doodles
   pts.forEach((p,i)=>{ const k=10, rr=[]; for(let j=0;j<k;j++) rr.push(40+r()*14);
     const blob=sc=>{ let d=''; for(let j=0;j<=k;j++){ const a0=j/k*Math.PI*2, a1=(j-.5)/k*Math.PI*2, ra=rr[j%k]*sc, rb=rr[(j-1+k)%k]*sc;
         const x0=p.x+Math.cos(a0)*ra, y0=p.y+8+Math.sin(a0)*ra*.78, cx=p.x+Math.cos(a1)*(ra+rb)/2*1.08, cy=p.y+8+Math.sin(a1)*(ra+rb)/2*.84;
         d+= j ? ` Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x0.toFixed(1)} ${y0.toFixed(1)}` : `M${x0.toFixed(1)} ${y0.toFixed(1)}` }
       return d+'Z' };
-    g+=`<path d="${blob(1)}" fill="#e8d39b" stroke="#8a6a3d" stroke-width="1.6"/><path d="${blob(.62)}" fill="#b9d08f" opacity=".9"/>` });
+    g+=`<path d="${blob(1)}" fill="#e6cf9c" stroke="${ADV_INK}" stroke-width="1.6"/><path d="${blob(.84)}" fill="none" stroke="${ADV_INK}" stroke-width=".8" stroke-dasharray="3 4" opacity=".45"/>`;
+    const dd=ADV_STOPS[i].dd; if(dd) g+=advDoodle(dd, p.x-40, p.y-4)+advDoodle(dd, p.x+40, p.y+2) });
   // compass rose
-  g+=`<g transform="translate(${W-44} 48)" opacity=".9"><circle r="22" fill="#fff6dc" stroke="#8a6a3d" stroke-width="1.5"/><path d="M0 -19 L5 0 L0 19 L-5 0Z" fill="#b5482e"/><path d="M-19 0 L0 -5 L19 0 L0 5Z" fill="#6b4a2b"/><text y="-24" text-anchor="middle" font-size="11" font-weight="800" fill="#6b4a2b">N</text></g>`;
-  // trail: walked part solid, the rest dotted
-  for(let i=0;i<n-1;i++){ const c=ctl(i), d=`M${c[0].x} ${c[0].y} C${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}`;
-    g+= i<a.at ? `<path d="${d}" stroke="#b5482e" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` : `<path d="${d}" stroke="#b5482e" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="1 10"/>` }
+  g+=`<g transform="translate(${W-46} 52)"><circle r="23" fill="#f6ead0" stroke="${ADV_INK}" stroke-width="1.3"/><circle r="17" fill="none" stroke="${ADV_INK}" stroke-width=".6"/>
+    <path d="M0 -21 L4 -4 L21 0 L4 4 L0 21 L-4 4 L-21 0 L-4 -4Z" fill="#f3e4c1" stroke="${ADV_INK}" stroke-width="1"/><path d="M0 -21 L4 -4 L0 0Z M0 21 L-4 4 L0 0Z" fill="${ADV_RED}"/>
+    <text y="-26" text-anchor="middle" class="advRose">N</text></g>`;
+  // the road: footprints where he's walked (toes pointing the way he went), a faint dashed line ahead
+  const prints=(c,t0,t1)=>{ let s='', side=1; for(let t=t0;t<=t1;t+=.075){ const p=bez(c,t), q=bez(c,Math.min(1,t+.01)), ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+90, ox=Math.cos((ang)*Math.PI/180)*3.2*side, oy=Math.sin((ang)*Math.PI/180)*3.2*side;
+      s+=`<path transform="translate(${(p.x+ox).toFixed(1)} ${(p.y+oy).toFixed(1)}) rotate(${(ang+180).toFixed(0)})" d="M0 3 V-1 M0 -1 L-2.6 -4 M0 -1 L2.6 -4" stroke="${ADV_RED}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/>`; side=-side }
+    return s };
+  for(let i=0;i<n-1;i++){ const c=ctl(i);
+    if(i<a.at) g+=prints(c,.16,.86);
+    else { g+=`<path d="M${c[0].x} ${c[0].y} C${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}" stroke="${ADV_INK}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-dasharray="2 7" opacity=".6"/>`;
+      if(a.trip && i===a.at) g+=prints(c,.16,Math.max(.16,advFrac(a)-.04)) } }
   const nextI=a.trip ? a.trip.to : advNextStop(a);
-  pts.forEach((p,i)=>{ const s=ADV_STOPS[i], been=i<=a.at && i>0, cur=!a.trip && i===a.at, nx=i===nextI;
-    g+=`<g transform="translate(${p.x} ${p.y})">${cur||nx?`<circle r="32" fill="none" stroke="${nx?'#b5482e':'#e8a33a'}" stroke-width="3" stroke-dasharray="${nx?'5 5':'none'}"/>`:''}
-      <circle r="25" fill="#fff8e6" stroke="#6b4a2b" stroke-width="2.5"/><text y="9" text-anchor="middle" font-size="24">${s.ic}</text>
-      ${been?'<g transform="translate(19 -19)"><circle r="9" fill="#c0392b"/><path d="M-4 0 l3 3 l5 -6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>':''}
-      ${nx?'<text x="-30" y="-24" font-size="20">🚩</text>':''}</g>
-      <text x="${p.x}" y="${p.y+46}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+60}" text-anchor="middle" class="advWhere">${s.where}</text>` });
-  // Waddles: standing on his stop, or partway down the trail while he travels
-  const tp = a.trip ? bez(ctl(a.at), advFrac(a)) : {x:pts[a.at].x+(pts[a.at].x>W/2?-44:44), y:pts[a.at].y+22};   // at a stop he stands beside it
+  pts.forEach((p,i)=>{ const s=ADV_STOPS[i], been=i<=a.at && i>0, cur=!a.trip && i===a.at, nx=i===nextI, home=s.id==='home'||s.id==='back';
+    g+=`<g transform="translate(${p.x} ${p.y})">${cur?`<circle r="32" fill="none" stroke="#d99a2b" stroke-width="2.5"/>`:''}${nx?`<circle r="32" fill="none" stroke="${ADV_RED}" stroke-width="1.8" stroke-dasharray="4 4"/>`:''}
+      <circle r="25" fill="#fbf2dc" stroke="${ADV_INK}" stroke-width="2"/><circle r="21.5" fill="none" stroke="${ADV_INK}" stroke-width=".7"/>
+      ${home ? ADV_HOME_ICON : `<text y="8.5" text-anchor="middle" font-size="22">${s.ic}</text>`}
+      ${been?`<g transform="translate(19 -19)"><circle r="9" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width="1"/><path d="M-4 0 l3 3 l5 -6" stroke="#fbf2dc" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`:''}
+      ${nx?`<g transform="translate(-27 -26)"><path d="M0 14 V-6" stroke="${ADV_INK}" stroke-width="1.6"/><path d="M0 -6 l11 4 l-11 4Z" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width=".8"/></g>`:''}</g>
+      <text x="${p.x}" y="${p.y+47}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+61}" text-anchor="middle" class="advWhere">${s.where}</text>` });
+  // Waddles: standing beside his stop, or partway down the road while he travels
+  const tp = a.trip ? bez(ctl(a.at), advFrac(a)) : {x:pts[a.at].x+(pts[a.at].x>W/2?-44:44), y:pts[a.at].y+22};
   if(adopted()) g+=pengSVG(Object.assign({}, pengWear(), {bg:null}), ' calm scene', {grow:1}).replace('<svg ', `<svg x="${(tp.x-27).toFixed(0)}" y="${(tp.y-70).toFixed(0)}" width="54" height="65" `)+(a.trip?`<text x="${(tp.x+16).toFixed(0)}" y="${(tp.y-28).toFixed(0)}" font-size="16">🎒</text>`:'');
   return {svg:`<svg class="advMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet">${g}</svg>`, ty:tp.y/H};
 }
@@ -3380,10 +3430,10 @@ function advMapSVG(a){
 function advHello(){
   if(!adopted() || (stats.adv && stats.adv.hi)) return false;
   const first=!stats.adv, a=advState(); a.hi=1; if(first) a.energy=100; saveStats();
-  pendingNotices.push({html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🗺️ Waddles wants to see the world!</h2>
-    <p>Every level you win gives him energy. When he's full, send him off from the <b>🗺️ Adventure</b> button on the home page, and he'll come back with a story and a souvenir.</p>
-    <p>He's a little <b>🐣 Hatchling</b> explorer right now, so he looks a bit smaller. Adventures help him grow up!${first?' He already packed for his first trip.':''}</p>`,
-    btn:'Show me the map 🗺️', after:()=>setTimeout(()=>{ if(!document.querySelector('.overlay.open')) openAdventure() }, 60)});
+  pendingNotices.push({html:`<div class="scenebig">${pengSVG(pengWear(),' happy scene')}</div><h2>🗺️ Home and Back Again</h2>
+    <p>Waddles found an old map tucked behind the bookshelf, and now his feet won't stop itching. Every level you win stirs his <b>wanderlust</b>. When it's full, send him off from the <b>🗺️ Adventure</b> button on the home page, and he'll come home with a story and a souvenir.</p>
+    <p>He's only a little <b>🐣 Hatchling</b> for now, so he looks a bit smaller. Every few journeys, he grows!${first?' His bag is already packed for the first one.':''}</p>`,
+    btn:'Open the map 🗺️', after:()=>setTimeout(()=>{ if(!document.querySelector('.overlay.open')) openAdventure() }, 60)});
   return true;
 }
 let advTimer=null;
@@ -3392,17 +3442,17 @@ function renderAdv(scroll){
   let s='';
   if(!adopted()) s=`<p class="advTip">Adopt Waddles in the Closet first. Then he can go exploring! 🥚</p><button class="btn" id="advCloset" style="margin-top:8px">Go to the Closet</button>`;
   else {
-    s=`<div class="advLine"><b>⚡ Energy</b><span>${a.energy}%</span></div><div class="advBar"><i style="transform:scaleX(${(a.energy/100).toFixed(3)})"></i></div>`;
+    s=`<div class="advLine"><b>🌿 Wanderlust</b><span>${a.energy}%</span></div><div class="advBar"><i style="transform:scaleX(${(a.energy/100).toFixed(3)})"></i></div>`;
     if(a.trip){ const left=advLeft(a);
-      s+=`<div class="advLine"><b>🧭 On the way to ${nx.name}</b></div><div class="advBar trip"><i style="transform:scaleX(${advFrac(a).toFixed(3)})"></i></div><p class="advTip"><b>${left>0?'Arrives in '+advFmt(left):'Arriving now!'}</b> Every win gets him there 12 minutes sooner.</p>` }
-    else if(advCanGo(a)) s+=`<button class="btn big advGo" id="advGo">🎒 Send Waddles to ${nx.name}!</button>`;
-    else if(a.energy>=100) s+=`<p class="advTip">😴 Two adventures today! He's resting up and can head out for <b>${nx.name}</b> again tomorrow.</p>`;
-    else s+=`<p class="advTip">Win levels to fill his energy (harder levels give more). At 100% he can set off for <b>${nx.name}</b>.</p>`;
+      s+=`<div class="advLine"><b>🧭 On the road to ${nx.name}</b></div><div class="advBar trip"><i style="transform:scaleX(${advFrac(a).toFixed(3)})"></i></div><p class="advTip"><b>${left>0?'Arrives in '+advFmt(left)+'.':'Arriving now!'}</b> Every win sends a tailwind his way.</p>` }
+    else if(advCanGo(a)) s+=`<button class="btn big advGo" id="advGo">🎒 Send Waddles off to ${nx.name}</button>`;
+    else if(a.energy>=100) s+=`<p class="advTip">😴 Two journeys in one day! He's resting by the fire and will set out for <b>${nx.name}</b> tomorrow.</p>`;
+    else s+=`<p class="advTip">Every level you win stirs his wanderlust (harder levels stir it more). When it's full, he'll set off for <b>${nx.name}</b>.</p>`;
   }
   $('#advStatus').innerHTML=s;
   const m=advMapSVG(a), sc=$('#advScroll'); sc.innerHTML=m.svg;
   const done=a.done||0, S=advStages();
-  $('#advGrow').innerHTML=`<span>${st.ic} <b>${st.name}</b></span><span class="advPips">${S.map((x,i)=>`<i class="${i<=st.i?'on':''}"></i>`).join('')}</span><span>${done} adventure${done===1?'':'s'}${st.next?` · ${st.next.at-done} more to grow`:''}</span>`;
+  $('#advGrow').innerHTML=`<span>${st.ic} <b>${st.name}</b></span><span class="advPips">${S.map((x,i)=>`<i class="${i<=st.i?'on':''}"></i>`).join('')}</span><span>${done} ${done===1?'journey':'journeys'}${st.next?` · ${st.next.at-done} more to grow`:''}</span>`;
   if(scroll) requestAnimationFrame(()=>{ sc.scrollTop=Math.max(0, m.ty*sc.scrollHeight-sc.clientHeight*.45) });
   const go=$('#advGo'); if(go) go.onclick=advStart;
   const cl=$('#advCloset'); if(cl) cl.onclick=openCloset;
@@ -3878,7 +3928,7 @@ function homeSay(first){
     t = h<5||h>=22 ? 'Up late? Me too. 🌙' : h<11 ? 'Good morning, Beth! ☀️' : h<17 ? 'Hi Beth! 💛' : 'Evening, Beth! 🌙'; }
   else { const m=P().mood??70; t=fillItem(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) }
   const av=stats.adv;
-  if(adopted() && av && !first && Math.random()<.45){ if(av.trip && advLeft(av)>0) t=`Almost to ${ADV_STOPS[av.trip.to].name}! 🎒`; else if(!av.trip && av.energy>=100) t='I have SO much energy. Adventure time? 🗺️' }
+  if(adopted() && av && !first && Math.random()<.45){ if(av.trip && advLeft(av)>0) t=`Writing from the road: almost to ${ADV_STOPS[av.trip.to].name}! 🎒`; else if(!av.trip && av.energy>=100) t='My feet are itching for the road. Adventure time? 🗺️' }
   const b=$('#hmBubble'); b.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
 }
 function showHome(){
