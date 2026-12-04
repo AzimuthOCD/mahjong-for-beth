@@ -863,6 +863,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
     <button class="btn" id="homeBtn">🏠 Home</button>
     <button class="btn" id="advBtn">🗺️ Adventure</button>
     <button class="btn" id="funBtn">👍 Fun tracker</button>
+    <button class="btn wood" id="whoBtn">🎮 Playing: Beth</button>
     <button class="btn wood" id="howBtn">How to Play</button>
     <button class="btn" id="restartBtn">Restart Level</button>
   </div>
@@ -1009,7 +1010,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.56';
+const APP_VERSION = '2026.12.04.57';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1026,7 +1027,7 @@ const store = {
 };
 
 const settings = Object.assign(
-  {sound:true, music:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, scene:null, tileTheme:'ivory'},
+  {sound:true, music:true, vibrate:true, tray:true, autoComplete:true, dimLocked:false, scene:null, tileTheme:'ivory', player:'Beth'},
   store.get('mfb.settings', {})
 );
 // Shading locked tiles is now off by default, including for anyone who already had it saved as on.
@@ -4038,7 +4039,7 @@ let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
-function funLine(r){ return [r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+function funLine(r){ return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), TIERS[r.t].name, r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false;
 async function funSync(){
@@ -4058,7 +4059,7 @@ setTimeout(funSync, 6000);
 window.addEventListener('online', funSync);
 const funKind = g => (g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular')+(g.mercy?' (Waddles helped)':'');
 function funReset(){
-  funCtx={ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
+  funCtx={ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
   const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.querySelector('.thx').textContent='';
 }
 $('#funAsk').addEventListener('click', e=>{
@@ -4101,6 +4102,10 @@ function openFunTrack(){
   };
 }
 $('#funBtn').addEventListener('click', openFunTrack);
+// Who's playing on this device (Lukas plays too), so each Form row says whose game it was.
+const whoLabel = () => { $('#whoBtn').textContent = `🎮 Playing: ${settings.player||'Beth'}` };
+$('#whoBtn').addEventListener('click', ()=>{ settings.player = (settings.player||'Beth')==='Beth' ? 'Lukas' : 'Beth'; saveSettings(); whoLabel(); toast(`This phone now plays as ${settings.player}`) });
+whoLabel();
 
 /* ---------- Bomb tiles ----------
    On about 1 in 3 TRICKY-or-harder levels (tray mode, not gravity or the Daily Challenge), one pair is a bomb with a
@@ -4201,7 +4206,7 @@ function showLoss(kind){
   const bomb=kind==='bomb';
   if(!G.lossCounted) advEnergy(1);   // trying counts a little
   if(!G.lossCounted && !G.daily){ const r=stats.tryAgain; stats.tryAgain={l:G.level, n:(r&&r.l===G.level?r.n:0)+1} }
-  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
+  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear(), hasP=adopted();
   $('#loseTitle').textContent = bomb ? 'KABOOM! 💥' : 'Level lost';
   $('#losePeng').innerHTML=pengSVG(w, ' sad'+pengCls(), {head: bomb ? SOOT : TEAR});
