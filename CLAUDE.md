@@ -57,6 +57,10 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `pengCheer` reacts from the footer whenever `praise` fires. Faces: `pengFace(svg, f, ms)` toggles `f-love|happy|meh|wow|worried|blush`
   (drawn in the `pfx` group of every Waddles); item opinions come from `ITEM_LOVES`/`ITEM_MEH`/`ITEM_BLUSH` (`itemOpinion`), and an item
   with `angry:true` in the hold slot gives him the angry face. Scene penguins carry class `scene` and skip the random idle moves.
+  His look matches Lukas's 3D model (a soft matte vinyl toy): shared gradients in `PENG_DEFS` (injected into `#tileDefs` once;
+  `wdBody`, `wdCream` for face and belly as one piece, glossy `wdEye`, soft `wdCheek`/`wdCheekHot`/`wdCheekMad`). Gradients only, no SVG filters.
+  Moves include waddle, twirl (never mirrors, so item text stays readable), and boop (closet tap). New flipper moves need a
+  `.peng.holding.m-*` guard so a held item stays steady.
 - "Was this level fun?" (`funReset` in `win`, `openFunTrack`): answers live in `stats.fun` (merged by timestamp in `mergeStats`),
   each with level, tier, board, kind, seconds, helps, and `APP_VERSION`, so difficulty changes can be compared by version.
   `funSync` also posts each answer (one text line from `funLine`) to Lukas's Google Form (`FUN_FORM`, `FUN_ENTRY`), sending anything
