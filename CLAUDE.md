@@ -65,6 +65,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   Lukas), saved as `p` on fun and loss entries.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win. Hinted tiles (`hintIds`) stay lit
   (bright gold ring and glow) until she taps that tile; `render` keeps the class, and a new deal, Undo, or Shuffle clears them.
+- Pop-up notes (`toast`) are shadowed white text with no box, placed in the gap between the tray and the board on the game screen.
+  After a new size, `render` runs `fitBoard`, which shrinks the tiles if the board doesn't really fit the stage (8px clear above and below).
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
 - On iPhone, the Home Screen app and Safari have separate storage. Options has Copy/Paste my progress
