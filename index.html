@@ -1011,7 +1011,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.60';
+const APP_VERSION = '2026.12.04.61';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1995,7 +1995,7 @@ function render(){
   tray.innerHTML=th;
   // Tiles already in the tray glide to their new slot (e.g. after a match clears) instead of jumping.
   tray.querySelectorAll('.tile[data-id]:not(.pending)').forEach(e=>{ const x0=was[e.dataset.id]; if(x0==null) return;
-    const dx=x0-e.getBoundingClientRect().left; if(Math.abs(dx)>1) e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:220, easing:'cubic-bezier(.2,.8,.2,1)'}) });
+    const dx=x0-e.getBoundingClientRect().left; if(Math.abs(dx)>1) e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:480, easing:'cubic-bezier(.25,.8,.3,1)'}) });   // slow enough to see it slide
   }
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
