@@ -59,7 +59,8 @@ body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
 .tile.hint{z-index:9999 !important}
 /* Hint, hot and bomb glows: the shadow is drawn once and only its opacity pulses, so the phone never repaints the tile. */
 .tile.hot::after,.tile.bomb::after,.tile.hint::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;opacity:0}
-.tile.hint::after{box-shadow:0 0 10px 3px var(--gold);animation:glowO .8s ease-in-out infinite alternate}
+.tile.hint::after{box-shadow:0 0 0 3px #ffd54a,0 0 16px 7px rgba(255,200,40,.95);animation:glowH .9s ease-in-out infinite alternate}
+@keyframes glowH{from{opacity:.6}to{opacity:1}}
 .tile.hot::after{box-shadow:0 0 11px 3px #ff5a00;animation:glowO .9s ease-in-out infinite alternate}
 .tile.bomb::after{box-shadow:0 0 10px 3px #ff3d00;animation:glowP 1.2s ease-in-out infinite}
 .tile.bomb.urgentB::after{animation-duration:.45s}
@@ -1008,7 +1009,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.02.55';
+const APP_VERSION = '2026.12.04.56';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1675,6 +1676,7 @@ function solveAssign(tiles, singles, pairs){
 /* ---------- game state ---------- */
 let G=null, history=[], selected=null, busy=false, autoRunning=false;
 let U=20, minX=0, minY=0, maxZ=0, hintTimer=null;
+const hintIds=new Set();   // hinted tiles stay lit until she taps them (render keeps the class)
 const byId = id => G.tiles[id];
 const boardTiles = () => G.tiles.filter(t=>t.where==='board');
 
@@ -1770,7 +1772,7 @@ function makeGame(L, extra, cfg){
   else if(extra.tier===4 && !L.gravity) tiles.forEach(t=>{ if(RNG()<0.35) t.hidden=true });
   G = Object.assign({layout:L.name, tiles, tray:[], elapsed:0, lockedTaps:0, undos:0, hints:0, shuffles:0,
     combo:0, bestCombo:0, lastMatchAt:0, matches:0, half:false, won:false, v:2, steamers, peeks:[], gravity:grav}, extra);
-  history=[]; selected=null; busy=false; autoRunning=false; cancelFlights(); applyScene();
+  history=[]; selected=null; busy=false; autoRunning=false; hintIds.clear(); cancelFlights(); applyScene();
 }
 function newGame(level){
   const L = layoutFor(level);
@@ -1919,7 +1921,7 @@ function render(){
       keep.add(k); return; }
     const t=it.t; let el=tileEls.get(t.id);
     if(!el){ el=document.createElement('div'); el.dataset.id=t.id; tileEls.set(t.id,el); bd.appendChild(el) }
-    const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}`;
+    const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}${hintIds.has(t.id)?' hint':''}`;
     if(el.className!==cls) el.className=cls;
     const st=`left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--dfa:${depthShade(topZ-t.z)}`;
     if(el._st!==st){ el.style.cssText=st; el._st=st }
@@ -2059,7 +2061,7 @@ function onTap(e){
     }
     return;
   }
-  clearHint();
+  if(hintIds.delete(t.id)) el.classList.remove('hint');
   if(t.hidden && !t.peek){ peekTile(t); return }
   if(settings.tray && G.tray.length>=4){ trayFull(); return }
   if(settings.tray) toTray(t, el); else classicTap(t);
@@ -4282,14 +4284,13 @@ function hint(){
   G.hints=(G.hints||0)+1;
   // On tray boards, check the obvious pair is actually safe; if the look-ahead finds a different winning
   // move, point at that instead.
-  if(settings.tray){ const mv=solveFrom(); if(mv && (!p || !p.includes(mv))){ const el=boardEl(mv.id); if(el){ el.classList.add('hint'); toast(p?'Careful! This one is the smarter move.':'No pairs open yet. This one is a good tile to put in the tray.'); hintTimer=setTimeout(clearHint,3000); return } } }
+  if(settings.tray){ const mv=solveFrom(); if(mv && (!p || !p.includes(mv))){ const el=boardEl(mv.id); if(el){ hintIds.add(mv.id); el.classList.add('hint'); toast(p?'Careful! This one is the smarter move.':'No pairs open yet. This one is a good tile to put in the tray.'); return } } }
   if(!p){
     const best = settings.tray ? (solveFrom() || (G.tray.length<3 ? bestToPark() : null)) : null;
-    if(best){ const el=boardEl(best.id); if(el) el.classList.add('hint'); toast('No pairs open yet. This one is a good tile to put in the tray.'); hintTimer=setTimeout(clearHint, 3000); return }
+    if(best){ const el=boardEl(best.id); hintIds.add(best.id); if(el) el.classList.add('hint'); toast('No pairs open yet. This one is a good tile to put in the tray.'); return }
     giveBoost('hint'); toast('No matches showing. Try Shuffle! (Your Hint was given back.)'); pulse('#shuffleBtn'); return;
   }
-  p.forEach(t=>{ const el=anyEl(t.id); if(el) el.classList.add('hint') });
-  hintTimer=setTimeout(clearHint, 3000);
+  p.forEach(t=>{ hintIds.add(t.id); const el=anyEl(t.id); if(el) el.classList.add('hint') });
 }
 // Look-ahead for Hint: depth-first search from the current position (board + tray), matches first,
 // remembering dead ends. Returns the first move of a winning line, or null if none was found in time.
@@ -4334,7 +4335,7 @@ function bestToPark(){
   }
   return best;
 }
-function clearHint(){ clearTimeout(hintTimer); document.querySelectorAll('.tile.hint').forEach(e=>e.classList.remove('hint')) }
+function clearHint(){ clearTimeout(hintTimer); hintIds.clear(); document.querySelectorAll('.tile.hint').forEach(e=>e.classList.remove('hint')) }
 // Gravity re-deal: play the remaining board out with falls; partners of tray tiles come first, then pairs
 // back to back, so following that order never needs more than one tile waiting.
 function gravityAssign(board, singles, pairs){

@@ -61,7 +61,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   each with level, tier, board, kind, seconds, helps, and `APP_VERSION`, so difficulty changes can be compared by version.
   `funSync` also posts each answer (one text line from `funLine`) to Lukas's Google Form (`FUN_FORM`, `FUN_ENTRY`), sending anything
   newer than `stats.funSentTs` so offline answers catch up. Don't point tests at the real form: intercept docs.google.com.
-- Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win.
+- Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win. Hinted tiles (`hintIds`) stay lit
+  (bright gold ring and glow) until she taps that tile; `render` keeps the class, and a new deal, Undo, or Shuffle clears them.
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
   and an overlapping tile looks tappable but is covered. Check every new layout for this.
 - On iPhone, the Home Screen app and Safari have separate storage. Options has Copy/Paste my progress
