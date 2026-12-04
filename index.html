@@ -84,9 +84,10 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 .tool.pulse .round{animation:pulse .7s ease-in-out 4 alternate}
 @keyframes pulse{to{box-shadow:0 0 0 6px var(--gold),0 3px 0 rgba(0,0,0,.35)}}
 
-#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);background:rgba(20,10,4,.85);color:#fff;
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translate(-50%,-10px);background:rgba(20,10,4,.85);color:#fff;
   padding:12px 20px;border-radius:24px;font-size:18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20000;text-align:center;max-width:86vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.mini{padding:5px 14px;font-size:15px;border-radius:16px;background:rgba(20,10,4,.72)}   /* quick little notes like "Tile blocked" */
 .float{position:fixed;font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;z-index:20000;animation:floatup 1s ease-out forwards}
 @keyframes floatup{to{transform:translateY(-50px);opacity:0}}
 
@@ -1010,7 +1011,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.57';
+const APP_VERSION = '2026.12.04.58';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2058,7 +2059,7 @@ function onTap(e){
     if(Date.now()-lastLockMsg>3000){
       lastLockMsg=Date.now();
       const covered=live.some(o=>o.z>t.z && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2);
-      toast(covered ? 'That tile is under another tile' : 'That tile is blocked on both sides. Take one from the end of its row first.');
+      toast(covered ? 'Tile covered' : 'Tile blocked', 1100, true);
     }
     return;
   }
@@ -4387,7 +4388,7 @@ function reshuffle(){
 
 /* ---------- ui bits ---------- */
 let toastTimer=null;
-function toast(msg, ms=2200){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
+function toast(msg, ms=2200, mini=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('mini', !!mini); t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
   const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
