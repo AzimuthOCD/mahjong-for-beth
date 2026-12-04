@@ -682,6 +682,8 @@ body.tt-bold .tile:not(.sel) .face:not(.back){box-shadow:inset 0 0 0 1.6px rgba(
    a landing jiggle, and new moves (waddle, twirl, boop). Transforms only, so it stays smooth on iPhone. */
 .peng .ptuft{animation:tuftSway 4.6s ease-in-out -.7s infinite}
 @keyframes tuftSway{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-7deg)}}
+.peng.run .ptuft{animation:tuftRun calc(var(--rp)/2) ease-in-out calc(var(--rp)/-8) infinite alternate}
+@keyframes tuftRun{from{transform:rotate(7deg) scaleY(1.04)}to{transform:rotate(-9deg) scaleY(.9)}}
 .peng .pshadow{transform-box:view-box;transform-origin:100px 224px}
 .peng.m-hop .pbody,.peng.happy .pbody{animation:phop2 .62s cubic-bezier(.3,0,.4,1) 2}
 @keyframes phop2{0%{transform:none}16%{transform:translateY(2px) scale(1.09,.88)}34%{transform:translateY(-14px) scale(.93,1.08)}50%{transform:translateY(-22px) scale(.97,1.03)}68%{transform:translateY(-6px) scale(.98,1.02)}80%{transform:translateY(1px) scale(1.08,.9)}91%{transform:scale(.98,1.03)}100%{transform:none}}
@@ -1045,7 +1047,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.62';
+const APP_VERSION = '2026.12.04.63';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
