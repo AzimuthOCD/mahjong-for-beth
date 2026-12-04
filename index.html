@@ -1011,7 +1011,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.58';
+const APP_VERSION = '2026.12.04.59';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1980,11 +1980,14 @@ function render(){
     const id=G.tray[i];
     th+=`<div class="slot" style="width:${tw}px;height:${tht}px">${id!=null?`<div class="tile free${flights.has(id)?' pending':''}${isBomb(id)?' bomb':''}${isHot(id)?' hot':''}" data-id="${id}" style="left:0;top:0;width:${tw}px;height:${tht}px">${tileHTML(byId(id),TRAY)}${hotBadge(id)+bombBadge(id)}</div>`:''}</div>`;
   }
+  // While a matching tile is on its way, the tray stays as it is; the others slide over only after the pair pops.
+  if(!trayHold){
   const was={}; tray.querySelectorAll('.tile[data-id]').forEach(e=>{ was[e.dataset.id]=e.getBoundingClientRect().left });
   tray.innerHTML=th;
   // Tiles already in the tray glide to their new slot (e.g. after a match clears) instead of jumping.
   tray.querySelectorAll('.tile[data-id]:not(.pending)').forEach(e=>{ const x0=was[e.dataset.id]; if(x0==null) return;
     const dx=x0-e.getBoundingClientRect().left; if(Math.abs(dx)>1) e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}], {duration:220, easing:'cubic-bezier(.2,.8,.2,1)'}) });
+  }
   $('#levelLabel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;
   const left=G.tiles.filter(t=>t.where!=='gone').length;
   const tr=G.tier!=null ? TIERS[G.tier] : null;
@@ -2003,7 +2006,8 @@ const anyEl = id => boardEl(id) || trayEl(id);
    drawn as copies on top of everything, so a fast tap is never blocked or dropped. */
 const FLY_MS=460;
 const flights=new Map();   // tile id -> {clone, hold}
-function cancelFlights(){ flights.clear(); document.querySelectorAll('.flyclone').forEach(e=>e.remove()) }
+let trayHold=false;
+function cancelFlights(){ trayHold=false; flights.clear(); document.querySelectorAll('.flyclone').forEach(e=>e.remove()) }
 function fly(id, srcEl, from, target, onLand){
   const c=srcEl.cloneNode(true); c.className='tile free flyclone flying'; c.removeAttribute('data-id');
   Object.assign(c.style,{position:'fixed',left:'0px',top:'0px',width:from.width+'px',height:from.height+'px',zIndex:'14000',transformOrigin:'0 0',pointerEvents:'none',transform:`translate(${from.left}px,${from.top}px)`});
@@ -2118,6 +2122,7 @@ function hotAfterMove(){
   if(H.left<=0){ H.done=true; toast('🧊 The hot tile cooled off') }
 }
 function toTray(t, el){
+  trayHold=false;   // a quick next tap redraws the tray right away
   pushHistory();
   const from=el.getBoundingClientRect();
   revealTile(t);
@@ -2129,8 +2134,9 @@ function toTray(t, el){
   const slotEl=trayEl(t.id), slot=slotEl.getBoundingClientRect();
   if(mate){
     const release=holdInPlace(mate.id);
+    trayHold=true;   // keep the tray still until this pair pops, so the tile between them doesn't slide under the held one
     const fx=commitMatch([mate,t]);
-    fly(t.id, el, from, ()=>slot, to=>fx([release(), to]));
+    fly(t.id, el, from, ()=>slot, to=>{ fx([release(), to]); trayHold=false; render() });
   } else {
     fly(t.id, el, from, ()=>{ const e=trayEl(t.id); return e ? e.getBoundingClientRect() : null }, ()=>{
       const e=trayEl(t.id); if(!e) return;
