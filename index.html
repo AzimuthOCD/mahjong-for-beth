@@ -238,6 +238,11 @@ body.timeWarn #app{box-shadow:inset 0 0 50px rgba(255,40,40,.35)}
 .cBubble{position:absolute;left:50%;top:10px;transform:translateX(-50%) scale(.6);z-index:2;background:#fff;color:var(--ink);font-weight:800;font-size:16px;padding:8px 14px;border-radius:16px;
   box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:0;transition:.25s;width:max-content;max-width:92%;text-align:center;pointer-events:none;font-size:15px;line-height:1.25}
 .cBubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+/* Adventure shortcut in the bottom-right of Waddles' stage (his pet sits on the left). */
+.cAdv{position:absolute;right:8px;bottom:8px;z-index:3;border:none;border-radius:14px;padding:7px 11px;font:inherit;font-size:14px;font-weight:900;color:#5a3d12;background:#fff3d6;box-shadow:0 2px 0 #d9b77a,0 3px 8px rgba(0,0,0,.15);cursor:pointer}
+.cAdv:active{transform:translateY(1px);box-shadow:0 1px 0 #d9b77a}
+.cAdv .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#e53935;box-shadow:0 0 0 2px #fff;display:none}
+.closetPanel.locked .cAdv{display:none}
 .cAction{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 4px;font-size:16px;font-weight:700;text-align:center}
 .cTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:2px 2px 8px}
 .cTab{flex:none;border:none;border-radius:16px;padding:7px 11px;font:inherit;font-size:14.5px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #e0cfa9}
@@ -869,7 +874,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
     <button class="tool" id="shuffleBtn"><b class="cnt" id="cnt-shuffle">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.5 3.9-3.4M13.1 9.4C14.2 7.5 15.4 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></span>Shuffle</button>
     <button class="tool" id="hintBtn"><b class="cnt" id="cnt-hint">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
     <button class="tool" id="undoBtn"><b class="cnt" id="cnt-undo">3</b><span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
-    <button class="tool" id="closetBtn"><span class="round pengBtn" id="pengBtnIcon"></span>Closet</button>
+    <button class="tool" id="closetBtn"><span class="round pengBtn" id="pengBtnIcon"></span>Waddles</button>
   </footer>
 </div>
 
@@ -880,7 +885,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="hmTitle"><span class="a">Made of</span><span class="b">MAHJONG</span></div>
   <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><div class="hmName" id="hmName">Waddles</div></div>
   <button class="hmGo" id="hmGo"><span class="t">Mahjong!</span><span class="s" id="hmLevel">Level 1</span></button>
-  <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Closet</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
+  <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Waddles</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
 
 <div id="tileDefs"></div>
@@ -1015,7 +1020,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="cHead">
     <button class="close" data-close>&times;</button>
     <div class="cTop"><button class="cName" id="cName">Waddles ✏️</button><div class="cStars" id="cStars">⭐ 0</div></div>
-    <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div></div>
+    <div class="cStage" id="cStage"><div class="cBubble" id="cBubble"></div><div class="cPeng" id="cPeng"></div><button class="cAdv" id="cAdv">🗺️ Adventure<span class="dot" id="cAdvDot"></span></button></div>
     <div class="cAction" id="cAction"></div>
   </div>
   <div class="moodRow" id="cMood"></div>
@@ -1047,7 +1052,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.04.63';
+const APP_VERSION = '2026.12.05.64';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2385,7 +2390,7 @@ function win(){
   chips.push(...extraChips);
   fresh.slice(0,3).forEach(t=>chips.push(`${t.icon} Trophy: ${t.name}`));
   if(fresh.length>3) chips.push(`🏆 +${fresh.length-3} more trophies!`);
-  if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Open the Closet' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
+  if(!adopted()) chips.push(stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Tap Waddles' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`);
   else { const can=affordableItem(); if(can) chips.push(`🐧 You can buy the ${can.name} for ${P().name}!`) }
   $('#winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
   $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy f-love')}</span>`:'')+`“${note}”<small>Love, ${fromWaddles ? P().name+' 🐧' : 'Lukas'}</small>`;
@@ -3002,7 +3007,7 @@ function renderCloset(){
   const m=pg.mood??70, eta=(pg.nextPostcard||0)-nowMs();
   $('#cMood').innerHTML=`<span class="hearts">${moodHearts(m)}</span><span>${moodWord(m)}</span>${stats.adv&&stats.adv.trip?`<span style="opacity:.7">· 🎒 On the road to ${ADV_STOPS[stats.adv.trip.to].name}</span>`:`<span style="opacity:.7">· ✉️ ${eta<6*3.6e6?'Postcard coming soon!':eta<30*3.6e6?'Off exploring tomorrow':'Planning an adventure'}</span>`}<span>· ${advStage().ic} ${advStage().name}</span>`;
   $('#cStars').textContent='⭐ '+num(stats.stars);
-  $('#cPeng').innerHTML=pengSVG(wearing());
+  $('#cPeng').innerHTML=pengSVG(wearing()); advDots();
   $('#cTabs').innerHTML=PSLOTS.map(([k,n,ic])=>`<button class="cTab${k===cTab?' on':''}" data-k="${k}">${ic} ${n}</button>`).join('');
   $('#cGrid').innerHTML=shopItems(cTab).map(i=>{
     const own=pg.owned.includes(i.id), on=pg.wear[i.slot]===i.id, w={}; w[i.slot]=i.id;
@@ -3042,6 +3047,7 @@ $('#cGrid').addEventListener('click', e=>{
 $('#cPeng').addEventListener('click', ()=>{ if(!adopted()){ pengSay(pick(['...peep? 🥚','*shuffles shyly*','Soon! 🐧'])); return } pengMove($('#cPeng svg'), pick(['boop','boop','hop','twirl']));
   tone(1200,0.06,'sine',0.1); tone(1500,0.08,'sine',0.08,0.07); moodUp(1); saveStats();
   const m=P().mood??70; pengSay(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) });
+$('#cAdv').addEventListener('click', e=>{ e.stopPropagation(); tone(880,0.05,'triangle',0.06); openAdventure() });
 $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=prompt('Name your penguin:', P().name); if(n && n.trim()){ P().name=n.trim().slice(0,16); saveStats(); renderCloset(); pengSay('I love my name! 🐧') } });
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
@@ -3199,7 +3205,7 @@ function checkPostcard(){
   if(nowMs()<p.nextPostcard) return false;
   const pc=pick(isDecember()?[...POSTCARDS,...XMAS_POSTCARDS,...XMAS_POSTCARDS]:POSTCARDS);
   let gift, cheap=ITEMS.filter(i=>!i.holiday && !p.owned.includes(i.id) && i.price<=2500*PRICE_SCALE);
-  if(Math.random()<.4 && cheap.length){ const it=pick(cheap); p.owned.push(it.id); gift=`a <b>${it.name}</b>! It's in your Closet.` }
+  if(Math.random()<.4 && cheap.length){ const it=pick(cheap); p.owned.push(it.id); gift=`a <b>${it.name}</b>! It's in Waddles' closet.` }
   else { const s=pick([400,500,750,1000,1200]); stats.stars+=s; gift=`<b>${num(s)} stars</b>! ⭐` }
   p.nextPostcard=nowMs()+(30+Math.random()*24)*3.6e6; p.postcards=(p.postcards||0)+1; moodUp(8); saveStats();
   const look=Object.assign({}, p.wear, {bg:pc.bg});
@@ -3288,7 +3294,7 @@ function openDoor(n){
   else if(r==='note'){ const t=LOVE_NOTES[(n*7)%LOVE_NOTES.length]; html=`${ENVELOPE}<div class="letter">${t}<small>Love, Lukas</small></div>` }
   else if(r==='christmas'){ stats.stars+=5000; html=`<p class="big-num">🎄</p><p style="font-size:20px"><b>Merry Christmas! +5,000 stars</b></p><div class="letter">${DATED_NOTES[0].text}<small>Love, Lukas</small></div>` }
   else { const it=itemById(r); if(!P().owned.includes(r)) P().owned.push(r);
-    html=`<div class="scenebig" style="background:#cfe6f7">${pengSVG(Object.assign({}, it.slot==='bg'?{}:{}, {[it.slot]:r}),' happy')}</div><p style="font-size:20px"><b>${it.name}!</b><br>${adopted()?`It's waiting in ${P().name}'s Closet.`:'Saved for your penguin friend.'}</p>` }
+    html=`<div class="scenebig" style="background:#cfe6f7">${pengSVG(Object.assign({}, it.slot==='bg'?{}:{}, {[it.slot]:r}),' happy')}</div><p style="font-size:20px"><b>${it.name}!</b><br>${adopted()?`It's waiting in ${P().name}'s closet.`:'Saved for your penguin friend.'}</p>` }
   stats.adventOpened=Object.keys(stats.advent).length;
   const fresh=checkTrophies(); saveStats(); render();
   pendingNotices.push({html:`<h2>🎄 December ${n}</h2>${html}`, btn:'Merry! 🎁', after:()=>{ confetti(70); fresh.forEach(t=>setTimeout(()=>toast(`${t.icon} Trophy: ${t.name}`),600)); setTimeout(openToday, 80) }});
@@ -3504,8 +3510,8 @@ function advGrowNotice(b, n){
     <h2>${n.ic} Waddles has grown!</h2><p class="advStory">All those miles on the road have done him good. He's a <b>${n.name}</b> now.${n.next ? ` ${n.next.at-d} more journeys until he's a ${n.next.name}.` : ' The stuff of legend, and still your little guy.'}</p><p class="advPrize">+3,000 ⭐</p>`,
     btn:'So proud! 💛', after:()=>confetti(120)};
 }
-function advDots(){ const d=$('#advDot'), a=stats.adv; if(!d) return;
-  d.style.display = adopted() && a && (a.trip ? advLeft(a)===0 : advCanGo(a)) ? 'block' : 'none' }
+function advDots(){ const a=stats.adv, on=adopted() && a && (a.trip ? advLeft(a)===0 : advCanGo(a));
+  ['#advDot','#cAdvDot'].forEach(k=>{ const d=$(k); if(d) d.style.display = on ? 'block' : 'none' }) }
 // The map: an old hand-inked map. Each stop sits on its own island with little ink doodles, Waddles' footprints mark
 // the road he's walked, a faint dashed line marks the road ahead, and he stands on the trail while he travels.
 const ADV_INK='#5b3d22', ADV_RED='#a8361f';
@@ -3592,7 +3598,7 @@ let advTimer=null;
 function renderAdv(scroll){
   const a=advState(), st=advStage(), nx=ADV_STOPS[a.trip ? a.trip.to : advNextStop(a)];
   let s='';
-  if(!adopted()) s=`<p class="advTip">Adopt Waddles in the Closet first. Then he can go exploring! 🥚</p><button class="btn" id="advCloset" style="margin-top:8px">Go to the Closet</button>`;
+  if(!adopted()) s=`<p class="advTip">Adopt Waddles first. Then he can go exploring! 🥚</p><button class="btn" id="advCloset" style="margin-top:8px">Go to Waddles</button>`;
   else {
     s=`<div class="advLine"><b>🌿 Wanderlust</b><span>${a.energy}%</span></div><div class="advBar"><i style="transform:scaleX(${(a.energy/100).toFixed(3)})"></i></div>`;
     if(a.trip){ const left=advLeft(a);
@@ -4075,7 +4081,7 @@ function fillItem(txt){ const on=Object.values((P()&&P().wear)||{}).filter(Boole
   return txt.includes('{item}') ? (on.length ? txt.replace('{item}', itemLabel(pick(on))) : "You're the best, Beth!") : txt }
 function homeSay(first){
   let t;
-  if(!adopted()) t=pick(['...peep? 🥚','*shuffles shyly*',`Adopt me in the Closet! ⭐ ${num(ADOPT_PRICE)}`]);
+  if(!adopted()) t=pick(['...peep? 🥚','*shuffles shyly*',`Adopt me! Tap Waddles ⭐ ${num(ADOPT_PRICE)}`]);
   else if(first){ const h=now().getHours();
     t = h<5||h>=22 ? 'Up late? Me too. 🌙' : h<11 ? 'Good morning, Beth! ☀️' : h<17 ? 'Hi Beth! 💛' : 'Evening, Beth! 🌙'; }
   else { const m=P().mood??70; t=fillItem(pick(m>=85?[...PENG_LINES,...MOOD_LINES.high]:m<50?[...MOOD_LINES.low,...PENG_LINES]:PENG_LINES)) }
@@ -4620,7 +4626,7 @@ showTitle();
   render();
   if(newPenguin || relocked){
     pendingNotices.push({html:`<div class="scenebig" style="background:radial-gradient(circle at 50% 45%,#fff6d6,#e9d9b2 70%)">${pengSVG({},' shadow')}</div><h2>A little friend is waiting…</h2>
-      <p>Someone wants to meet you! Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them in the <b>Closet</b> (bottom right).</p><p>Then you can dress them up in hats, glasses, outfits, and more. 🥚</p>`, btn:'I can\'t wait! 🥚', after:()=>setTimeout(openCloset, 60)});
+      <p>Someone wants to meet you! Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them under <b>Waddles</b> (bottom right).</p><p>Then you can dress them up in hats, glasses, outfits, and more. 🥚</p>`, btn:'I can\'t wait! 🥚', after:()=>setTimeout(openCloset, 60)});
     // The level's entry screen comes back once the closet is closed (showEntry waits while anything is open).
     if(stats.welcomed && !firstTime) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
   }
