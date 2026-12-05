@@ -40,7 +40,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   tiers 0-3 (never UNBEATABLE, Daily, lightning, bomb, or mercy levels; a level gets lightning, else bomb, else order, else hot tile)
   he asks for 3 kinds of tile; a pair of each within `G.order.left` matches pays `orderStars()` (200 x tier mult) at the win plus
   `ORDER_WANDER` (3) wanderlust. Missing it costs nothing. Built from a real `solveFrom(…, true)` line (`orderFirsts`) plus
-  `ORDER_SLACK`, so it's always fillable; Shuffle calls `rearmOrder` (never shortens). `G.order` is in undo snapshots; stars are paid
+  `ORDER_SLACK` ([3,2,2,2]), so it's always fillable. The ticket stays up all level (filled / "Next time!") and its `orderKey`
+  cache includes the kinds and his outfit and resets on each deal. The first order ever gets a notice card (`stats.orderHi`); Shuffle calls `rearmOrder` (never shortens). `G.order` is in undo snapshots; stars are paid
   in `win`, so Undo can't pay twice. Logged in the fun kind as "+ Order" / "+ Order filled".
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
   bonus stars, running out just ends the bonus.

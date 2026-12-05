@@ -226,6 +226,11 @@ footer{display:flex;gap:20px;padding:8px 0 14px}
 #obar .oLeft b{font-size:15px}
 #obar.low .oLeft{color:#c0392b}
 #obar.won{background:#e6f7e9;box-shadow:0 2px 0 #8fc79b,0 3px 8px rgba(0,0,0,.25);color:#1f6b3a}
+#obar .omini,.oCard .omini{display:inline-block}
+.oCard{display:flex;justify-content:center;gap:10px;margin:4px 0 10px}
+.oCard .omini.big{position:relative;width:46px;height:60px;border-radius:7px;background:#fffdf6;box-shadow:0 3px 0 #c9a76a,inset 0 0 0 1px #e8d6ae}
+.oCard .omini.big svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+#obar.missed{opacity:.6;filter:grayscale(.6)}
 #obar.pop{animation:opop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes opop{40%{transform:scale(1.06)}}
 #lbar i{position:absolute;left:0;top:0;bottom:0;right:0;transform-origin:0 50%;background:linear-gradient(90deg,#ffe066,#ffb300);transition:transform 1s linear,background .4s}
@@ -1074,7 +1079,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.05.66';
+const APP_VERSION = '2026.12.05.67';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -4282,9 +4287,10 @@ function bombAfterMove(){
    wanderlust. Missing it costs nothing. The ticket is built from a real winning line (solveFrom), like the bomb fuse, so
    it can always be filled: we pick three kinds that line clears fairly late in the first ~40% of the board and give a few
    matches of slack. Stars are paid at the win (so Undo can't pay twice); G.order rides along in undo snapshots. */
-const ORDER_SLACK=[5,4,3,3], ORDER_WANDER=3;
+let orderKey='';
+const ORDER_SLACK=[3,2,2,2], ORDER_WANDER=3;
 const orderOn = () => !!(G && G.order && !G.order.done);
-const orderShown = () => !!(G && G.order && (!G.order.done || G.order.won) && !G.won);
+const orderShown = () => !!(G && G.order && !G.won);
 const orderStars = () => Math.round(200*((G.tier!=null && TIERS[G.tier]) ? TIERS[G.tier].mult : 1));
 // Replays a winning line and returns each kind's first clear: [{k, face, mv}] in match order.
 function orderFirsts(line){
@@ -4295,7 +4301,7 @@ function orderFirsts(line){
   return out;
 }
 function setupOrder(level){
-  G.order=null;
+  G.order=null; orderKey='';
   if(!settings.tray || G.tier==null || G.tier>3 || G.daily || G.mercy || G.lightning || hashStr('order-'+level)%3) return false;
   const line=solveFrom(60000, true); if(!line || !line.length) return false;
   const total=G.tiles.length/2, firsts=orderFirsts(line);
@@ -4305,6 +4311,7 @@ function setupOrder(level){
   const left=Math.min(need+ORDER_SLACK[G.tier], total-2);
   if(left>=total-2 || left<need) return false;   // too loose to matter, or no room: plain level instead
   G.order={want:want.map(w=>({k:w.k, face:w.face, got:false})), left, start:left, done:false, won:false};
+  orderKey='';
   return true;
 }
 function orderAfterMatch(face){
@@ -4316,10 +4323,10 @@ function orderAfterMatch(face){
     O.done=true; O.won=true;
     setTimeout(()=>{ praise('Order up! 🐧'); confetti(50); tone(784,0.1,'triangle',0.08); tone(1175,0.22,'sine',0.09,0.1);
       const ps=$('#pengBtnIcon svg'); if(ps){ pengMove(ps,'twirl'); pengFace(ps,'love',1800) }
-      toast(`🐧 Order filled! +${num(orderStars())} ⭐ when you finish`) }, FLY_MS);
+      setTimeout(()=>toast(`🐧 Order filled! +${num(orderStars())} ⭐ when you finish`), 700) }, FLY_MS);
   } else if(O.left<=0){
     O.done=true;
-    setTimeout(()=>{ toast(pick(["🐧 That's okay! Waddles will order again soon","🐧 No worries, he'll ask again another level"])); const ps=$('#pengBtnIcon svg'); if(ps) pengFace(ps,'meh',1400) }, FLY_MS);
+    setTimeout(()=>{ toast(pick(["🐧 That's okay! Waddles will order again soon","🐧 No worries, he'll ask again another level"])); const ps=$('#pengBtnIcon svg'); if(ps) pengFace(ps,'meh',1400) }, FLY_MS+700);
   } else if(w){ const ps=$('#pengBtnIcon svg'); if(ps) pengFace(ps,'happy',1100) }
   orderTick(!!w);
 }
@@ -4330,22 +4337,27 @@ function rearmOrder(){
   const need=Math.max(0, ...O.want.filter(x=>!x.got).map(x=>{ const f=firsts.find(y=>y.k===x.k); return f ? f.mv-m0 : 0 }));
   O.left=Math.max(O.left, need+ORDER_SLACK[G.tier||0]);
 }
-let orderKey='';
 function orderTick(pop){
   const bar=$('#obar'), O=G && G.order, show=orderShown();
-  const key=show ? JSON.stringify([O.want.map(x=>x.got), O.left, O.won, adopted()]) : '';
+  const key=show ? JSON.stringify([G.level, G.daily||0, O.want.map(x=>x.k+(x.got?'+':'-')), O.left, O.done, O.won, adopted() && P().wear]) : '';
   if(key===orderKey && !pop) return; orderKey=key;   // render() calls this on every draw; only rebuild when something changed
   bar.classList.toggle('on', show); if(!show){ bar.innerHTML=''; return }
   const P0=adopted() ? `<span class="oPeng">${pengSVG(Object.assign({}, P().wear, {bg:null, pet:null}),' scene happy',{grow:1})}</span>` : '<span>🐧</span>';
-  bar.innerHTML=`${P0}<span class="oWho">${O.won?'Order filled!':'Waddles wants'}</span><span class="oTiles">${O.want.map(x=>`<span class="omini${x.got?' got':''}">${faceSVG(x.face)}</span>`).join('')}</span>`+
-    `<span class="oLeft">${O.won ? '+'+num(orderStars())+' ⭐' : `<b>${O.left}</b> ${O.left===1?'match':'matches'}`}</span>`;
-  bar.classList.toggle('won', O.won); bar.classList.toggle('low', !O.won && O.left<=2);
+  bar.innerHTML=`${P0}<span class="oWho">${O.won?'Order filled!':O.done?'Next time!':'Waddles wants'}</span><span class="oTiles">${O.want.map(x=>`<span class="omini${x.got?' got':''}">${faceSVG(x.face)}</span>`).join('')}</span>`+
+    `<span class="oLeft">${O.won ? '+'+num(orderStars())+' ⭐' : O.done ? '🐧💛' : `<b>${O.left}</b> to go`}</span>`;
+  bar.classList.toggle('won', O.won); bar.classList.toggle('missed', O.done && !O.won); bar.classList.toggle('low', !O.done && O.left<=2);
   if(pop){ bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop') }
 }
 function orderHello(){
   if(!orderOn() || G.order.told) return; G.order.told=true; save();
-  if(!stats.orderHi){ stats.orderHi=1; saveStats(); toast(`🐧 Waddles placed an order! Clear a pair of each tile he wants within ${G.order.left} matches for bonus stars.`, 5200) }
-  else toast(`🐧 Waddles' order: ${G.order.left} matches!`, 2000);
+  if(!stats.orderHi){ stats.orderHi=1; saveStats();
+    const tiles=G.order.want.map(x=>`<span class="omini big">${faceSVG(x.face)}</span>`).join('');
+    pendingNotices.push({html:`<div class="scenebig">${adopted() ? pengSVG(pengWear(),' happy scene') : '<div class="big-num">🐧</div>'}</div><h2>🧾 Waddles placed an order!</h2>
+      <div class="oCard">${tiles}</div><p>Clear a pair of each of these within <b>${G.order.left} matches</b> and he'll share <b>+${num(orderStars())} ⭐</b> when you finish (plus a little wanderlust).</p>
+      <p style="opacity:.75">His ticket stays at the top while you play. If you miss it, no worries. He'll order again another time.</p>`, btn:'Got it! 🐧'});
+    showNotices();
+  }
+  else toast(`🐧 Waddles' order: ${G.order.left} matches to go!`, 2000);
 }
 function boomSound(){
   if(!settings.sound) return;
