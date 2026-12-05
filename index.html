@@ -399,6 +399,9 @@ svg.peng{overflow:visible}
 .advMap .advName{font-family:"IM Fell English",Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;fill:#3f2a16}
 .advMap .advWhere{font-family:"IM Fell English",Georgia,serif;font-size:11.5px;fill:#7a5a33}
 .advMap .advName,.advMap .advWhere{paint-order:stroke;stroke:#f1e0b8;stroke-width:4px;stroke-linejoin:round}
+.advMap .advStop,.advMap .advRead{cursor:pointer}
+.advHint{flex-basis:100%;font-size:13px;font-style:italic;opacity:.7;margin-bottom:-4px}
+.advPage .advWhereLine{font-size:15px;opacity:.7;margin:0 0 4px}
 .advGrow{display:flex;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;font-size:15px;flex-wrap:wrap;text-align:center}
 .advPips i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(91,58,30,.2);margin:0 2px}
 .advPips i.on{background:#e8661c}
@@ -1052,7 +1055,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.05.64';
+const APP_VERSION = '2026.12.05.65';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3571,19 +3574,34 @@ function advMapSVG(a){
     else { g+=`<path d="M${c[0].x} ${c[0].y} C${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}" stroke="${ADV_INK}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-dasharray="2 7" opacity=".6"/>`;
       if(a.trip && i===a.at) g+=prints(c,.16,Math.max(.16,advFrac(a)-.04)) } }
   const nextI=a.trip ? a.trip.to : advNextStop(a);
-  pts.forEach((p,i)=>{ const s=ADV_STOPS[i], been=i<=a.at && i>0, cur=!a.trip && i===a.at, nx=i===nextI, home=s.id==='home'||s.id==='back';
-    g+=`<g transform="translate(${p.x} ${p.y})">${cur?`<circle r="32" fill="none" stroke="#d99a2b" stroke-width="2.5"/>`:''}${nx?`<circle r="32" fill="none" stroke="${ADV_RED}" stroke-width="1.8" stroke-dasharray="4 4"/>`:''}
+  pts.forEach((p,i)=>{ const s=ADV_STOPS[i], been=i<=a.at && i>0, cur=!a.trip && i===a.at, nx=i===nextI, home=s.id==='home'||s.id==='back', read=advVisited(a,i);
+    g+=`<g transform="translate(${p.x} ${p.y})"${read?` class="advStop" data-i="${i}"`:''}>${read?`<circle r="38" fill="transparent"/>`:''}${cur?`<circle r="32" fill="none" stroke="#d99a2b" stroke-width="2.5"/>`:''}${nx?`<circle r="32" fill="none" stroke="${ADV_RED}" stroke-width="1.8" stroke-dasharray="4 4"/>`:''}
       <circle r="25" fill="#fbf2dc" stroke="${ADV_INK}" stroke-width="2"/><circle r="21.5" fill="none" stroke="${ADV_INK}" stroke-width=".7"/>
       ${home ? ADV_HOME_ICON : `<text y="8.5" text-anchor="middle" font-size="22">${s.ic}</text>`}
       ${been?`<g transform="translate(19 -19)"><circle r="9" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width="1"/><path d="M-4 0 l3 3 l5 -6" stroke="#fbf2dc" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`:''}
       ${nx?`<g transform="translate(-27 -26)"><path d="M0 14 V-6" stroke="${ADV_INK}" stroke-width="1.6"/><path d="M0 -6 l11 4 l-11 4Z" fill="${ADV_RED}" stroke="${ADV_INK}" stroke-width=".8"/></g>`:''}</g>
-      <text x="${p.x}" y="${p.y+47}" text-anchor="middle" class="advName">${s.name}</text><text x="${p.x}" y="${p.y+61}" text-anchor="middle" class="advWhere">${s.where}</text>
+      <text x="${p.x}" y="${p.y+47}" text-anchor="middle" class="advName${read?' advRead':''}"${read?` data-i="${i}"`:''}>${s.name}${read?'<tspan dx="5" font-size="13" font-style="normal">📖</tspan>':''}</text><text x="${p.x}" y="${p.y+61}" text-anchor="middle" class="advWhere">${s.where}</text>
       ${s.skip && been ? `<path d="M${p.x-s.name.length*3.9} ${p.y+42} H${p.x+s.name.length*3.9}" stroke="${ADV_RED}" stroke-width="2" stroke-linecap="round"/><g transform="translate(${Math.min(W-44, Math.max(44, p.x+(p.x>W/2?74:-74)))} ${p.y-4}) rotate(-12)"><rect x="-30" y="-10" width="60" height="19" rx="3" fill="none" stroke="${ADV_RED}" stroke-width="2"/><text y="4.5" text-anchor="middle" class="advStamp">SKIPPED</text></g>` : ''}` });
   // Waddles: standing beside his stop, or partway down the road while he travels
   const tp = a.trip ? bez(ctl(a.at), advFrac(a)) : {x:pts[a.at].x+(pts[a.at].x>W/2?-44:44), y:pts[a.at].y+22};
   if(adopted()) g+=pengSVG(Object.assign({}, pengWear(), {bg:null}), ' calm scene', {grow:1}).replace('<svg ', `<svg x="${(tp.x-27).toFixed(0)}" y="${(tp.y-70).toFixed(0)}" width="54" height="65" `)+(a.trip?`<text x="${(tp.x+16).toFixed(0)}" y="${(tp.y-28).toFixed(0)}" font-size="16">🎒</text>`:'');
   return {svg:`<svg class="advMap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet">${g}</svg>`, ty:tp.y/H};
 }
+// Re-reading: any stop he has reached (this lap, or any stop once he's been all the way round) opens its chapter again.
+// Read-only: no stars, no souvenir, nothing saved. The map comes back where she left it.
+const advVisited = (a, i) => i>0 && (i<=a.at || (a.tour||1)>1);
+let advKeepScroll=null;
+function advReread(i){
+  const a=advState(), s=ADV_STOPS[i]; if(!s || !advVisited(a,i)) return;
+  const hold=s.hold ? (itemById(s.hold) ? itemById(s.hold).svg : ADV_PROPS[s.hold]) : undefined;
+  const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
+  const sc=$('#advScroll'); advKeepScroll=sc ? sc.scrollTop : null;
+  tone(520,0.06,'triangle',0.06); tone(780,0.1,'sine',0.05,0.06);
+  pendingNotices.push({html:`<div class="advPage"><div class="advCh">Chapter ${roman(i)}</div><h2>${s.ch}</h2><div class="advArt">${art}</div><p class="advStory">${s.story}</p><p class="advWhereLine">📍 ${s.name} · ${s.where}</p></div>`,
+    btn:'Back to the map 🗺️'});
+  showNotices(openAdventure);
+}
+$('#advScroll').addEventListener('click', e=>{ const t=e.target.closest && e.target.closest('[data-i]'); if(t) advReread(+t.dataset.i) });
 // First time: explain adventures (and why he looks smaller). Existing adopters get a full tank for trip one.
 function advHello(){
   if(!adopted() || (stats.adv && stats.adv.hi)) return false;
@@ -3610,8 +3628,8 @@ function renderAdv(scroll){
   $('#advStatus').innerHTML=s;
   const m=advMapSVG(a), sc=$('#advScroll'); sc.innerHTML=m.svg;
   const done=a.done||0, S=advStages();
-  $('#advGrow').innerHTML=`<span>${st.ic} <b>${st.name}</b></span><span class="advPips">${S.map((x,i)=>`<i class="${i<=st.i?'on':''}"></i>`).join('')}</span><span>${done} ${done===1?'journey':'journeys'}${st.next?` · ${st.next.at-done} more to grow`:''}</span>`;
-  if(scroll) requestAnimationFrame(()=>{ sc.scrollTop=Math.max(0, m.ty*sc.scrollHeight-sc.clientHeight*.45) });
+  $('#advGrow').innerHTML=`${ADV_STOPS.some((x,i)=>advVisited(a,i)) ? '<span class="advHint">📖 Tap a place to read it again</span>' : ''}<span>${st.ic} <b>${st.name}</b></span><span class="advPips">${S.map((x,i)=>`<i class="${i<=st.i?'on':''}"></i>`).join('')}</span><span>${done} ${done===1?'journey':'journeys'}${st.next?` · ${st.next.at-done} more to grow`:''}</span>`;
+  if(scroll){ const keep=advKeepScroll; advKeepScroll=null; requestAnimationFrame(()=>{ sc.scrollTop= keep!=null ? keep : Math.max(0, m.ty*sc.scrollHeight-sc.clientHeight*.45) }) }
   const go=$('#advGo'); if(go) go.onclick=advStart;
   const cl=$('#advCloset'); if(cl) cl.onclick=openCloset;
 }
