@@ -77,6 +77,15 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   Lukas), saved as `p` on fun and loss entries.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win. Hinted tiles (`hintIds`) stay lit
   (bright gold ring and glow) until she taps that tile; `render` keeps the class, and a new deal, Undo, or Shuffle clears them.
+- Design pass (Dec 2026): the win card goes praise, Lukas's note (`.note`, handwritten `.letter` fonts, slight tilt), a one-line Vita
+  benchmark (`.beat`), stats, then "Was this level fun?" (so it shows without scrolling), then reward chips from `winChipsHTML`
+  (actionable first; 2+ trophies collapse into a "🏆 N new trophies" pill that opens on tap; album/chest/wanderlust share one line).
+  Countdowns (bomb, hot tile) say "moves" (each tile sent to the tray); the order ticket says "matches left". Tier 2+ entry cards
+  always show the no-buying / full-tray line (`#eLock`, or `.eLockIn` inside another box; `.entryCard.dense` keeps crowded cards on
+  screen). `bombHello` explains the bomb number once (`stats.bombHi`). Restart is "Start over" (`.btn.soft`) with a tap-again confirm;
+  "Try again" is only after a loss. Toasts that don't fit the tray gap get a soft dark pill (`.boxed`). Header/footer sit above
+  `#scenery`, and FX rocks land on top of the footer. A `prefers-reduced-motion` block calms decorations. Vibration hides when
+  `navigator.vibrate` is missing. The title card and theme-color follow her scene; Your Journey uses the parchment Adventure look.
 - Pop-up notes (`toast`) are shadowed white text with no box, placed in the gap between the tray and the board on the game screen.
   After a new size, `render` runs `fitBoard`, which shrinks the tiles if the board doesn't really fit the stage (8px clear above and below).
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
