@@ -36,6 +36,12 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   go to `stats.lossLog` and the Google Form too. Closet items can carry a `say` line and
   `proper:true` (keeps names like "Owen's Boots" capitalized via `itemLabel`). The `feet` slot draws a left shoe; `pengSVG` mirrors it
   for the right foot and hides the bare feet. Bump `APP_VERSION` with every change.
+- Waddles' Orders (`setupOrder`, `orderAfterMatch`, `orderTick`, ticket `#obar` where `#lbar` would be): on ~1/3 of tray levels
+  tiers 0-3 (never UNBEATABLE, Daily, lightning, bomb, or mercy levels; a level gets lightning, else bomb, else order, else hot tile)
+  he asks for 3 kinds of tile; a pair of each within `G.order.left` matches pays `orderStars()` (200 x tier mult) at the win plus
+  `ORDER_WANDER` (3) wanderlust. Missing it costs nothing. Built from a real `solveFrom(…, true)` line (`orderFirsts`) plus
+  `ORDER_SLACK`, so it's always fillable; Shuffle calls `rearmOrder` (never shortens). `G.order` is in undo snapshots; stars are paid
+  in `win`, so Undo can't pay twice. Logged in the fun kind as "+ Order" / "+ Order filled".
 - Lightning rounds (`isLightningLevel`, `lightningTick`): a time limit on some EZ PZ/CHILL levels; beating it pays
   bonus stars, running out just ends the bonus.
 - Penguin closet, labeled "Waddles" everywhere she sees it (footer and home buttons; code still says closet): `ITEMS`, `pengSVG`, `stats.penguin`. An `#cAdv` Adventure button
