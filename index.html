@@ -1140,7 +1140,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.05.70';
+const APP_VERSION = '2026.12.06.71';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -4287,6 +4287,21 @@ async function funSync(){
 }
 setTimeout(funSync, 6000);
 window.addEventListener('online', funSync);
+// "She's playing" ping: one line to the same form when the game opens, or comes back after 10+ minutes away
+// (the Home Screen app usually resumes instead of reloading). Live only, never queued, so old opens don't pile up later.
+let pingAt=0, hiddenAt=0;
+function openPing(how){
+  if(!FUN_FORM || !FUN_ENTRY || !navigator.onLine || Date.now()-pingAt<10*60e3) return;
+  pingAt=Date.now();
+  const lv=(G && !G.daily && G.level) || store.get('mfb.level', START_LEVEL);
+  const line=[settings.player||'Beth', '📱 '+how, 'Level '+num(lv), num(stats.wins||0)+' wins', isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+  try{ fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
+}
+setTimeout(()=>openPing('Opened the game'), 3000);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ hiddenAt=Date.now(); return }
+  if(hiddenAt && Date.now()-hiddenAt>=10*60e3) openPing('Came back to the game');
+});
 const funKind = g => (g.daily ? 'Daily Challenge' : g.challenge ? 'Special Challenge' : g.gravity ? 'Gravity' : g.lightning ? 'Lightning' : 'Regular')+(g.order ? (g.order.won ? ' + Order filled' : ' + Order') : '')+(g.mercy?' (Waddles helped)':'');
 function funReset(){
   funCtx={ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};

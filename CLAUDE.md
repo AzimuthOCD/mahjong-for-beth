@@ -75,6 +75,8 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   newer than `stats.funSentTs` so offline answers catch up. Don't point tests at the real form: intercept docs.google.com.
   Each row starts with who played (`settings.player`, Beth by default; the 🎮 Playing button in Options switches a device to
   Lukas), saved as `p` on fun and loss entries.
+  `openPing` also sends a live "📱 Opened the game" / "Came back to the game" line (player, level, wins, Home Screen app or
+  Safari, date, version) on load and after 10+ minutes away, at most once per 10 minutes. It's never queued.
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win. Hinted tiles (`hintIds`) stay lit
   (bright gold ring and glow) until she taps that tile; `render` keeps the class, and a new deal, Undo, or Shuffle clears them.
 - Design pass (Dec 2026): the win card goes praise, Lukas's note (`.note`, handwritten `.letter` fonts, slight tilt), a one-line Vita
