@@ -61,7 +61,9 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
 - Waddles everywhere (block before `openTrophies`): `pengSVG(wear, extra, o)` takes overrides (`o.eyes`, `o.hold`, `o.hat`,
   `o.head`, `o.flipL`, `o.noBg`); `entryScene(tier, G)` draws him in a beach chair (tiers 0-1) or on a treadmill (2-4) whose incline, pace, and heart
   rate come from `runIntensity` (tier, board size and depth, how stingy the deal is via `dealEase`, special level types)
-  on the level-start screen; the home page (`showHome`/`hideHome`, `homeUp` counts as open in `isOpen`) follows the title card;
+  on the level-start screen (about 1 in 10 treadmill entries he spills: `SPILL_CHANCE`, `G.spill` rolled once per deal in
+  `entryScene`, `.wsTrip.on` / `wsSpill` keyframes, dizzy `WS_DIZZY` stars, a `SPILL_LINES` entry line, `.wscene.down` freezes his
+  legs once he lands; skipped with Reduce Motion); the home page (`showHome`/`hideHome`, `homeUp` counts as open in `isOpen`) follows the title card;
   `pengCheer` reacts from the footer whenever `praise` fires. Faces: `pengFace(svg, f, ms)` toggles `f-love|happy|meh|wow|worried|blush`
   (drawn in the `pfx` group of every Waddles); item opinions come from `ITEM_LOVES`/`ITEM_MEH`/`ITEM_BLUSH` (`itemOpinion`), and an item
   with `angry:true` in the hold slot gives him the angry face. Scene penguins carry class `scene` and skip the random idle moves.
