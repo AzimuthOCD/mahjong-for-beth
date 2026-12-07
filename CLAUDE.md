@@ -90,6 +90,19 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   "Try again" is only after a loss. Toasts that don't fit the tray gap get a soft dark pill (`.boxed`). Header/footer sit above
   `#scenery`, and FX rocks land on top of the footer. A `prefers-reduced-motion` block calms decorations. Vibration hides when
   `navigator.vibrate` is missing. The title card and theme-color follow her scene; Your Journey uses the parchment Adventure look.
+- Dec 2026 additions:
+  Fair bombs: the fuse badge is big (px-sized) and drawn in a layer above all tiles (`#board .bombBadge.onTop`, keyed `'bb'+id`
+  in `tileEls`); at 3 moves or fewer the tiles tick (`urgentB`, `bombTick`) with a red opacity halo and a one-time toast
+  (`G.bombWarned`, outside undo). Her first `BOMB_GENTLE` (3) bomb levels add `BOMB_GENTLE_SLACK` (4) via `bombSlack` / `G.bomb.gentle`,
+  counted in `stats.bombLevels` / `stats.bombLast`. Win log: `funReset` pushes every win to `stats.winLog` (ts one ms before the fun
+  answer so both send); `funSync` sends fun + losses + wins in ts order ("✅ Won") and re-runs if called mid-send (`funAgain`).
+  Win count: 158 wins at level 1,634 is right (levels continue from Vita's 1,476 = `START_LEVEL`); a one-time `stats.winsFix`
+  check only raises `stats.wins` if the save shows uncounted wins, and `mergeStats` keeps the max. Christmas present (`xmasHome`,
+  `xmasOpen`, `xmasCard`, Dec 25-31): tree and gift on the home page, `XMAS_STARS` (10,000), the exclusive `xmasscarf` (price 0,
+  never in the shop unless owned), `XMAS_NOTE` / `XMAS_NOTE_SOLO`; `stats.xmasGift[year]` is 1 opened, 2 note read
+  (`xmasNoteBack` re-shows an owed note). Weekly postcard (`checkWeekly`, `weekRecap`, `stats.weekCard` = that Sunday): first open
+  on or after Sunday recaps last week from `stats.games` / `winLog` / `dailyDays`, only real numbers, skipped in an empty week,
+  waits while he's away or not adopted.
 - Pop-up notes (`toast`) are shadowed white text with no box, placed in the gap between the tray and the board on the game screen.
   After a new size, `render` runs `fitBoard`, which shrinks the tiles if the board doesn't really fit the stage (8px clear above and below).
 - No two tiles in the same layer may overlap (|dx|<2 and |dy|<2 at the same z). The free-tile rule assumes it,
