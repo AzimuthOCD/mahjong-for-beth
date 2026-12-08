@@ -413,6 +413,8 @@ svg.peng{overflow:visible}
 .letter{background:#fffdf5;border-radius:10px;padding:14px 16px;font-size:19px;line-height:1.45;font-weight:700;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.12);
   font-family:"Segoe Print","Bradley Hand","Snell Roundhand",cursive;animation:fadeUp .6s ease-out .9s both}
 .letter small{display:block;text-align:right;margin-top:8px;font-size:16px}
+.lettersList .letter{animation:fadeUp .4s ease-out both}
+.lettersList{max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
 .postcard{position:relative;background:#fffdf5;border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.2);transform:rotate(-2deg);margin:0 4px 12px}
 .postcard .pic{height:170px;border-radius:6px;overflow:hidden;display:flex;justify-content:center;background:#cfe6f7}
 .postcard .pic svg{height:100%;width:auto}
@@ -1208,7 +1210,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.07.73';
+const APP_VERSION = '2026.12.08.74';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3529,6 +3531,62 @@ function checkDatedNotes(){
   pendingNotices.push(nn); return true;
 }
 
+/* ---------- Live letters from Lukas ---------- */
+// Lukas writes letters in a Google Sheet ("Letters for Beth (Mahjong)", shared view-only by link): column A an optional
+// date to wait for, column B the letter. The game reads it (gviz JSON) on open and when she comes back, and delivers at most
+// one letter a day, oldest first. Delivered letters are kept in stats.letters so she can read them again from Today.
+// A letter's id is a hash of its text, so editing a letter she has already read sends it again as a new one.
+const LETTERS_SHEET='1zOV21X-KsEOY5r2oOvqEa1P3noWv5K6uifmBvIy1uw8';
+let letterList=store.get('mfb.letterCache', []), letterAt=0;
+function letterDate(c){
+  if(!c || c.v==null || c.v==='') return '';
+  const m=/^Date\((\d+),(\d+),(\d+)/.exec(String(c.v));
+  if(m) return `${m[1]}-${String(+m[2]+1).padStart(2,'0')}-${String(+m[3]).padStart(2,'0')}`;
+  const t=new Date(c.f||c.v); return isNaN(t) ? '' : ymd(t);
+}
+async function letterFetch(){
+  if(!LETTERS_SHEET || !navigator.onLine || Date.now()-letterAt<5*60e3) return;
+  letterAt=Date.now();
+  try{
+    const r=await fetch(`https://docs.google.com/spreadsheets/d/${LETTERS_SHEET}/gviz/tq?tqx=out:json&headers=1&tq=${encodeURIComponent('select A, B')}`, {cache:'no-store'});
+    const t=await r.text(), j=JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}')+1));
+    letterList=(j.table.rows||[]).map((row,i)=>{ const c=row.c||[], text=String((c[1]&&(c[1].v??''))||'').trim();
+      return text ? {id:'L'+hashStr(text), on:letterDate(c[0]), text, row:i} : null }).filter(Boolean);
+    store.set('mfb.letterCache', letterList);
+    if(letterCheck() && !isOpen() && !titleUp) showNotices(()=>{});
+  }catch(e){ /* offline, blocked, or the sheet moved: try again later */ }
+}
+const letterEsc = t => t.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(/\n/g,'<br>');
+const letterNotice = (L, again) => noteNotice(again ? '💌 A letter from Lukas' : '💌 A new letter from Lukas!', letterEsc(L.text));
+let letterQueued=false;
+function letterCheck(){
+  const d=today(); stats.letters=stats.letters||[];
+  if(letterQueued && (pendingNotices.some(n=>n.letterId) || $('#notice').classList.contains('open'))) return false;   // one is waiting or showing
+  letterQueued=false;
+  if(stats.letterDay===d) return false;
+  const seen=new Set(stats.letters.map(x=>x.id));
+  const due=letterList.filter(L=>!seen.has(L.id) && (!L.on || L.on<=d)).sort((a,b)=>(a.on||'').localeCompare(b.on||'') || a.row-b.row)[0];
+  if(!due) return false;
+  // counted as read only when she taps through it, so closing the app first never loses a letter
+  const n=letterNotice(due); n.letterId=due.id; letterQueued=true;
+  const after=n.after; n.after=()=>{ letterQueued=false; const day=today();
+    if(!(stats.letters||[]).some(x=>x.id===due.id)){ stats.letters=(stats.letters||[]).concat([{id:due.id, d:day, text:due.text, ts:Date.now()}]); stats.letterDay=day; saveStats(true); letterPing(due) }
+    after&&after() };
+  pendingNotices.push(n); return true;
+}
+function letterPing(L){
+  try{ if(!FUN_FORM || !navigator.onLine) return;
+    const line=[settings.player||'Beth', '💌 Read your letter', '"'+L.text.slice(0,60)+(L.text.length>60?'…':'')+'"', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+    fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
+}
+function openLetters(){
+  const ls=(stats.letters||[]).slice().reverse();
+  pendingNotices.unshift({html:`<h2>💌 Letters from Lukas</h2><div class="lettersList">${ls.map(L=>`<div class="letter">${letterEsc(L.text)}<small>Love, Lukas · ${new Date(L.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>`).join('')}</div>`, btn:'💛'});
+  showNotices(()=>{});
+}
+setTimeout(letterFetch, 2500);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) letterFetch() });
+
 /* ---------- 5. Journey milestones ---------- */
 const MILESTONE_EVERY=25, MILESTONE_STARS=1500;
 
@@ -3699,12 +3757,14 @@ function openToday(){
   h+=`<div class="advent">${Array.from({length:25},(_,i)=>{const n=i+1, o=op[n], can=ad&&n<=ad&&!o;
       return `<button class="door${o?' open':''}${!o&&!can?' locked':''}${can&&n===ad?' today':''}" data-n="${n}">${o?'🎁':n}</button>`}).join('')}</div></div>`;
   { const a=albumState(); h+=`<button class="btn big" id="tAlbum" style="width:100%;margin-bottom:8px">🧩 Picture Album <small style="opacity:.8">(${a.have}/${ALBUM_PIECES})</small></button>` }
+  if((stats.letters||[]).length) h+=`<button class="btn wood big" id="tLetters" style="width:100%;margin-bottom:8px">💌 Letters from Lukas <small style="opacity:.8">(${stats.letters.length})</small></button>`;
   h+=`<button class="btn wood big" id="tMap">🗺️ See your journey</button>`;
   $('#dailyBody').innerHTML=h; closeAll(); open('#daily');
   const pl=$('#dPlay'); if(pl) pl.onclick=()=>{ closeAll(); hideHome(); if(!G.daily) startDaily() };
   const bk=$('#dBack'); if(bk) bk.onclick=()=>{ closeAll(); hideHome(); save(); resumeRegular() };
   $('#tMap').onclick=openJourney;
   $('#tAlbum').onclick=()=>openAlbum();
+  const tl=$('#tLetters'); if(tl) tl.onclick=openLetters;
   $('#dailyBody .advent').onclick=e=>{ const b=e.target.closest('.door'); if(!b || b.classList.contains('locked') || b.classList.contains('open')) return; openDoor(+b.dataset.n) };
 }
 function todayDot(){ const d=today(), ad=adventDay(); return stats.lastDaily!==d || (ad && !advYear()[ad]) }
@@ -4006,6 +4066,7 @@ function returnChecks(){
   ensureGoals(); moodDecay(); festive(); xmasHome();
   let any=false;
   if(checkDatedNotes()) any=true;
+  if(letterCheck()) any=true;
   if(xmasNoteBack()) any=true;
   if(checkWeekly()) any=true;
   if(checkPostcard()) any=true;
@@ -4060,6 +4121,7 @@ function mergeStats(a, b){
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
     if(k==='wins'||k==='winsFix'){ out[k]=Math.max(+x||0, +y||0); return }   // a lower count (or a missing flag) never wins
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
+    if(k==='letters'){ const seen=new Set(); out[k]=[...x,...y].filter(L=>{ if(seen.has(L.id)) return false; seen.add(L.id); return true }).sort((p,q)=>p.ts-q.ts); return }
     if(k==='fun'||k==='lossLog'||k==='winLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(k==='winLog'?-1000:-3000); return }
     if(k==='adv'){ const dx=x.done||0, dy=y.done||0; out[k]= dy>dx || (dy===dx && !x.trip && (y.trip || (y.energy||0)>(x.energy||0))) ? y : x; return }
     if(k==='boosts'||k==='lossByTier'||k==='xmasGift'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }

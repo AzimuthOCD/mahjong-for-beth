@@ -79,6 +79,12 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   Lukas), saved as `p` on fun and loss entries.
   `openPing` also sends a live "📱 Opened the game" / "Came back to the game" line (player, level, wins, Home Screen app or
   Safari, date, version) on load and after 10+ minutes away, at most once per 10 minutes. It's never queued.
+  Live letters (`letterFetch`, `letterCheck`, `openLetters`): Lukas types letters in the "Letters for Beth (Mahjong)" Google Sheet
+  (`LETTERS_SHEET`, view-only by link; A = optional show-on date, B = letter, C = his how-to, never read). The game reads A:B via
+  gviz JSON on load and on return (at most every 5 min, cached in `mfb.letterCache`), and delivers one letter a day, oldest first,
+  dated ones not before their day. A letter counts as read only when she taps through it (`stats.letters`, merged by id;
+  `stats.letterDay`), then a "💌 Read your letter" row goes to the form. Ids hash the text, so editing a read letter resends it.
+  Today shows "💌 Letters from Lukas" to re-read them. Tests must stub the gviz URL too (it's on docs.google.com).
 - Hint uses `solveFrom` (a look-ahead search) on tray boards, so it always points toward a win. Hinted tiles (`hintIds`) stay lit
   (bright gold ring and glow) until she taps that tile; `render` keeps the class, and a new deal, Undo, or Shuffle clears them.
 - Design pass (Dec 2026): the win card goes praise, Lukas's note (`.note`, handwritten `.letter` fonts, slight tilt), a one-line Vita
