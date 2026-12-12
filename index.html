@@ -2907,10 +2907,13 @@ function sceneNotice(sc){
     <h2>New Scene Unlocked!</h2><p class="big-num" style="font-size:30px">${sc.name}</p><p>Your table just got a makeover. You can switch scenes any time in Options.</p>`,
     btn:'Beautiful!', after:()=>{ applyScene(); confetti() }};
 }
+// She's partway through a level on the board (a tile moved, not won). Milestone letters wait for the win card's Next.
+const msMidLevel = () => !titleUp && !homeUp && !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board'));
 function showNotices(done){
   const was=navOpenId(); if(was) navHeld=was;   // a notice over a panel: reopening it (or a child) keeps the way back
   closeAll(true);
-  const n=pendingNotices.shift();
+  const hold=msMidLevel(), i=hold ? pendingNotices.findIndex(x=>!x.msId) : 0;   // a milestone letter waits for the level to end
+  const n=i<0 ? null : pendingNotices.splice(i,1)[0];
   if(!n){ done && done(); clearTimeout(navHeldT); navHeldT=setTimeout(()=>{ navHeld=null; if(!navOpenId()) navStack=[] }, 600); return }
   if(n.show){ n.show(()=>showNotices(done)); return }   // a notice with its own full-page view (milestone letters)
   $('#noticeBody').innerHTML=n.html; $('#noticeBtn').textContent=n.btn||'OK'; $('#noticeBtn').classList.toggle('quiet', !!n.quiet);
@@ -3880,25 +3883,31 @@ let msList=store.get('mfb.msCache', []), msAt=0;
 const MS_KIND={win:'wins',wins:'wins',level:'level',levels:'level',lvl:'level',unbeatable:'unbeatable',unbeatables:'unbeatable',
   daily:'daily',dailies:'daily',dailys:'daily',cup:'cup',cups:'cup',adventure:'adventure',adventures:'adventure',day:'days',days:'days',
   anniversary:'anniversary',anniversaries:'anniversary'};
-const MS_FILL=new Set(['challenge','challenges','played','won','the','her','my','your','th','st','nd','rd','lap','laps','trip','trips','year','years','of','a']);
+const MS_FILL=new Set(['challenge','challenges','played','play','playing','won','the','her','my','your','th','st','nd','rd','lap','laps','trip','trips','year','years','of','a','total','reached','hit']);
+const MS_WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,second:2,third:3};
 // "win 200", "wins 200", "200 wins", "level 1,700", "unbeatable 10", "daily 30", "cup 1", "first cup", "adventure home",
-// "adventure 2", "days 100", "anniversary", "anniversary 2". Returns {k, n}, or null for anything else (never delivered).
+// "adventure 2", "days 100", "anniversary", "anniversary 2", "1 year", "2 years", "wins200", "10k wins", "level 1700 (yay)".
+// Returns {k, n}, or null for anything else (never delivered).
 function msParse(a){
   const s=String(a==null ? '' : a).toLowerCase();
   if(/-\s*\d/.test(s)) return null;
-  const w=s.replace(/(\d)[,.](?=\d{3}(\D|$))/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
+  const w=s.replace(/\([^)]*\)/g,' ').replace(/(\d)[,.](?=\d{3}(\D|$))/g,'$1').replace(/[^a-z0-9]+/g,' ')
+    .replace(/([a-z])(?=\d)/g,'$1 ').replace(/(\d)(?!(st|nd|rd|th|k)\b)(?=[a-z])/g,'$1 ').trim();   // "(yay)" goes, "wins200" splits
   if(!w) return null;
-  const kinds=new Set(), nums=[]; let home=false;
+  const kinds=new Set(), nums=[]; let home=false, year=false;
   for(const t of w.split(' ')){
-    const m=/^(\d+)(st|nd|rd|th)?$/.exec(t);
-    if(m) nums.push(+m[1]);
+    const m=/^(\d+)(st|nd|rd|th|k)?$/.exec(t);
+    if(m) nums.push(m[2]==='k' ? m[1]*1000 : +m[1]);
     else if(t==='first') nums.push(1);
+    else if(MS_WORDN[t]) nums.push(MS_WORDN[t]);
+    else if(t==='year' || t==='years'){ year=true }
     else if(t==='home') home=true;
     else if(MS_KIND[t]) kinds.add(MS_KIND[t]);
     else if(!MS_FILL.has(t)) return null;
   }
   if(kinds.has('wins') && ['unbeatable','daily','cup'].some(k=>kinds.has(k))) kinds.delete('wins');   // "unbeatable wins 10", "daily wins 30"
   if(kinds.has('daily')) kinds.delete('days');
+  if(year && !kinds.size) kinds.add('anniversary');   // "1 year", "2 years", "one year"
   if(kinds.size!==1 || nums.length>1) return null;
   const k=[...kinds][0]; let n=nums[0];
   if(home){ if(k!=='adventure' || (n!=null && n!==1)) return null; n=1 }
@@ -3966,13 +3975,15 @@ function msFirstDay(){
 function playDay(){ const d=today(); stats.playDays=stats.playDays||{}; stats.playDays[d]=1; if(!stats.firstDay || d<stats.firstDay) stats.firstDay=d }
 (()=>{ let ch=false;
   if(stats.unbeatWins==null){ stats.unbeatWins=(stats.winLog||[]).filter(r=>r.won && +r.t===4).length; ch=true }   // the win log is the only record with tiers
-  if(!stats.playDays){ const pd={}; [stats.games, stats.winLog, stats.lossLog, stats.fun].forEach(a=>(a||[]).forEach(g=>{ if(g && /^\d{4}-\d\d-\d\d$/.test(g.d||'')) pd[g.d]=1 }));
-    Object.keys(stats.dailyDays||{}).forEach(d=>pd[d]=1); stats.playDays=pd; ch=true }
+  // every load (the logs are capped, so it's cheap): a pasted progress code from a device without playDays still adds its days
+  { const pd=stats.playDays||(ch=true, {}), add=d=>{ if(typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && !pd[d]){ pd[d]=1; ch=true } };
+    [stats.games, stats.winLog, stats.lossLog, stats.fun].forEach(a=>(a||[]).forEach(g=>g && add(g.d)));
+    Object.keys(stats.dailyDays||{}).forEach(add); stats.playDays=pd }
   const f=msFirstDay(); if(f && f!==stats.firstDay){ stats.firstDay=f; ch=true }
   if(ch) saveStats() })();
-let msQueued=false;
+let msQueued=false, msWait='';   // msWait: the letter msOpen is holding back until the title card goes
 function msCheck(){
-  if(msQueued && (pendingNotices.some(n=>n.msId) || $('#msv.open'))) return false;   // one is waiting or showing
+  if(msWait || (msQueued && (pendingNotices.some(n=>n.msId) || $('#msv.open')))) return false;   // one is waiting or showing
   msQueued=false;
   const d=today(); if(stats.msDay===d) return false;
   const seen=new Set((stats.letters||[]).map(x=>x.id));
@@ -3987,6 +3998,8 @@ const msParas = t => String(t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean)
 // The full-page letter. fresh: the envelope reveal, and it counts as read on Close. Otherwise (re-reading) it opens unfolded.
 function msOpen(L, o={}){
   if(!L) return;
+  if(o.fresh && titleUp){ msWait=L.id; setTimeout(()=>msOpen(L, o), 250); return }   // wait for the title card, so she sees him walk in
+  if(o.fresh) msWait='';
   let v=$('#msv'); if(!v){ v=document.createElement('div'); v.id='msv'; document.body.appendChild(v) }
   const fresh=!!o.fresh, rm=reduceMotion(), S=(stats.letters||[]).find(x=>x.id===L.id)||{}, pg=adopted();
   const peng=pg ? pengSVG(Object.assign({}, pengWear(), {bg:null}), ' happy scene', {hold:MS_HELD}) : '';
