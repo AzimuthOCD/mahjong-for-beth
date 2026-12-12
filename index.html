@@ -456,6 +456,8 @@ svg.peng{overflow:visible}
 .wbBox textarea{width:100%;box-sizing:border-box;min-height:104px;resize:none;border:0;outline:0;background:transparent;color:#3a2a14;font:700 17px/26px "Segoe Print","Bradley Hand","Snell Roundhand",cursive;padding:0;-webkit-user-select:text;user-select:text}
 .wbBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font:600 13px system-ui,sans-serif;color:#8a6a40}
 .wbBar .btn{padding:7px 16px;font-size:15px}
+.wbSaved{margin-left:8px;opacity:.8}
+.wbSaved:empty{display:none}
 .wbMsg{font:700 14px system-ui,sans-serif;color:#2e7d32;text-align:right;margin-top:6px;min-height:0}
 .wbMsg.wait{color:#8a6a40}
 .wbYou{margin-top:8px;padding:7px 10px;border-left:3px solid #f48fb1;background:rgba(244,143,177,.12);border-radius:0 8px 8px 0;font-size:16px;line-height:1.35}
@@ -763,6 +765,7 @@ body.golden .tile .face{background:linear-gradient(#fffdf0,#fff0bf)}
 #win .funAsk .funBtns{gap:6px}
 #win .funAsk .funBtn{padding:6px 9px;font-size:16px;white-space:nowrap}
 #win .funAsk .thx{flex-basis:100%;margin-top:0}
+#win .funAsk .funWhy{margin-top:0}
 .chips .chipMore{font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .chipLine{flex-basis:100%;font-size:14px;font-weight:700;color:#e8cf9a;margin-top:2px}
 .chipLine span{white-space:nowrap}
@@ -1053,6 +1056,10 @@ body.idle .hmGift::before{animation-play-state:paused}
 .funBtn.on{background:#ffe08a;box-shadow:0 0 0 3px #f3b81f}
 .funAsk .thx{display:block;min-height:0;font-weight:800;font-size:15px;margin-top:6px}
 .funAsk .thx:empty{display:none}
+.funWhy{display:none;flex-basis:100%;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
+.funAsk.why .funWhy{display:flex}
+.funWhy button{min-height:36px;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:0 10px;font:inherit;font-size:14px;font-weight:800;color:#fff;background:rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+.funWhy button:active{background:#ffe08a;color:#3a2a10}
 .funRow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}
 .funRow .fl{flex:0 0 42%;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .funRow .fbar{flex:1;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}
@@ -1266,7 +1273,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
     <div class="stat"><span>Stars</span><b id="stStars">0</b></div>
     <div class="stat"><span>Best Combo</span><b id="stCombo">0</b></div>
   </div>
-  <div class="funAsk" id="funAsk"><span class="q">Was this level fun?</span><div class="funBtns"><button class="funBtn" data-fun="1">👍 Yes</button><button class="funBtn" data-fun="0">👎 No</button></div><span class="thx"></span></div>
+  <div class="funAsk" id="funAsk"><span class="q">Was this level fun?</span><div class="funBtns"><button class="funBtn" data-fun="1">👍 Yes</button><button class="funBtn" data-fun="0">👎 No</button></div><div class="funWhy" role="group" aria-label="What was off?"><button type="button" data-why="Too hard">Too hard</button><button type="button" data-why="Too long">Too long</button><button type="button" data-why="Felt unfair">Felt unfair</button><button type="button" data-why="Boring">Boring</button></div><span class="thx"></span></div>
   <div class="chips" id="winChips"></div>
   <p class="rank" id="rankLine"></p>
   <p id="winMsg"></p>
@@ -3775,7 +3782,7 @@ const youWrote = w => `<div class="wbYou"><b>You wrote</b>${letterEsc(w.t)}</div
 function letterCard(L, list){
   const S=(stats.letters||[]).find(x=>x.id===L.id)||{}, date=L.d ? ' · '+new Date(L.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '';
   if(L.m && list) return msItemHTML(L, S, date);   // milestone letters open in their own big view
-  return `<div class="letter" data-lid="${L.id}">${S.r?`<span class="stamp">${S.r}</span>`:''}${letterEsc(L.text)}<div class="lFoot">${reactsHTML(S.r)}<small>Love, Lukas${list?date:''}</small></div>${list?(S.w||[]).map(youWrote).join(''):''}<button type="button" class="wbBtn">✍️ Write back</button></div>`;
+  return `<div class="letter" data-lid="${L.id}">${S.r?`<span class="stamp">${S.r}</span>`:''}${letterEsc(L.text)}<div class="lFoot">${reactsHTML(S.r)}<small>Love, Lukas${list?date:''}</small></div>${list?(S.w||[]).map(youWrote).join(''):''}${wbTail(L.id)}</div>`;
 }
 function sayQueue(r){
   const log=stats.sayLog=stats.sayLog||[], last=log.length ? log[log.length-1].ts : 0;
@@ -3811,11 +3818,18 @@ function sayReact(btn){
   st.textContent=e; st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
   tone(880,0.07,'sine',0.07); tone(1175,0.09,'sine',0.06,0.07);
 }
+// Half-written replies: kept on this device only (mfb.wbDrafts, {letter id: text}), saved as she types, cleared on send.
+// A letter with a draft opens with Write back already open and her words back in place.
+const wbDrafts = () => { const d=store.get('mfb.wbDrafts', {}); return d && typeof d==='object' ? d : {} };
+const wbDraft = id => { const t=wbDrafts()[id]; return typeof t==='string' ? t : '' };
+function wbDraftSet(id, t){ if(!id) return; const d=wbDrafts(); t=String(t||'').slice(0,280); if(t.trim()) d[id]=t; else delete d[id]; store.set('mfb.wbDrafts', d) }
+const wbBoxInner = t => `<textarea maxlength="280" rows="4" placeholder="Dear Lukas," aria-label="Write back to Lukas">${String(t||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</textarea><div class="wbBar"><span><span class="wbCount">${(t||'').length}/280</span><span class="wbSaved">${t?'Draft saved':''}</span></span><button type="button" class="btn wbSend">Send 💌</button></div>`;
+const wbTail = id => { const t=wbDraft(id); return t ? `<button type="button" class="wbBtn" style="display:none">✍️ Write back</button><div class="wbBox">${wbBoxInner(t)}</div>` : '<button type="button" class="wbBtn">✍️ Write back</button>' };
 function wbOpen(btn){
   const card=btn.closest('[data-lid]'); if(!card || card.querySelector('.wbBox')) return;
   btn.style.display='none';
   const box=document.createElement('div'); box.className='wbBox';
-  box.innerHTML=`<textarea maxlength="280" rows="4" placeholder="Dear Lukas," aria-label="Write back to Lukas"></textarea><div class="wbBar"><span class="wbCount">0/280</span><button type="button" class="btn wbSend">Send 💌</button></div>`;
+  box.innerHTML=wbBoxInner(wbDraft(card.dataset.lid));
   card.appendChild(box);
   const ta=box.querySelector('textarea'); ta.focus({preventScroll:true});
   setTimeout(()=>box.scrollIntoView({block:'nearest', behavior:'smooth'}), 350);   // after the iPhone keyboard is up
@@ -3830,6 +3844,7 @@ function wbSend(btn){
   const row=sayQueue(Object.assign({say:'reply', id:L.id, x:t.replace(/\s*\n\s*/g,' / ').replace(/[ \t]+/g,' '), re:clip(L.text,40)}, L.m ? {m:L.m} : {}));
   ta.blur();
   const go=adopted() ? `<i>${pengSVG(Object.assign({},P().wear,{bg:null}),' scene',{hold:'<g transform="translate(150,150) rotate(-12)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#f8bbd0" stroke="#d81b60" stroke-width="2.5"/><path d="M-16 -11 L0 2 L16 -11" fill="none" stroke="#d81b60" stroke-width="2.5"/></g>'})}</i>` : '<i class="env">💌</i>';
+  clearTimeout(wbTimer); wbDraftSet(L.id, '');
   box.outerHTML=`${youWrote(w)}<div class="wbGo"><span>${go}</span></div><div class="wbMsg"></div>`;
   const gw=card.querySelector('.wbGo'); setTimeout(()=>gw && gw.remove(), 2700);   // he's off to the mailbox
   const msg=card.querySelector('.wbMsg'), sent=()=>!!row.sent;
@@ -3846,8 +3861,19 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('input', e=>{
   if(!e.target.matches || !e.target.matches('.wbBox textarea')) return;
-  const c=e.target.closest('.wbBox').querySelector('.wbCount'); if(c) c.textContent=e.target.value.length+'/280';
+  const box=e.target.closest('.wbBox'), c=box.querySelector('.wbCount'); if(c) c.textContent=e.target.value.length+'/280';
+  const sv=box.querySelector('.wbSaved'); if(sv) sv.textContent='';
+  wbPending=e.target; clearTimeout(wbTimer); wbTimer=setTimeout(wbFlush, 600);
 });
+let wbTimer=0, wbPending=null;
+function wbFlush(){
+  const ta=wbPending; wbPending=null; clearTimeout(wbTimer); if(!ta) return;
+  const card=ta.closest('[data-lid]'); if(!card) return;
+  wbDraftSet(card.dataset.lid, ta.value);
+  const sv=card.querySelector('.wbSaved'); if(sv && ta.isConnected) sv.textContent=ta.value.trim() ? 'Draft saved' : '';
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) wbFlush() });
+window.addEventListener('pagehide', wbFlush);
 let letterQueued=false;
 function letterCheck(){
   const d=today(); stats.letters=stats.letters||[];
@@ -4009,7 +4035,7 @@ function msOpen(L, o={}){
       <button type="button" class="msEnv" aria-label="Open your letter"><i class="msE0"></i><i class="msE1"></i><i class="msE2"></i><i class="msE3"></i><i class="msSeal">♥</i></button>
       <div class="msTap">Tap to open 💌</div>
       ${peng ? `<div class="msPeng"><i>${peng}</i></div>` : ''}
-      <div class="msPaper" data-lid="${L.id}">${S.r ? `<span class="stamp">${S.r}</span>` : ''}<div class="msBody">${msParas(L.text)}<div class="msSign">Love, Lukas 💛</div></div>${(S.w||[]).map(youWrote).join('')}<div class="lFoot">${reactsHTML(S.r)}</div><button type="button" class="wbBtn">✍️ Write back</button></div>
+      <div class="msPaper" data-lid="${L.id}">${S.r ? `<span class="stamp">${S.r}</span>` : ''}<div class="msBody">${msParas(L.text)}<div class="msSign">Love, Lukas 💛</div></div>${(S.w||[]).map(youWrote).join('')}<div class="lFoot">${reactsHTML(S.r)}</div>${wbTail(L.id)}</div>
     </div>
     <div class="msGo"><button type="button" class="btn big msClose">💛 Close</button></div></div>`;
   open('#msv');
@@ -4575,7 +4601,10 @@ function mergeStats(a, b){
       out[k]=[...m.values()].sort((p,q)=>p.ts-q.ts); return }
     if(k==='sayLog'){ const m=new Map(); [...x,...y].forEach(r=>{ const id=r.ts+'|'+r.say, o=m.get(id); if(!o) m.set(id, r); else if(r.sent && !o.sent) m.set(id, Object.assign({}, o, {sent:1})) });
       out[k]=[...m.values()].sort((a,b)=>a.ts-b.ts).slice(-500); return }
-    if(k==='fun'||k==='lossLog'||k==='winLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(k==='winLog'?-1000:-3000); return }
+    if(k==='fun'){ const m=new Map(); [...x,...y].forEach(r=>{ const id=r.ts+'|'+r.l, o=m.get(id); if(!o){ m.set(id, r); return }
+      if((r.at||r.ts)>(o.at||o.ts)) m.set(id, (o.sent && !r.sent && funLine(o)===funLine(r)) ? Object.assign({}, r, {sent:1}) : r) });   // the newer answer (and its why) wins
+      out[k]=[...m.values()].sort((a,b)=>a.ts-b.ts).slice(-3000); return }
+    if(k==='lossLog'||k==='winLog'){ const seen=new Set(); out[k]=[...x,...y].filter(r=>{ const id=r.ts+'|'+r.l; if(seen.has(id)) return false; seen.add(id); return true }).sort((a,b)=>a.ts-b.ts).slice(k==='winLog'?-1000:-3000); return }
     if(k==='adv'){ const dx=x.done||0, dy=y.done||0; out[k]= dy>dx || (dy===dx && !x.trip && (y.trip || (y.energy||0)>(x.energy||0))) ? y : x; return }
     if(k==='boosts'||k==='lossByTier'||k==='xmasGift'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
@@ -5038,7 +5067,7 @@ let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
-function funLine(r){ if(r.say) return sayLine(r); return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No', r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+function funLine(r){ if(r.say) return sayLine(r); return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false, funAgain=false;
 async function funSync(){
@@ -5084,18 +5113,31 @@ function funReset(){
   // goes first and a later "Was this level fun?" answer (ts > funSentTs) still sends.
   stats.winLog=(stats.winLog||[]).concat([Object.assign({}, funCtx, {ts:funCtx.ts-1, won:1})]).slice(-1000);
   setTimeout(funSync, 1500);
-  const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.querySelector('.thx').textContent='';
+  const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.classList.remove('why'); a.querySelector('.thx').textContent='';
 }
 $('#funAsk').addEventListener('click', e=>{
   const b=e.target.closest('[data-fun]'); if(!b || !funCtx) return;
   const y=+b.dataset.fun; stats.fun=stats.fun||[];
   const prev=stats.fun.find(r=>r.ts===funCtx.ts);
-  if(prev){ if(prev.y!==y && prev.ts<=(stats.funSentTs||0)) stats.funSentTs=prev.ts-1; prev.y=y } else stats.fun.push(Object.assign({}, funCtx, {y}));
+  if(prev){ if(prev.y!==y){ if(prev.ts<=(stats.funSentTs||0)) stats.funSentTs=prev.ts-1; prev.y=y; delete prev.why; prev.at=Date.now() } }
+  else stats.fun.push(Object.assign({}, funCtx, {y, at:Date.now()}));
   if(stats.fun.length>3000) stats.fun.shift();
   saveStats(); setTimeout(funSync, 1500);
-  const a=$('#funAsk'); a.classList.add('done'); a.querySelectorAll('.funBtn').forEach(x=>x.classList.toggle('on', x===b));
-  a.querySelector('.thx').textContent = y ? pick(['Yay! 💛','Noted! More like this 🐧','Love that!']) : pick(['Got it, thanks 💛','Noted. Lukas will fix it 🔧','Thanks for telling me!']);
+  const a=$('#funAsk'), r=prev||stats.fun[stats.fun.length-1]; a.classList.add('done'); a.querySelectorAll('.funBtn').forEach(x=>x.classList.toggle('on', x===b));
+  // After a No, four optional "why" chips sit where the thanks line goes. A pick replaces them with a short thanks.
+  a.classList.toggle('why', !y && !r.why);
+  a.querySelector('.thx').textContent = y ? pick(['Yay! 💛','Noted! More like this 🐧','Love that!']) : r.why ? 'Thanks, that helps 💛' : '';
   tone(y?988:523,0.08,'sine',0.08);
+});
+// "Why?" after a No: saved on that answer as why. If the No row already went to the form, roll the mark back so it goes
+// again with the reason (same rule as changing the answer); the line-changed check in funSync covers a row mid-send.
+$('#funAsk').addEventListener('click', e=>{
+  const b=e.target.closest('[data-why]'); if(!b || !funCtx) return;
+  const r=(stats.fun||[]).find(x=>x.ts===funCtx.ts); if(!r || r.y) return;
+  const w=b.dataset.why;
+  if(r.why!==w){ if(r.ts<=(stats.funSentTs||0)) stats.funSentTs=r.ts-1; r.why=w; r.at=Date.now(); saveStats(); setTimeout(funSync, 300) }
+  const a=$('#funAsk'); a.classList.remove('why'); a.querySelector('.thx').textContent=pick(['Thanks, that helps 💛','Got it. Lukas is on it 🔧','Noted, thank you 💛']);
+  tone(659,0.07,'sine',0.07);
 });
 function funRows(list, keyFn, labels){
   const m=new Map(); list.forEach(r=>{ const k=keyFn(r); const e=m.get(k)||[0,0]; e[0]+=r.y; e[1]++; m.set(k,e) });
