@@ -175,6 +175,17 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   marked `sent:1` one by one (they never move `funSentTs`). `letterRead` queues the read receipt (replaces the old live ping). Reaction chips
   (`REACTS` 💛 😂 🥹 😊) on Lukas's win note and on letters (`letter.r`/`rt`), "Write back" (`wbOpen`/`wbSend`, 280 chars, saved in
   `letter.w`, shown in Letters from Lukas). mergeStats merges `sayLog` by ts and letters per id (newer reaction, all replies).
+- Milestone love letters (block after the live letters code): longer letters she earns, from the "Milestones" tab of the letters sheet
+  (gviz `&sheet=Milestones`, A = milestone, B = letter with line breaks as paragraphs, C = his notes). Old versions only read the first tab,
+  so they can't deliver these early. `msFetch` (5 min throttle, cache `mfb.msCache`, fails quietly), `msParse` (win/level/unbeatable/
+  daily/cup/adventure home/days/anniversary, forgiving about plurals, commas, "200th", number words; junk is never delivered), `msValue`,
+  `msEarned`, `msTitle`, `msShort`. `msCheck` runs from `winExtras` (queued behind the win card), `returnChecks`, adventure arrival, and
+  after a fetch; one a day (`stats.msDay`, separate from `letterDay`), oldest row first, and it waits while she's mid-level (`msMidLevel`).
+  Notices can carry their own `show(next)` view; `msOpen` is the big view (#msv: Waddles brings a sealed envelope, tap to open, the paper
+  unfolds, transform/opacity only, Reduce Motion fades), waits for the title card (`msWait` prevents a double open), and counts as read on
+  Close. Reactions/Write back reuse `sayReact`/`wbOpen`/`wbSend`; rows name the milestone ("💌 Read your milestone letter (200 wins)").
+  New stats: `unbeatWins` (tier-4 wins, backfilled from winLog), `playDays` (unioned with the logs on every load), `firstDay` (merges to the
+  earlier). Letters from Lukas lists them with 🏁 (`msItemHTML`). Letter text lives only in the sheet, never in the repo.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
