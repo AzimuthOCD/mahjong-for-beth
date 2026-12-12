@@ -157,6 +157,24 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   back to Home. Stops can use `ADV_PROPS` for a story-only prop and `again` for their own repeat-visit line.
   Re-reading: tapping a stop he's reached (`advVisited`: this lap, or every stop after a full lap) opens its first-visit chapter
   (`advReread`, Chapter = stop index) as a read-only card, with no stars or items; the map comes back at the same scroll (`advKeepScroll`).
+- Dec 12 2026 (feel and fixes):
+  Undo history is saved (`mfb.hist` / `mfb.dailyHist`, tagged by `G.deal`, `HIST_KEEP` 25, written when `histDirty`); every resume goes
+  through `enterGame` (and `resetPlay` clears hint, selection, busy, flights). If a full-tray Undo runs out of history while `trayDead()`,
+  the Undo is refunded and `fullCard(true)` offers Shuffle or Start over. Snapshots also hold hidden/peek, `G.peeks`, and on challenge
+  boards the steamers and ub/ob. Bombs: matching a bomb tile with a non-bomb copy calls `bombRetarget` (badge hops to a clear pair from a
+  fresh solver line, fuse never shorter, `rearmBomb(known)` fallback); the defuse bonus (`bombStars`) and `hotWon` are paid in `win()`.
+  A press that hasn't moved 10px always plays, however long it's held. Merges: `funSentTs` takes the min (rows the other side sent get
+  `sent:1`), advent doors come from the newer `adventYear`, pasting keeps this device's `settings.player`. The update check on return runs
+  at most every 5 min (`updAt`).
+  Feel: `#tray.tight` (3 waiting, none with a known free mate) breathes red on the last slot and Waddles looks worried once (`tightWas`);
+  tapping a tray tile rings its board partners (gold free, faint covered; `rings`); a blocked tap rings its blockers (`blockers`,
+  `ringTiles`; steamer lid first, "Clear the lid first"); `.pressed` uses the CSS `scale` property (`pressTile`/`unpress`). Entry cards
+  close on a tap anywhere after 400ms (1400ms on tier 2+), and tiers 0-1 show Let's go at .8s. Panels in `NAV_PANELS` keep a `navStack`,
+  so closing a child goes back to its parent; `closeAll(true)` is for "go play" actions.
+  Two-way letters: `stats.sayLog` rows (`say`: read/react/reply) from `sayQueue`, formatted by `sayLine`, sent by `funSync` in ts order and
+  marked `sent:1` one by one (they never move `funSentTs`). `letterRead` queues the read receipt (replaces the old live ping). Reaction chips
+  (`REACTS` 💛 😂 🥹 😊) on Lukas's win note and on letters (`letter.r`/`rt`), "Write back" (`wbOpen`/`wbSend`, 280 chars, saved in
+  `letter.w`, shown in Letters from Lukas). mergeStats merges `sayLog` by ts and letters per id (newer reaction, all replies).
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
