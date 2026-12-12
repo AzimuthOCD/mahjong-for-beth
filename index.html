@@ -53,7 +53,8 @@ header{width:100%;max-width:640px;display:flex;align-items:center;justify-conten
 .tile .face svg{width:100%;height:100%;display:block}
 .tile .face::after{content:'';position:absolute;inset:0;border-radius:8px;background:#000;opacity:var(--dfa,0);pointer-events:none}
 .tile .face.back::after{opacity:0}
-body:not(.nodim) .tile.locked .face{filter:brightness(.8) saturate(.85)}
+/* Shade locked tiles (Options): the same black overlay as the depth shade, a bit darker on locked tiles. Opacity only, never a filter. */
+body:not(.nodim) .tile.locked .face:not(.back)::after{opacity:calc(1 - (1 - var(--dfa,0)) * .8)}
 .tile .base{background:linear-gradient(170deg,var(--tb1,#f3ecda) 0%,var(--tb2,#e2d7bb) 55%,var(--tb3,#cbbd9b) 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),inset -1px 0 0 rgba(0,0,0,.08)}
 .tile.sel .face{background:#fff3b8;box-shadow:0 0 0 3px var(--gold) inset}
 .tile.hint{z-index:9999 !important}
@@ -215,6 +216,14 @@ header{position:relative;z-index:2}
 .tile.ring.rDim::before{border:2px dashed rgba(255,255,255,.9);box-shadow:0 0 8px 2px rgba(255,255,255,.35)}
 .tile.ring.rBlock::before{box-shadow:inset 0 0 0 3px rgba(255,140,70,.95),0 0 0 2px rgba(255,245,230,.95),0 0 12px 4px rgba(255,140,70,.8);animation-duration:.7s}
 @keyframes ringFx{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0}}
+/* Freed-tile shine: a tile that just came free gets one quick light sweep and a tiny lift. Transform/opacity only. */
+#board .tile.shine{animation:freeLift .35s ease-out}
+@keyframes freeLift{40%{translate:0 -2px}}
+#board .tile.shine .face{overflow:hidden}
+#board .tile.shine .face::before{content:'';position:absolute;top:-8%;bottom:-8%;left:0;width:60%;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 15%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 85%);animation:freeShine .35s ease-out}
+@keyframes freeShine{0%{transform:translateX(-100%);opacity:0}20%{opacity:1}80%{opacity:.9}100%{transform:translateX(175%);opacity:0}}
+@media (prefers-reduced-motion: reduce){#board .tile.shine,#board .tile.shine .face::before{animation:none}}
 #tray .tile{cursor:pointer}
 
 /* Special Challenge: hidden tiles and steamers */
@@ -1596,7 +1605,23 @@ const sfx = {
   win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.35,'sine',0.15,i*0.12)) }
 };
 function buzz(ms){ if(settings.vibrate && navigator.vibrate){ try{ navigator.vibrate(ms) }catch(e){} } }
-const canVibrate = () => typeof navigator.vibrate==='function';   // iPhone Safari has no vibration, so Options hides the switch there
+// iPhone Safari has no navigator.vibrate. On iOS 18+, toggling a <input type=checkbox switch> from a tap gives a system haptic tick,
+// so a hidden one (display:none, never focused) stands in. It only works inside a tap handler, so hapTick() is called only from
+// synchronous tap paths (onTap), never from timers.
+const IOS_HAPTIC = typeof navigator.vibrate!=='function' && (()=>{ try{
+  const i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch','');
+  return ('switch' in i && navigator.maxTouchPoints>0) || /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1) }catch(e){ return false } })();
+let hapLabel=null;
+function hapTick(n=1){
+  if(!IOS_HAPTIC || !settings.vibrate) return;
+  try{
+    if(!hapLabel){ hapLabel=document.createElement('label'); hapLabel.setAttribute('aria-hidden','true'); hapLabel.style.display='none';
+      const i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.tabIndex=-1; hapLabel.appendChild(i);
+      ['click','input','change'].forEach(ev=>hapLabel.addEventListener(ev, e=>e.stopPropagation())); document.body.appendChild(hapLabel) }
+    for(let k=0;k<n;k++) hapLabel.click();
+  }catch(e){}
+}
+const canVibrate = () => typeof navigator.vibrate==='function' || IOS_HAPTIC;
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduceMotion = () => !!(RM && RM.matches);
 
@@ -2281,11 +2306,14 @@ function render(){
   if(G.gravity){ const b=boardTiles(); if(b.length){ b.forEach(t=>{ t.oy0=Math.max(...G.tiles.map(q=>q.oy)) }); settle(b) } }
   const live=boardTiles();
   const free=new Set(live.filter(t=>isFree(t,live)).map(t=>t.id));
+  // Freed-tile shine: only right after a real move (shineArm), only tiles that were locked in the last draw of this same game.
+  const newlyFree = shineArm && lastFree.g===G && !reduceMotion() ? [...free].filter(id=>!lastFree.set.has(id)) : [];
+  shineArm=false; lastFree={g:G, set:free};
   const w=2*U, h=2*AR*U, tw=w*TRAY, tht=h*TRAY;
   const topZ=live.reduce((m,t)=>Math.max(m,t.z),0);
   // Tiles are kept between draws (keyed by id); only what changed is touched.
   const bd=$('#board');
-  if(tileElsFor!==G || tileElsU!==U){ bd.textContent=''; tileEls.clear(); if(tileElsFor!==G){ rings.clear(); pressId=null } tileElsFor=G; tileElsU=U }
+  if(tileElsFor!==G || tileElsU!==U){ bd.textContent=''; tileEls.clear(); if(tileElsFor!==G){ rings.clear(); pressId=null } shineIds.clear(); tileElsFor=G; tileElsU=U }
   const keep=new Set();
   // Steamers that just lost their last top tile pop off in a puff of steam.
   const up = (G.steamers||[]).filter(steamerUp);
@@ -2303,7 +2331,7 @@ function render(){
       keep.add(k); return; }
     const t=it.t; let el=tileEls.get(t.id);
     if(!el){ el=document.createElement('div'); el.dataset.id=t.id; tileEls.set(t.id,el); bd.appendChild(el) }
-    const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}${hintIds.has(t.id)?' hint':''}${rings.has(t.id)?' ring '+rings.get(t.id):''}${pressId===t.id?' pressed'+(pressLock?' lockP':''):''}`;
+    const cls=`tile ${free.has(t.id)?'free':'locked'}${selected===t.id?' sel':''}${isHot(t.id)?' hot':''}${isBomb(t.id)?' bomb'+(G.bomb.left<=3?' urgentB':''):''}${hintIds.has(t.id)?' hint':''}${rings.has(t.id)?' ring '+rings.get(t.id):''}${pressId===t.id?' pressed'+(pressLock?' lockP':''):''}${shineIds.has(t.id)?' shine':''}`;
     if(el.className!==cls) el.className=cls;
     const st=`left:${(t.x-minX)*U+(maxZ-t.z)*LX*U}px;top:${(t.y-minY)*AR*U+(maxZ-t.z)*LY*U}px;width:${w}px;height:${h}px;z-index:${i+1};--sh:${tileShadow(t.z)};--dfa:${depthShade(topZ-t.z)}`;
     if(el._st!==st){ el.style.cssText=st; el._st=st }
@@ -2342,7 +2370,9 @@ function render(){
       land=Math.max(land, hes+drop); delete t._fr; fell++;
     });
     if(fell) setTimeout(()=>{ tone(110,0.12,'sine',0.18); tone(165,0.08,'triangle',0.06,0.03); buzz(12) }, land);
+    if(fell && newlyFree.length){ const g=G; setTimeout(()=>{ if(G===g) shineTiles(newlyFree) }, land) }   // gravity: shine once they've landed
   }
+  if(newlyFree.length && !fell) shineTiles(newlyFree);
   const tnow=performance.now();
   Object.entries(fallAnims).forEach(([id,f])=>{
     const el=boardEl(+id), elapsed=tnow-f.start;
@@ -2394,6 +2424,13 @@ function render(){
   $('#dailyDot').classList.toggle('on', todayDot());
 }
 let tightWas={g:null, on:false};
+// Freed-tile shine. toTray/commitMatch arm it just before they draw; Undo, Shuffle, Hint and a new deal never do.
+let shineArm=false, lastFree={g:null, set:new Set()}, shineT=null;
+const shineIds=new Set();
+function shineTiles(ids){
+  ids.forEach(id=>{ const t=byId(id), e=boardEl(id); if(!e || !t || t.where!=='board') return; shineIds.add(id); e.classList.add('shine') });
+  clearTimeout(shineT); shineT=setTimeout(()=>{ shineIds.forEach(id=>{ const e=boardEl(id); if(e) e.classList.remove('shine') }); shineIds.clear() }, 380);
+}
 const boardEl = id => $(`#board .tile[data-id="${id}"]`);
 const trayEl = id => $(`#tray .tile[data-id="${id}"]`);
 const anyEl = id => boardEl(id) || trayEl(id);
@@ -2455,7 +2492,7 @@ function onTap(e){
   if(!t || t.where!=='board') return;
   const live=boardTiles();
   if(!isFree(t, live)){
-    G.lockedTaps++; sfx.bad();
+    G.lockedTaps++; sfx.bad(); hapTick(2);
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     // Say why, and outline what's in the way, so a blocked tile never feels like a glitch.
     const why=blockers(t, live);
@@ -2466,9 +2503,10 @@ function onTap(e){
     }
     return;
   }
-  if(t.hidden && !t.peek){ peekTile(t); return }   // a peek isn't a move, so a hint ring stays put
+  if(t.hidden && !t.peek){ hapTick(); peekTile(t); return }   // a peek isn't a move, so a hint ring stays put
   if(hintIds.delete(t.id)) el.classList.remove('hint');
-  if(settings.tray && G.tray.length>=4){ trayFull(); return }
+  if(settings.tray && G.tray.length>=4){ hapTick(2); trayFull(); return }
+  hapTick();   // one light tick on the tap; a tap that completes a pair (findMate) is the match moment, so its tick lands now, not at the landing
   if(settings.tray) toTray(t, el); else classicTap(t);
 }
 // What keeps a tile from being free, by the same tests isFree uses: the steamer lid's tiles, else the tiles on top,
@@ -2559,7 +2597,7 @@ function toTray(t, el){
   sfx.tap();
   const mate=findMate(t, G.tray);
   flights.set(t.id, {clone:null, hold:false});   // so the tray draws its spot as "on the way"
-  render();
+  shineArm=true; render();
   const slotEl=trayEl(t.id), slot=slotEl.getBoundingClientRect();
   if(mate){
     const release=holdInPlace(mate.id);
@@ -2620,12 +2658,13 @@ function commitMatch(pair){
   if(pair.some(p=>p.id===selected)) selected=null;
   orderAfterMatch(pair[0].face);
   hotAfterMove();
-  render(); save(); afterMove();
+  shineArm=true; render(); save(); afterMove();
   return rects=>{
     rects.forEach(r=>{ if(r) explode(r) });
     const tr=$('#tray'); tr.classList.remove('jolt'); void tr.offsetWidth; tr.classList.add('jolt');
     sfx.crunch(); sfx.match(); buzz(15);
     if(clever) clap(save4 ? 'Great save!' : pick(['Clever!','Smart move!','Nicely done!','Brilliant!']), rects[1]);
+    if(clever && save4) wadReact('save');
     if(PRAISE[combo]) praise(PRAISE[combo]);
     else if(combo>=3 && rects[1]) floatText(`Combo ×${combo}`, rects[1]);
     if(half) setTimeout(()=>toast(pick(['Halfway! Ahead of most Vita players','Halfway there! You\'re beating the Vita scores','Halfway! Most Vita players aren\'t this quick'])), 300);
@@ -2648,6 +2687,7 @@ function afterMove(){
   if(G.tiles.every(t=>t.where==='gone')){ return win() }
   if(autoRunning) return;
   const live=boardTiles();
+  if(live.length && live.length<=6 && G.w6!==(G.deal||G.level)) wadReact('last6');
   if(settings.autoComplete && live.length && live.every(t=>isFree(t,live)) && findPair()) return runAuto();
   // In classic mode, let her know when nothing on the board can be matched.
   if(!settings.tray && !findPair()){ toast('No matches left. Try Shuffle!'); pulse('#shuffleBtn') }
@@ -2868,12 +2908,14 @@ $('#winChips').addEventListener('click', e=>{
 function playWinEntrance(earned){
   const panel=$('#win .panel');
   panel.classList.remove('play');
+  // A quick top-to-bottom ripple, with "Was this level fun?" fully risen (by 1.05s) before the pinned Next comes in (1.1s), so it isn't skipped.
   let k=0;
   [...panel.children].forEach(el=>{
     if(el.matches('.winGo')){ el.classList.add('rise'); el.style.animationDelay='1.1s'; return }   // the pinned button comes in early, not after every chip
     if(el.matches('.rays,.glow,.spark,.bloom,h2')) return;
-    if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=(0.75+k++*0.12)+'s' });
-    else { el.classList.add('rise'); el.style.animationDelay=(0.75+k++*0.12)+'s' }
+    const at=()=>{ const v=el.matches('.funAsk') ? 0.55 : k<7 ? 0.55+k*0.04 : 1+(k-7)*0.12; k++; return v.toFixed(2)+'s' };
+    if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=at() });
+    else { el.classList.add('rise'); el.style.animationDelay=at() }
   });
   void panel.offsetWidth; panel.classList.add('play');
   // Count the stars up from zero.
@@ -5028,6 +5070,19 @@ function pengCheer(){
   const b=$('#pengPop'); b.textContent=pick(CHEERS); b.classList.add('show'); clearTimeout(cheerT); cheerT=setTimeout(()=>b.classList.remove('show'), 1900);
 }
 
+// Waddles in the footer also reacts to three moments in play: a Great save, the last 6 tiles, and an Undo.
+// One shared throttle (WAD_GAP) so he never spams; nothing while the page is idle (his animations are paused then).
+const WAD_GAP=8000; let wadAt=0;
+function wadReact(kind){
+  const s=$('#pengBtnIcon svg');
+  if(!adopted() || !s || document.body.classList.contains('idle') || Date.now()-wadAt<WAD_GAP || Date.now()-cheerAt<1500) return false;
+  wadAt=Date.now();
+  if(kind==='save'){ pengFace(s, 'wow', 900); clearTimeout(s._wt); s._wt=setTimeout(()=>pengFace(s, 'love', 1700), 900) }
+  else if(kind==='last6'){ G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
+  else if(kind==='undo') pengFace(s, 'blush', 1100);
+  return true;
+}
+
 // The home page: Waddles, a hello, and the big Mahjong! button.
 let homeUp=false;
 function fillItem(txt){ const on=Object.values((P()&&P().wear)||{}).filter(Boolean).map(itemById).filter(i=>i && i.slot!=='bg');
@@ -5476,7 +5531,7 @@ function undo(force){
   selected=null; clearHint(); render();
   // Out of history and still no way to match: that Undo didn't help, so give it back and point at Shuffle or Start over.
   if(force===true && trayDead()){ giveBoost('undo'); save(); fullCard(true); return }
-  G.undos++; save();
+  G.undos++; save(); wadReact('undo');
 }
 function hint(){
   if(busy || autoRunning) return;
@@ -5654,6 +5709,7 @@ $('#optRows').addEventListener('click', e=>{
   const b=e.target.closest('.switch'); if(!b) return;
   const k=b.dataset.k; settings[k]=!settings[k]; saveSettings(); buildOptions();
   if(k==='music'){ if(settings.music) musicStart(); else musicStop() }
+  if(k==='vibrate' && settings.vibrate) hapTick();   // on iPhone, turning it on answers with a tick
   if(k==='tray'){
     if(!settings.tray && G.tray.length){ G.tray.forEach(id=>{ byId(id).where='board' }); G.tray=[]; history=[]; histDirty=true }
     selected=null; measure();
