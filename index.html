@@ -468,6 +468,79 @@ svg.peng{overflow:visible}
 @keyframes wbOff{from{transform:translateX(-10px)}to{transform:translateX(340px)}}
 @keyframes wbWob{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-2px)}}
 @media (prefers-reduced-motion: reduce){ .wbGo{display:none} .stamp.pop,.reacts button.pop{animation:none} }
+/* Milestone love letters: a full-page view. Waddles walks in with a sealed envelope, she taps, the paper unfolds.
+   Transform and opacity only; the creases are a static background. Reduce Motion: simple fades. */
+.overlay.msv{z-index:30500;padding:0;background:radial-gradient(ellipse at 50% 34%,#6b2f47 0%,#3a1828 48%,#170910 100%);animation:msIn .45s ease-out both}
+@keyframes msIn{from{opacity:0}}
+.msWrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.msTop{text-align:center;flex:none;margin-bottom:10px;animation:fadeUp .6s ease-out .15s both}
+.msKick{font:700 13px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f8bbd0;opacity:.85}
+.msTitle{margin:4px 0 0;font:700 30px/1.15 "Snell Roundhand","Segoe Script","Bradley Hand",cursive;color:#fff4d8;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.msStage{position:relative;flex:1;min-height:0;width:100%;max-width:560px}
+.msEnv{--ew:min(290px,76vw);position:absolute;left:50%;top:calc(40% - var(--ew)/3);width:var(--ew);height:calc(var(--ew)*2/3);margin-left:calc(var(--ew)/-2);
+  padding:0;border:0;background:none;cursor:pointer;perspective:700px;transform-origin:50% 140%;
+  transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .3s ease-out}
+.msv:not(.handed) .msEnv{opacity:0;transform:translateY(40%) scale(.2);pointer-events:none}
+.msEnv i{position:absolute;display:block;font-style:normal}
+.msE0{left:7%;right:7%;top:6%;height:78%;background:#fffaf0;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.msE1{inset:0;border-radius:10px;background:linear-gradient(160deg,#f8bbd0,#f06292);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.msE2{inset:0;border-radius:10px;background:linear-gradient(170deg,#fde3ec,#f8bbd0 70%);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.msE3{left:0;right:0;top:0;height:58%;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#f48fb1,#ec407a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0}
+.msE1{z-index:0}.msE0{z-index:1}.msE2{z-index:2}.msE3{z-index:3}.msSeal{z-index:4}
+.msSeal{left:50%;top:58%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ef5350,#c62828 55%,#8e1b1b);
+  color:#ffcdd2;font-size:27px;line-height:58px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 -3px 6px rgba(0,0,0,.25)}
+.msSeal::after{content:'';position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 18px 6px rgba(255,214,120,.75);opacity:0;animation:msGlow 1.6s ease-in-out infinite alternate}
+@keyframes msGlow{to{opacity:1}}
+.msTap{position:absolute;left:0;right:0;top:calc(40% + min(290px,76vw)/3 + 16px);text-align:center;font:700 18px system-ui,sans-serif;color:#ffe9b8;opacity:0;transition:opacity .4s .5s}
+.msv.handed .msTap{opacity:1}
+.msv.opening .msTap{opacity:0;transition-delay:0s}
+.msPeng{position:absolute;left:50%;bottom:0;pointer-events:none;width:124px;height:150px;margin-left:-62px;animation:msWalk 1.8s cubic-bezier(.35,.55,.5,1) .2s both}
+.msPeng>i{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:wbWob .3s ease-in-out .2s 6 alternate}
+.msPeng svg{width:100%;height:100%}
+@keyframes msWalk{from{transform:translateX(-82vw)}}
+.msv.handed .msHeld{opacity:0}
+/* opening: the seal pops, the flap lifts, the letter peeks out, the envelope sinks away and the paper unfolds from the top */
+.msv.opening .msSeal{transform:scale(1.5);opacity:0;transition:transform .3s ease-out,opacity .3s ease-out}
+.msv.opening .msSeal::after{animation:none}
+.msv.opening .msE3{transform:rotateX(180deg);z-index:0;transition:transform .45s ease-in-out .2s,z-index 0s linear .45s}
+.msv.opening .msE0{transform:translateY(-42%);transition:transform .5s ease-out .55s}
+.msv.opening .msEnv{opacity:0;transform:translateY(30px) scale(.9);transition:transform .45s ease-in 1s,opacity .45s ease-in 1s;pointer-events:none}
+.msv.opening .msPeng{animation:none;transform:translateY(125%);opacity:0;transition:transform .6s ease-in .15s,opacity .3s linear .45s}
+.msPaper{position:absolute;inset:0 0 4px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:6px;color:#3a2a14;
+  background:linear-gradient(180deg,transparent 32.6%,rgba(140,100,40,.12) 33.2%,rgba(255,255,255,.7) 33.7%,transparent 34.4%,transparent 65.9%,rgba(140,100,40,.12) 66.5%,rgba(255,255,255,.7) 67%,transparent 67.7%),
+    radial-gradient(ellipse at 50% 38%,#fffdf6 50%,#f5e7c8 100%);
+  box-shadow:0 12px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transform-origin:50% 0;transform:perspective(1100px) rotateX(-86deg) scale(.94)}
+.msv.opening .msPaper{opacity:1;pointer-events:auto;transform:none;transition:transform .8s cubic-bezier(.2,.9,.3,1.04) 1.05s,opacity .25s ease-out 1.05s}
+.msv.still .msPaper{transition:none}
+.msv.still .msEnv,.msv.still .msTap,.msv.still .msPeng{display:none}
+.msBody{padding:24px 22px 6px;font:700 20px/1.55 "Segoe Print","Bradley Hand","Snell Roundhand",cursive;text-align:left}
+.msBody p{margin:0 0 .8em}
+.msSign{text-align:right;font-size:24px;margin:.3em 2px 4px}
+.msPaper>.stamp{top:10px;right:12px}
+.msPaper>.lFoot{margin:4px 18px 0;padding-top:8px;border-top:1px dashed rgba(138,75,28,.28)}
+.msPaper>.wbBtn{margin:10px 18px 0 auto}
+.msPaper>.wbBox,.msPaper>.wbYou,.msPaper>.wbGo,.msPaper>.wbMsg{margin-left:18px;margin-right:18px}
+.msPaper>:last-child{margin-bottom:18px}
+.msGo{flex:none;width:100%;max-width:560px;padding-top:10px;opacity:0;pointer-events:none;transition:opacity .4s ease-out .1s}
+.msGo .btn{width:100%}
+.msv.opened .msGo{opacity:1;pointer-events:auto}
+.msv.still{animation:msIn .25s ease-out both}
+/* in Letters from Lukas */
+.msItem .msTag{font:800 17px system-ui,sans-serif;color:#8a3b12;margin-bottom:4px;cursor:pointer}
+.msItem .msPrev{font-size:17px;opacity:.85}
+.msOpen{font:700 14px system-ui,sans-serif;color:#fff;background:#d81b60;border:0;border-radius:999px;padding:6px 13px;cursor:pointer}
+@media (max-height:700px){.msTitle{font-size:26px}.msBody{font-size:19px;padding:20px 18px 6px}.msPeng{width:104px;height:126px;margin-left:-52px}}
+@media (prefers-reduced-motion: reduce){
+  .overlay.msv,.msTop{animation:none}
+  .msPeng,.msPeng>i,.msSeal::after{animation:none}
+  .msEnv{transition:opacity .3s}
+  .msv:not(.handed) .msEnv{transform:none}
+  .msv.opening .msEnv{transform:none;transition:opacity .3s}
+  .msv.opening .msSeal,.msv.opening .msE3,.msv.opening .msE0{transition:none;transform:none}
+  .msv.opening .msPeng{transform:none;opacity:0;transition:opacity .3s}
+  .msPaper{transform:none}
+  .msv.opening .msPaper{transition:opacity .35s ease-out .2s}
+}
 .postcard{position:relative;background:#fffdf5;border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.2);transform:rotate(-2deg);margin:0 4px 12px}
 .postcard .pic{height:170px;border-radius:6px;overflow:hidden;display:flex;justify-content:center;background:#cfe6f7}
 .postcard .pic svg{height:100%;width:auto}
@@ -2641,7 +2714,7 @@ function win(){
   if(Lg){ Lg.done=true; $('#lbar').classList.remove('on','warn'); document.body.classList.remove('timeWarn') }
   const earned = mult * (tiles*3 + G.bestCombo*10 + Math.max(0, Math.round((4-spt)*tiles*2)) + (perfect?150:0) + (noHelp?100:0)) + hotBonus + boltBonus + orderBonus + bombBonus;
   const prevProg=sceneProgress(), prevRank=rankIdx(rankStars());
-  stats.wins++; stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
+  stats.wins++; if(G.tier===4) stats.unbeatWins=(stats.unbeatWins||0)+1; playDay(); stats.stars+=earned; stats.tilesCleared+=tiles; stats.bestCombo=Math.max(stats.bestCombo,G.bestCombo);
   if(perfect) stats.perfect++;
   if(noHelp) stats.noHelp++;
   if(stats.fastest===0 || spt<stats.fastest) stats.fastest=spt;
@@ -2839,6 +2912,7 @@ function showNotices(done){
   closeAll(true);
   const n=pendingNotices.shift();
   if(!n){ done && done(); clearTimeout(navHeldT); navHeldT=setTimeout(()=>{ navHeld=null; if(!navOpenId()) navStack=[] }, 600); return }
+  if(n.show){ n.show(()=>showNotices(done)); return }   // a notice with its own full-page view (milestone letters)
   $('#noticeBody').innerHTML=n.html; $('#noticeBtn').textContent=n.btn||'OK'; $('#noticeBtn').classList.toggle('quiet', !!n.quiet);
   $('#noticeBtn').onclick=()=>{ $('#notice').classList.remove('open'); n.after && n.after(); showNotices(done) };
   open('#notice');
@@ -3692,11 +3766,12 @@ const letterNotice = (L, again) => Object.assign(noteNotice(again ? '💌 A lett
    (stats.sayLog, sent in ts order by funSync), so anything done offline still reaches him later. */
 const REACTS=['💛','😂','🥹','😊'];
 const clip = (t,n) => { t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>n ? t.slice(0,n).trimEnd()+'…' : t };
-const letterById = id => (stats.letters||[]).find(x=>x.id===id) || letterList.find(x=>x.id===id);
+const letterById = id => (stats.letters||[]).find(x=>x.id===id) || letterList.find(x=>x.id===id) || msList.find(x=>x.id===id);
 const reactsHTML = on => `<span class="reacts">${REACTS.map(e=>`<button type="button" data-react="${e}"${e===on?' class="on"':''} aria-label="React ${e}">${e}</button>`).join('')}</span>`;
 const youWrote = w => `<div class="wbYou"><b>You wrote</b>${letterEsc(w.t)}</div>`;
 function letterCard(L, list){
   const S=(stats.letters||[]).find(x=>x.id===L.id)||{}, date=L.d ? ' · '+new Date(L.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '';
+  if(L.m && list) return msItemHTML(L, S, date);   // milestone letters open in their own big view
   return `<div class="letter" data-lid="${L.id}">${S.r?`<span class="stamp">${S.r}</span>`:''}${letterEsc(L.text)}<div class="lFoot">${reactsHTML(S.r)}<small>Love, Lukas${list?date:''}</small></div>${list?(S.w||[]).map(youWrote).join(''):''}<button type="button" class="wbBtn">✍️ Write back</button></div>`;
 }
 function sayQueue(r){
@@ -3707,15 +3782,18 @@ function sayQueue(r){
 }
 function sayLine(r){
   const who=r.p||'Beth', v='v'+String(r.v||'').split('.').pop();
-  if(r.say==='read') return [who, '💌 Read your letter', '"'+r.x+'"', r.d, v].join(' | ');
-  if(r.say==='react') return [who, r.e+' your '+(r.to==='note'?'note':'letter'), '"'+r.x+'"', r.d, v].join(' | ');
-  return [who, '✍️ '+who+' wrote back: '+r.x+' (re: "'+r.re+'")', r.d, v].join(' | ');
+  const ms=r.m ? ' ('+msShort(r.m)+')' : '';
+  if(r.say==='read') return [who, '💌 Read your '+(r.m?'milestone ':'')+'letter'+ms, '"'+r.x+'"', r.d, v].join(' | ');
+  if(r.say==='react') return [who, r.e+' your '+(r.to==='note'?'note':r.m?'milestone letter'+ms:'letter'), '"'+r.x+'"', r.d, v].join(' | ');
+  return [who, '✍️ '+who+' wrote back: '+r.x+' (re: '+(r.m?'milestone letter'+ms+', ':'')+'"'+r.re+'")', r.d, v].join(' | ');
 }
 // Counted as read once: on tap-through, or sooner if she reacts or writes back first.
 function letterRead(L){
   if((stats.letters||[]).some(x=>x.id===L.id)) return false;
-  const day=today(); stats.letters=(stats.letters||[]).concat([{id:L.id, d:day, text:L.text, ts:Date.now()}]); stats.letterDay=day;
-  sayQueue({say:'read', id:L.id, x:clip(L.text,60)}); saveStats(true); return true;
+  const day=today(), e={id:L.id, d:day, text:L.text, ts:Date.now()};
+  if(L.m){ e.m=L.m; stats.msDay=day } else stats.letterDay=day;   // milestone letters keep their own one-a-day
+  stats.letters=(stats.letters||[]).concat([e]);
+  sayQueue(Object.assign({say:'read', id:L.id, x:clip(L.text,60)}, L.m ? {m:L.m} : {})); saveStats(true); return true;
 }
 let noteReact=null, noteText='';
 function sayReact(btn){
@@ -3723,7 +3801,7 @@ function sayReact(btn){
   if(card.id==='note'){ if(noteReact===e || !noteText) return; noteReact=e; sayQueue({say:'react', to:'note', e, x:clip(noteText,60)}) }
   else { const L=letterById(card.dataset.lid); if(!L) return; letterRead(L);
     const S=stats.letters.find(x=>x.id===L.id); if(S.r===e) return;
-    S.r=e; S.rt=Date.now(); sayQueue({say:'react', to:'letter', id:L.id, e, x:clip(L.text,60)}) }
+    S.r=e; S.rt=Date.now(); sayQueue(Object.assign({say:'react', to:'letter', id:L.id, e, x:clip(L.text,60)}, L.m ? {m:L.m} : {})) }
   card.querySelectorAll('.reacts button').forEach(b=>{ b.classList.toggle('on', b===btn); b.classList.remove('pop') });
   void btn.offsetWidth; btn.classList.add('pop');
   let st=card.querySelector(':scope>.stamp'); if(!st){ st=document.createElement('span'); st.className='stamp'; card.prepend(st) }
@@ -3746,7 +3824,7 @@ function wbSend(btn){
   letterRead(L);
   const S=stats.letters.find(x=>x.id===L.id), w={ts:Date.now(), t};
   S.w=(S.w||[]).concat([w]);
-  const row=sayQueue({say:'reply', id:L.id, x:t.replace(/\s*\n\s*/g,' / ').replace(/[ \t]+/g,' '), re:clip(L.text,40)});
+  const row=sayQueue(Object.assign({say:'reply', id:L.id, x:t.replace(/\s*\n\s*/g,' / ').replace(/[ \t]+/g,' '), re:clip(L.text,40)}, L.m ? {m:L.m} : {}));
   ta.blur();
   const go=adopted() ? `<i>${pengSVG(Object.assign({},P().wear,{bg:null}),' scene',{hold:'<g transform="translate(150,150) rotate(-12)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#f8bbd0" stroke="#d81b60" stroke-width="2.5"/><path d="M-16 -11 L0 2 L16 -11" fill="none" stroke="#d81b60" stroke-width="2.5"/></g>'})}</i>` : '<i class="env">💌</i>';
   box.outerHTML=`${youWrote(w)}<div class="wbGo"><span>${go}</span></div><div class="wbMsg"></div>`;
@@ -3791,6 +3869,155 @@ function openLetters(){
 setTimeout(letterFetch, 2500);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) letterFetch() });
 
+/* ---------- Milestone love letters ----------
+   Longer letters she earns. Lukas writes them on a second tab named "Milestones" in the same sheet: column A the milestone
+   (see msParse), column B the letter (each line is a paragraph), column C his notes (never read). A tab of its own on purpose:
+   older versions of the game only read the first tab, so they can never hand one out early. One a day at most (stats.msDay,
+   separate from the short letters), oldest row first, counted as read only when she closes it (or reacts or writes back).
+   They open in their own full-page view (msOpen): Waddles walks in with a sealed envelope, she taps, the paper unfolds.
+   Read ones live in stats.letters with m (the milestone, like "wins 200") and show in Letters from Lukas with a 🏁. */
+let msList=store.get('mfb.msCache', []), msAt=0;
+const MS_KIND={win:'wins',wins:'wins',level:'level',levels:'level',lvl:'level',unbeatable:'unbeatable',unbeatables:'unbeatable',
+  daily:'daily',dailies:'daily',dailys:'daily',cup:'cup',cups:'cup',adventure:'adventure',adventures:'adventure',day:'days',days:'days',
+  anniversary:'anniversary',anniversaries:'anniversary'};
+const MS_FILL=new Set(['challenge','challenges','played','won','the','her','my','your','th','st','nd','rd','lap','laps','trip','trips','year','years','of','a']);
+// "win 200", "wins 200", "200 wins", "level 1,700", "unbeatable 10", "daily 30", "cup 1", "first cup", "adventure home",
+// "adventure 2", "days 100", "anniversary", "anniversary 2". Returns {k, n}, or null for anything else (never delivered).
+function msParse(a){
+  const s=String(a==null ? '' : a).toLowerCase();
+  if(/-\s*\d/.test(s)) return null;
+  const w=s.replace(/(\d)[,.](?=\d{3}(\D|$))/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
+  if(!w) return null;
+  const kinds=new Set(), nums=[]; let home=false;
+  for(const t of w.split(' ')){
+    const m=/^(\d+)(st|nd|rd|th)?$/.exec(t);
+    if(m) nums.push(+m[1]);
+    else if(t==='first') nums.push(1);
+    else if(t==='home') home=true;
+    else if(MS_KIND[t]) kinds.add(MS_KIND[t]);
+    else if(!MS_FILL.has(t)) return null;
+  }
+  if(kinds.has('wins') && ['unbeatable','daily','cup'].some(k=>kinds.has(k))) kinds.delete('wins');   // "unbeatable wins 10", "daily wins 30"
+  if(kinds.has('daily')) kinds.delete('days');
+  if(kinds.size!==1 || nums.length>1) return null;
+  const k=[...kinds][0]; let n=nums[0];
+  if(home){ if(k!=='adventure' || (n!=null && n!==1)) return null; n=1 }
+  if(n==null && k==='anniversary') n=1;
+  if(!(n>=1 && n<=1e7)) return null;
+  return {k, n};
+}
+const msKey = p => p.k+' '+p.n;
+// Where she is now for each kind. Level counts levels beaten (maxLevel is the level she's on). Anniversary counts whole
+// years since stats.firstDay, the earliest day in her saved history (see msFirstDay).
+function msValue(k){
+  switch(k){
+    case 'wins': return stats.wins||0;
+    case 'level': return Math.max(0, (stats.maxLevel||0)-1);
+    case 'unbeatable': return stats.unbeatWins||0;
+    case 'daily': return Math.max(stats.dailyWins||0, Object.keys(stats.dailyDays||{}).length);
+    case 'cup': return Object.values(stats.cups||{}).filter(Boolean).length;
+    case 'adventure': return Math.max(0, ((stats.adv && stats.adv.tour)||1)-1);
+    case 'days': return Object.keys(stats.playDays||{}).length;
+    case 'anniversary': { const f=stats.firstDay, t=today(); if(!f) return 0; let y=0; while(y<100 && `${+f.slice(0,4)+y+1}${f.slice(4)}`<=t) y++; return y }
+  }
+  return 0;
+}
+const msEarned = m => { const p=typeof m==='string' ? msParse(m) : m; return !!p && msValue(p.k)>=p.n };
+const ordN = n => { const t=n%100; return num(n)+(t>10 && t<14 ? 'th' : ['th','st','nd','rd'][n%10]||'th') };
+const MS_TWICE=['','once','twice','three times'];
+function msTitle(m){ const p=msParse(m); if(!p) return 'A milestone'; const n=p.n;
+  switch(p.k){
+    case 'wins': return n===1 ? 'Your first win' : `Your ${ordN(n)} win`;
+    case 'level': return `Level ${num(n)}`;
+    case 'unbeatable': return n===1 ? 'Your first UNBEATABLE win' : `${num(n)} UNBEATABLE wins`;
+    case 'daily': return n===1 ? 'Your first Daily Challenge' : `${num(n)} Daily Challenges`;
+    case 'cup': return n===1 ? 'Your first cup' : `Your ${ordN(n)} cup`;
+    case 'adventure': return n===1 ? 'Waddles made it home' : `Waddles came home ${MS_TWICE[n]||num(n)+' times'}`;
+    case 'days': return `${num(n)} days of Mahjong`;
+    case 'anniversary': return n===1 ? 'One whole year of Mahjong' : `${n} years of Mahjong`;
+  } }
+// Short name for Lukas's form rows: "200 wins", "level 1,700"...
+function msShort(m){ const p=msParse(m); if(!p) return String(m||''); const n=p.n, s=n===1 ? '' : 's';
+  return {wins:`${num(n)} win${s}`, level:`level ${num(n)}`, unbeatable:`${num(n)} UNBEATABLE win${s}`, daily:`${num(n)} Daily Challenge${s}`,
+    cup:`${num(n)} cup${s}`, adventure:n===1 ? 'adventure home' : `${num(n)} adventures home`, days:`${num(n)} days played`,
+    anniversary:n===1 ? '1 year anniversary' : `${n} year anniversary`}[p.k] }
+async function msFetch(){
+  if(!LETTERS_SHEET || !navigator.onLine || Date.now()-msAt<5*60e3) return;
+  msAt=Date.now();
+  try{
+    const r=await fetch(`https://docs.google.com/spreadsheets/d/${LETTERS_SHEET}/gviz/tq?tqx=out:json&headers=1&sheet=Milestones&tq=${encodeURIComponent('select A, B')}`, {cache:'no-store'});
+    if(!r.ok) return;
+    const t=await r.text(), j=JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}')+1));
+    if(!j || j.status==='error' || !j.table) return;   // no Milestones tab yet: keep what we had
+    msList=(j.table.rows||[]).map((row,i)=>{ const c=row.c||[], a=c[0] ? (c[0].v ?? c[0].f ?? '') : '', text=String((c[1]&&(c[1].v??''))||'').trim(), p=msParse(a);
+      return text && p ? {id:'M'+hashStr(text), m:msKey(p), text, row:i} : null }).filter(Boolean);
+    store.set('mfb.msCache', msList);
+    if(msCheck() && !isOpen() && !titleUp) showNotices(()=>{});
+  }catch(e){ /* offline, blocked, or no Milestones tab: try again later */ }
+}
+// Days she played (won or lost) and the first day on record, kept so "days N" and "anniversary" survive the capped logs.
+function msFirstDay(){
+  let f=stats.firstDay||'';
+  const see=d=>{ if(typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && (!f || d<f)) f=d };
+  [stats.games, stats.winLog, stats.lossLog, stats.fun, stats.letters].forEach(a=>(a||[]).forEach(g=>g && see(g.d)));
+  Object.keys(stats.dailyDays||{}).forEach(see); Object.keys(stats.playDays||{}).forEach(see);
+  return f;
+}
+function playDay(){ const d=today(); stats.playDays=stats.playDays||{}; stats.playDays[d]=1; if(!stats.firstDay || d<stats.firstDay) stats.firstDay=d }
+(()=>{ let ch=false;
+  if(stats.unbeatWins==null){ stats.unbeatWins=(stats.winLog||[]).filter(r=>r.won && +r.t===4).length; ch=true }   // the win log is the only record with tiers
+  if(!stats.playDays){ const pd={}; [stats.games, stats.winLog, stats.lossLog, stats.fun].forEach(a=>(a||[]).forEach(g=>{ if(g && /^\d{4}-\d\d-\d\d$/.test(g.d||'')) pd[g.d]=1 }));
+    Object.keys(stats.dailyDays||{}).forEach(d=>pd[d]=1); stats.playDays=pd; ch=true }
+  const f=msFirstDay(); if(f && f!==stats.firstDay){ stats.firstDay=f; ch=true }
+  if(ch) saveStats() })();
+let msQueued=false;
+function msCheck(){
+  if(msQueued && (pendingNotices.some(n=>n.msId) || $('#msv.open'))) return false;   // one is waiting or showing
+  msQueued=false;
+  const d=today(); if(stats.msDay===d) return false;
+  const seen=new Set((stats.letters||[]).map(x=>x.id));
+  const due=msList.filter(L=>!seen.has(L.id) && msEarned(L.m)).sort((a,b)=>a.row-b.row)[0];
+  if(!due) return false;
+  msQueued=true;
+  pendingNotices.push({msId:due.id, show:next=>msOpen(due, {fresh:true, done:()=>{ msQueued=false; next() }})});
+  return true;
+}
+const MS_HELD='<g class="msHeld" transform="translate(150,146) rotate(-12)"><rect x="-19" y="-13" width="38" height="26" rx="3" fill="#f8bbd0" stroke="#c2185b" stroke-width="2.2"/><path d="M-19 -13 L0 3 L19 -13" fill="none" stroke="#c2185b" stroke-width="2.2"/><circle cx="0" cy="3" r="6" fill="#c62828"/></g>';
+const msParas = t => String(t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${letterEsc(s)}</p>`).join('');
+// The full-page letter. fresh: the envelope reveal, and it counts as read on Close. Otherwise (re-reading) it opens unfolded.
+function msOpen(L, o={}){
+  if(!L) return;
+  let v=$('#msv'); if(!v){ v=document.createElement('div'); v.id='msv'; document.body.appendChild(v) }
+  const fresh=!!o.fresh, rm=reduceMotion(), S=(stats.letters||[]).find(x=>x.id===L.id)||{}, pg=adopted();
+  const peng=pg ? pengSVG(Object.assign({}, pengWear(), {bg:null}), ' happy scene', {hold:MS_HELD}) : '';
+  v.className='overlay msv'+(fresh ? '' : ' handed opening opened still')+(pg ? '' : ' solo');
+  v.innerHTML=`<div class="msWrap"><div class="msTop"><div class="msKick">${fresh && pg ? 'Waddles has a letter for you' : 'A milestone letter from Lukas'}</div><h2 class="msTitle">🏁 ${msTitle(L.m)}</h2></div>
+    <div class="msStage">
+      <button type="button" class="msEnv" aria-label="Open your letter"><i class="msE0"></i><i class="msE1"></i><i class="msE2"></i><i class="msE3"></i><i class="msSeal">♥</i></button>
+      <div class="msTap">Tap to open 💌</div>
+      ${peng ? `<div class="msPeng"><i>${peng}</i></div>` : ''}
+      <div class="msPaper" data-lid="${L.id}">${S.r ? `<span class="stamp">${S.r}</span>` : ''}<div class="msBody">${msParas(L.text)}<div class="msSign">Love, Lukas 💛</div></div>${(S.w||[]).map(youWrote).join('')}<div class="lFoot">${reactsHTML(S.r)}</div><button type="button" class="wbBtn">✍️ Write back</button></div>
+    </div>
+    <div class="msGo"><button type="button" class="btn big msClose">💛 Close</button></div></div>`;
+  open('#msv');
+  const T=[], later=(f,ms)=>T.push(setTimeout(f,ms));
+  if(fresh){
+    later(()=>{ v.classList.add('handed'); tone(784,0.12,'sine',0.07); tone(1046,0.16,'sine',0.06,0.1) }, rm ? 0 : pg ? 1900 : 350);
+    const env=v.querySelector('.msEnv');
+    env.onclick=()=>{ if(!v.classList.contains('handed') || v.classList.contains('opening')) return;
+      v.classList.add('opening'); tone(523,0.1,'triangle',0.08); tone(659,0.14,'sine',0.07,0.12); tone(988,0.3,'sine',0.06,0.3);
+      later(()=>{ v.classList.add('opened'); const p=v.querySelector('.msPaper'); if(p) p.scrollTop=0 }, rm ? 400 : 1700) };
+  }
+  v.querySelector('.msClose').onclick=()=>{ if(!v.classList.contains('opened')) return;
+    T.forEach(clearTimeout); if(fresh) letterRead(L);
+    v.classList.remove('open'); v.innerHTML=''; o.done && o.done() };
+}
+const msItemHTML = (L, S, date) => `<div class="letter msItem" data-lid="${L.id}">${S.r ? `<span class="stamp">${S.r}</span>` : ''}<div class="msTag">🏁 ${msTitle(L.m)}</div><div class="msPrev">${letterEsc(clip(L.text,110))}</div><div class="lFoot"><button type="button" class="msOpen">Open the letter 💌</button><small>Love, Lukas${date}</small></div></div>`;
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('.msOpen,.msItem .msTag'); if(!b) return;
+  const c=b.closest('[data-lid]'), L=c && letterById(c.dataset.lid); if(L) msOpen(L) });
+setTimeout(msFetch, 2700);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) msFetch() });
+
 /* ---------- 5. Journey milestones ---------- */
 const MILESTONE_EVERY=25, MILESTONE_STARS=1500;
 
@@ -3819,6 +4046,7 @@ function winExtras(w){
     if(hashStr('surprise-'+d)%4===0){ const r=mulberry32(hashStr('snote-'+d)); pendingNotices.push(noteNotice('💌 A surprise note!', SURPRISE_NOTES[Math.floor(r()*SURPRISE_NOTES.length)])) } }
   const fresh=checkTrophies();
   fresh.forEach(t=>out.push(`${t.icon} Trophy: ${t.name}`));
+  msCheck();   // a milestone letter waits until after Next, like the other notices
   saveStats();
   return out;
 }
@@ -4097,7 +4325,7 @@ function advStoryNotice(a){
   const hold=s.hold ? (itemById(s.hold) ? itemById(s.hold).svg : ADV_PROPS[s.hold]) : undefined;
   const art=pengSVG(Object.assign({}, pengWear(), {bg:s.bg||null}), ' happy scene', {hold, bgSvg:s.art ? ADV_ART[s.art] : undefined});
   return {html:`<div class="advPage"><div class="advCh">Chapter ${roman(chap)}</div><h2>${title}</h2><div class="advArt">${art}</div><p class="advStory">${story}</p><p class="advPrize">+${num(stars)} ⭐${gift?`<br>🧳 A souvenir for the closet: <b>${gift.name}</b>`:''}</p></div>`,
-    btn:'Turn the page 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more) }};
+    btn:'Turn the page 🐧', after:()=>{ const t=stats.adv && stats.adv.trip; if(!t || t.start!==start) return; const more=advArrive(stars); confetti(80); pendingNotices.unshift(...more); msCheck() }};
 }
 // "All packed" card: after a win (or his return) when he's full of energy and allowed out today. One tap sends him.
 function advPackNotice(){ const a=advState();
@@ -4270,6 +4498,7 @@ function returnChecks(){
   let any=false;
   if(checkDatedNotes()) any=true;
   if(letterCheck()) any=true;
+  if(msCheck()) any=true;
   if(xmasNoteBack()) any=true;
   if(checkWeekly()) any=true;
   if(checkPostcard()) any=true;
@@ -4323,6 +4552,7 @@ function mergeStats(a, b){
     const x=a[k], y=b[k];
     if(x===undefined){ out[k]=y; return }
     if(k==='fastest'){ out[k]= x&&y ? Math.min(x,y) : (x||y); return }
+    if(k==='firstDay'){ out[k]= x&&y ? (x<y?x:y) : (x||y); return }   // the earliest day either device saw
     if(k==='wins'||k==='winsFix'){ out[k]=Math.max(+x||0, +y||0); return }   // a lower count (or a missing flag) never wins
     if(k==='goals'||k==='noteQueue'||k==='noteDay') return;
     if(k==='advent'){ const ya=+a.adventYear||0, yb=+b.adventYear||0; out[k]= yb>ya ? y : ya>yb ? x : Object.assign({}, y, x); return }   // only this year's doors
@@ -5109,7 +5339,7 @@ function showLoss(kind){
   const bomb=kind==='bomb';
   if(!G.lossCounted) advEnergy(1);   // trying counts a little
   if(!G.lossCounted && !G.daily){ const r=stats.tryAgain; stats.tryAgain={l:G.level, n:(r&&r.l===G.level?r.n:0)+1} }
-  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
+  if(!G.lossCounted){ G.lossCounted=true; stats.lossLog=(stats.lossLog||[]).concat([{ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION, lost:1, bomb:bomb?1:0}]).slice(-1000); setTimeout(funSync, 1500); playDay(); stats.losses=(stats.losses||0)+1; stats.lossByTier=Object.assign({}, stats.lossByTier); stats.lossByTier[G.tier]=(stats.lossByTier[G.tier]||0)+1; saveStats(); save() }
   const w=pengWear();
   $('#loseTitle').textContent = bomb ? 'KABOOM! 💥' : 'Level lost';
   $('#losePeng').innerHTML=pengSVG(w, ' sad'+pengCls(), {head: bomb ? SOOT : TEAR});
