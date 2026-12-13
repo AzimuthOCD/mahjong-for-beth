@@ -1356,7 +1356,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.13.76';
+const APP_VERSION = '2026.12.13.77';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -3940,6 +3940,7 @@ document.addEventListener('input', e=>{
   if(!e.target.matches || !e.target.matches('.wbBox textarea')) return;
   const box=e.target.closest('.wbBox'), c=box.querySelector('.wbCount'); if(c) c.textContent=e.target.value.length+'/280';
   const sv=box.querySelector('.wbSaved'); if(sv) sv.textContent='';
+  if(wbPending && wbPending!==e.target) wbFlush();   // another letter's reply was still waiting to be saved
   wbPending=e.target; clearTimeout(wbTimer); wbTimer=setTimeout(wbFlush, 600);
 });
 let wbTimer=0, wbPending=null;
@@ -5787,7 +5788,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 document.addEventListener('click', e=>{ if(e.target.closest('.navBk')) navBack() });
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose'].includes(o.id)) navBack() }));
 let resizeT=null;
-window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ measure(); render() }, 120) });
+window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(!G) return; measure(); render() }, 120) });   // (start() measures for itself)
 setInterval(()=>{
   if(!G || G.won || isOpen() || document.hidden) return;
   G.elapsed++; if(G.elapsed%5===0) save();
@@ -5900,6 +5901,7 @@ function start(){
   const extrasQueued = returnChecks() | moveProgressNudge();
   if(extrasQueued && stats.welcomed && !firstTime && !newPenguin && !relocked) setTimeout(()=>{ closeEntry(); showNotices(()=>setTimeout(showEntry, 250)) }, 900);
   render();
+  if(homeUp) $('#hmLevel').textContent = G.daily ? 'Daily Challenge' : `Level ${num(G.level)}`;   // she tapped past the title card before the level was built
   if(newPenguin || relocked){
     pendingNotices.push({html:`<div class="scenebig" style="background:radial-gradient(circle at 50% 45%,#fff6d6,#e9d9b2 70%)">${pengSVG({},' shadow')}</div><h2>A little friend is waiting…</h2>
       <p>Someone wants to meet you! Collect <b>⭐ ${num(ADOPT_PRICE)}</b> to adopt them under <b>Waddles</b> (bottom right).</p><p>Then you can dress them up in hats, glasses, outfits, and more. 🥚</p>`, btn:'I can\'t wait! 🥚', after:()=>setTimeout(openCloset, 60)});

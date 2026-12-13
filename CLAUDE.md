@@ -186,6 +186,22 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   Close. Reactions/Write back reuse `sayReact`/`wbOpen`/`wbSend`; rows name the milestone ("💌 Read your milestone letter (200 wins)").
   New stats: `unbeatWins` (tier-4 wins, backfilled from winLog), `playDays` (unioned with the logs on every load), `firstDay` (merges to the
   earlier). Letters from Lukas lists them with 🏁 (`msItemHTML`). Letter text lives only in the sheet, never in the repo.
+- Dec 13 2026 (next five):
+  Fun answers: after a No, `.funWhy` chips (Too hard / Too long / Felt unfair / Boring) save `r.why` and `r.at` on the `stats.fun` entry;
+  the chip handler rolls `funSentTs` back so the row re-sends as "👎 No (Too hard)" (a second row by design). mergeStats merges `fun` by
+  `ts|l`, newer `at||ts` wins. The question fades in at ~0.55s, before Next (1.1s). `funKind` adds " + Bomb defused" / " + Bomb" /
+  " + Beat the clock". Write back drafts live in local-only `mfb.wbDrafts` (`wbDraftSet`, `wbTail`, `wbFlush`), restored open in
+  `letterCard` and `msOpen`, cleared on send. Bombs on Special Challenge (steamer) boards get `BOMB_STEAM_SLACK` (2) in `bombSlack`
+  (from her data: every loss she's had was a bomb, mostly on Steamer Garden).
+  Feel: freed tiles shine (`shineArm` set right before the one draw of a move; `render` compares `lastFree`; `shineIds`, `shineTiles`;
+  never on Undo/Shuffle/Hint/new deal; skipped with Reduce Motion). Shade locked tiles uses the `.face::after` overlay (no filter).
+  `wadReact(kind)` ('save', 'last6' once per deal via `G.w6`, 'undo'), one throttle `WAD_GAP` 8s. iPhone haptics: `IOS_HAPTIC`,
+  `hapTick(n)` clicks a hidden label around `<input type=checkbox switch>`; only call it synchronously inside a tap (never timers).
+  Smoothness: `render()` does all layout reads first, then writes; the tray rebuilds only when its HTML changes (`tray._th`; anything
+  that moves tray tiles by hand must clear it, like `bombExplode`); pending is a class; the FLIP glide uses pre-read slot rects;
+  `trayVer`; `fitTitle`'s key ignores digits; `VW`/`VH` cache the window size; slot glow and tray jolt are Web Animations
+  (`LANDED_KF`, `JOLT_KF`), never forced reflow. `toTray` measures first and draws once. `start()` runs after `showTitle()` on the next
+  frame (300ms fallback), so code that runs early must handle `G` being null. Audio waits for a first touch (`gestured`, `audioUnlocked`).
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
