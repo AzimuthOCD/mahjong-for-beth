@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Made of Mahjong">
+<meta name="apple-mobile-web-app-title" content="Beth's Games">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#0e4a37">
-<title>Made of Mahjong</title>
+<title>Beth's Games</title>
 <style>
 :root{
   --felt1:#1b7a55; --felt2:#0b3d2c;
@@ -1154,6 +1155,191 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   #tray.tight .slot:last-child::after{animation:none;opacity:.85}
   #board .tile{transition:none}
 }
+/* ---------- Beth's Games hub: one card per game ---------- */
+.hmGames{display:flex;flex-direction:column;gap:12px;width:min(92vw,420px)}
+.hmGame{position:relative;display:flex;align-items:center;gap:14px;border:none;border-radius:22px;padding:10px 16px 10px 10px;font:inherit;color:#fff;cursor:pointer;text-align:left;min-height:84px;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s}
+.hmGame:active{transform:translateY(3px)}
+.hmGame .gArt{position:relative;flex:0 0 auto;width:96px;height:66px;border-radius:14px;overflow:hidden}
+.hmGame .gTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.hmGame .t{font-size:27px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hmGame .s{font-size:16px;font-weight:800;opacity:.95}
+.hmGame .p{font-size:13.5px;font-weight:700;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmGame .gGo{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.hmGame .gGo svg{width:18px;height:18px}
+.hmGame.mj{background:linear-gradient(#5cc865,#2e9a3c);box-shadow:0 5px 0 #1d6b28,0 10px 20px rgba(0,0,0,.3)}
+.hmGame.mj .gArt{background:radial-gradient(circle at 50% 40%,#1f8a5e,#0b3d2c)}
+.hmGame.mj .gArt i{position:absolute;top:9px;width:30px;height:40px;border-radius:6px;background:#2f8a57;box-shadow:0 3px 4px rgba(0,0,0,.3)}
+.hmGame.mj .gArt i b{position:absolute;inset:0 2px 3px 0;border-radius:5px;background:linear-gradient(165deg,#fffefa,#f1ead8);display:block}
+.hmGame.mj .gArt i svg{width:100%;height:100%;display:block}
+.hmGame.mj .gArt i:nth-child(1){left:9px;transform:rotate(-12deg)}
+.hmGame.mj .gArt i:nth-child(2){left:33px;top:6px;z-index:2}
+.hmGame.mj .gArt i:nth-child(3){left:57px;transform:rotate(12deg)}
+.hmGame.tp{background:linear-gradient(160deg,#30466f,#18233d 70%);box-shadow:0 5px 0 #0c1324,0 10px 20px rgba(0,0,0,.3),inset 0 0 0 2px rgba(214,160,92,.55)}
+.hmGame.tp .t{font-family:"Zilla Slab","Rockwell","Roboto Slab",Georgia,serif;font-weight:700;color:#f6ead2}
+.hmGame.tp .gArt{background:linear-gradient(#22345a,#3d5079)}
+.hmGame.tp .gArt svg.gMtn{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.hmGame.tp .gArt .tpc{position:absolute;--w:26px;top:18px}
+.hmGame.tp .gArt .tpc:nth-child(2){left:16px;transform:rotate(-14deg)}
+.hmGame.tp .gArt .tpc:nth-child(3){left:35px;top:14px;z-index:2}
+.hmGame.tp .gArt .tpc:nth-child(4){left:54px;transform:rotate(14deg)}
+.hmGame.fav{order:-1;min-height:96px;animation:hmPulse 1.8s ease-in-out infinite}
+.hmGame.fav .gGo{background:rgba(255,255,255,.3)}
+.hmGame:not(.fav){min-height:76px}
+.hmGame:not(.fav) .t{font-size:23px}
+@media (max-height:700px){.hmPeng{height:min(52vw,190px)}.hmTitle .b{font-size:40px}.hmTitle .a{font-size:32px}.hmGame{min-height:72px}.hmGame.fav{min-height:82px}.hmGame .gArt{height:56px}}
+@media (prefers-reduced-motion: reduce){.hmGame.fav{animation:none}}
+.tcTile.tcCard{background:none;box-shadow:none}
+.tcTile.tcCard .tpc{--w:86px;position:absolute;inset:0}
+
+/* ---------- TriPeaks: a Flagstaff cabin porch at night ----------
+   Palette: slate night sky, snow on the San Francisco Peaks, ponderosa pine greens, honey log walls, ember orange.
+   Everything static is painted once; only transform and opacity ever animate. */
+#tp{--sky0:#0d1529;--sky1:#1e2e50;--sky2:#3f5180;--snow:#eef2f6;--pine:#10261d;--pine2:#1b3a2b;--honey:#c98b45;--log:#9a6431;--log2:#6d431f;--chink:#e6d2a6;--ember:#ff8a3d;--cream:#fbf5e6;--ink:#1e2b33;--berry:#b3261e;
+  --slab:"Zilla Slab","Rockwell","Roboto Slab",Georgia,serif;
+  position:fixed;inset:0;z-index:12000;display:none;overflow:hidden;color:var(--cream);
+  background:linear-gradient(180deg,var(--sky0) 0%,var(--sky1) 34%,var(--sky2) 52%,#233a3a 62%,#12241d 70%,#0c1a15 100%)}
+body.tpOn #tp{display:block}
+body.tpOn #app,body.tpOn #scenery,body.tpOn #festive{visibility:hidden}
+body.tpOn #pengPop{z-index:13000;bottom:var(--tpPopB,200px)}
+#tp .tpSky{position:absolute;inset:0;pointer-events:none}
+#tp .tpSky svg{position:absolute;left:0;top:0;width:100%;height:62%}
+#tp .tpTw{position:absolute;inset:0;pointer-events:none}
+#tp .tpTw i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(220,232,255,.7);opacity:.3;animation:tpTw 3.6s ease-in-out infinite alternate}
+@keyframes tpTw{to{opacity:1}}
+#tp .tpShoot{position:absolute;left:12%;top:9%;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;transform:rotate(18deg);animation:tpShoot 17s linear 6s infinite;pointer-events:none}
+@keyframes tpShoot{0%,93%{opacity:0;transform:rotate(18deg) translateX(0)}95%{opacity:1}100%{opacity:0;transform:rotate(18deg) translateX(220px)}}
+#tp .tpMtn{position:absolute;left:0;top:0;pointer-events:none}
+#tp .tpMtn svg{display:block;width:100%;height:100%}
+#tp .tpWoods{position:absolute;left:0;right:0;pointer-events:none}#tp .tpWoods svg{display:block;width:100%;height:100%}
+#tp .tpSum{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,236,190,.85),rgba(255,190,110,.35) 35%,rgba(255,190,110,0) 68%)}
+#tp .tpSum.lit{animation:tpLit 1.4s ease-out}
+#tp .tpSum.done{opacity:.28}
+@keyframes tpLit{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}100%{opacity:.28;transform:scale(1)}}
+#tp .tpPine{position:absolute;bottom:0;pointer-events:none}
+#tp .tpPine svg{display:block;width:100%;height:100%}
+#tp .tpSnow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tp .tpSnow .flake{opacity:.6}
+#tp .tpUi{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#tp .tpHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 0;position:relative;z-index:3}
+#tp .tpTitle{text-align:center;line-height:1.1}
+#tp .tpTitle b{display:block;font-family:var(--slab);font-weight:700;font-size:25px;letter-spacing:.4px;color:#fff6e2;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+#tp .tpTitle span{display:inline-block;margin-top:3px;font-size:13px;font-weight:800;padding:2px 10px;border-radius:12px;background:rgba(8,14,28,.45);color:#e9dcc0}
+#tp .tpBtn{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;color:#fbefd6;
+  background:radial-gradient(circle at 35% 30%,#d79a56,#a8692f 60%,#744318);box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#tp .tpBtn svg{width:24px;height:24px}
+#tp .tpBank{position:absolute;right:66px;top:calc(env(safe-area-inset-top) + 17px);font-size:13px;font-weight:900;padding:4px 9px;border-radius:12px;background:rgba(8,14,28,.45);color:#f6e7c6}
+#tpStage{position:relative;flex:1;min-height:0}
+#tpBoard{position:absolute;left:0;top:0}
+/* Cards: cream stock with a crisp slab index; backs are red buffalo check with a pine-and-peaks badge. --w is the card width. */
+.tpc{position:absolute;width:var(--w);height:calc(var(--w)*1.42);perspective:calc(var(--w)*9);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tpc .cIn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .36s cubic-bezier(.3,.7,.3,1.15)}
+.tpc.down .cIn{transform:rotateY(180deg)}
+.tpc .cF,.tpc .cB{position:absolute;inset:0;border-radius:calc(var(--w)*.13);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tpc .cF{background:linear-gradient(170deg,#fffdf6,var(--cream,#fbf5e6) 55%,#efe4cc);box-shadow:inset 0 0 0 1px #d6c7a6,0 2px 3px rgba(0,0,0,.35);color:#1e2b33;font-family:"Zilla Slab","Rockwell","Roboto Slab",Georgia,serif}
+.tpc .cF.red{color:#b3261e}
+.tpc .cF .r{position:absolute;left:calc(var(--w)*.08);top:calc(var(--w)*.02);font-size:calc(var(--w)*.5);font-weight:700;line-height:1;letter-spacing:-.04em}
+.tpc .cF .r.ten{letter-spacing:-.1em;left:calc(var(--w)*.03)}
+.tpc .cF .s{position:absolute;left:calc(var(--w)*.1);top:calc(var(--w)*.52);width:calc(var(--w)*.3);height:calc(var(--w)*.3)}
+.tpc .cF .big{position:absolute;right:calc(var(--w)*.08);bottom:calc(var(--w)*.09);width:calc(var(--w)*.56);height:calc(var(--w)*.56)}
+.tpc .cF svg{display:block;fill:currentColor}
+.tpc .cF.fc::before{content:'';position:absolute;right:calc(var(--w)*.05);bottom:calc(var(--w)*.06);width:calc(var(--w)*.62);height:calc(var(--w)*.62);border-radius:calc(var(--w)*.08);
+  box-shadow:inset 0 0 0 1.5px rgba(36,84,58,.55),inset 0 0 0 3px rgba(251,245,230,1),inset 0 0 0 4px rgba(201,139,69,.6);background:rgba(36,84,58,.07)}
+.tpc .cB{transform:rotateY(180deg);background-color:#a3302a;
+  background-image:var(--tpEmblem),repeating-linear-gradient(90deg,rgba(26,10,8,.5) 0 calc(var(--w)*.16),rgba(26,10,8,0) calc(var(--w)*.16) calc(var(--w)*.32)),repeating-linear-gradient(0deg,rgba(26,10,8,.5) 0 calc(var(--w)*.16),rgba(26,10,8,0) calc(var(--w)*.16) calc(var(--w)*.32));
+  background-repeat:no-repeat,repeat,repeat;background-position:center,0 0,0 0;background-size:72% auto,auto,auto;
+  box-shadow:inset 0 0 0 calc(var(--w)*.06) #f1e2c4,inset 0 0 0 calc(var(--w)*.085) #6f1c17,0 2px 3px rgba(0,0,0,.4)}
+.tpc.gone{visibility:hidden;pointer-events:none}
+.tpc.pend{opacity:0}
+.tpc.shake{animation:tpShake .3s}
+@keyframes tpShake{0%,100%{translate:0}25%{translate:-4px}75%{translate:4px}}
+.tpc.hint::after,#tpStock.hint::after{content:'';position:absolute;inset:-2px;border-radius:calc(var(--w,40px)*.16);pointer-events:none;box-shadow:0 0 0 3px #ffd54a,0 0 16px 6px rgba(255,200,60,.9);opacity:.6;animation:glowH .9s ease-in-out infinite alternate}
+.tpc.hint{z-index:60!important}
+#tpBoard.deal .tpc{animation:tpIn .42s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes tpIn{from{opacity:0;transform:translateY(-26px) scale(.7)}}
+.tpFly{position:fixed;left:0;top:0;z-index:12500;pointer-events:none;will-change:transform}
+.tpFly .cIn{transition:none}
+/* The porch: honey log wall with a plank shelf for the deck and the pile, an ember glow on the left. */
+#tp .tpPorch{position:relative;z-index:2;padding:10px 12px 6px;
+  background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 22px),
+    repeating-linear-gradient(180deg,#e3cc9c 0 2px,#6d431f 2px 5px,#a8692f 5px 11px,#d39a55 11px 19px,#b97a3c 19px 27px,#7d4b22 27px 32px);
+  box-shadow:0 -4px 0 #4a2a12,0 -10px 24px rgba(0,0,0,.45)}
+#tp .tpPorch::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(#b87a3d,#8a5426 60%,#5a3415);box-shadow:inset 0 1px 0 rgba(255,220,160,.5)}
+#tp .tpFire{position:absolute;left:-60px;bottom:-40px;width:260px;height:220px;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,150,60,.55),rgba(255,120,40,.18) 45%,rgba(255,120,40,0) 70%);opacity:.75;animation:tpFlick 2.3s ease-in-out infinite alternate}
+@keyframes tpFlick{0%{opacity:.55}30%{opacity:.85}55%{opacity:.65}80%{opacity:.9}100%{opacity:.7}}
+#tp .tpShelf{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 12px;margin:0 auto 6px;width:max-content;max-width:100%;border-radius:14px;
+  background:linear-gradient(#5a3618,#3f2410);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 0 0 2px #8a5426,0 3px 0 2px rgba(0,0,0,.3)}
+#tpStock{position:relative;width:calc(var(--pw) + 8px);height:calc(var(--pw)*1.42 + 6px);border:none;background:none;padding:0;cursor:pointer;--w:var(--pw)}
+#tpStock .tpc{left:0;top:0}
+#tpStock .tpc:nth-child(2){left:3px;top:2px}
+#tpStock .tpc:nth-child(3){left:6px;top:4px}
+#tpStock .cnt{position:absolute;right:-8px;top:-8px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#1d2c4a;color:#fff;font-size:14px;font-weight:900;line-height:24px;box-shadow:0 0 0 2px #f1e2c4}
+#tpStock.empty .slotE{position:absolute;left:0;top:0;width:var(--pw);height:calc(var(--pw)*1.42);border-radius:calc(var(--pw)*.13);border:2px dashed rgba(241,226,196,.45);display:grid;place-items:center;font-size:12px;font-weight:800;color:rgba(241,226,196,.75);text-align:center;line-height:1.2}
+#tpWaste{position:relative;width:calc(var(--pw)*1.5);height:calc(var(--pw)*1.42);--w:var(--pw)}
+#tpWaste .tpc{top:0}
+#tpWaste .tpc.top{animation:none}
+.tpStreak{position:relative;min-width:78px;text-align:center;line-height:1;transform-origin:50% 60%;transition:transform .2s}
+.tpStreak b{display:block;font-family:var(--slab);font-size:38px;font-weight:700;color:#fff0d2;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.tpStreak span{display:block;margin-top:2px;font-size:12px;font-weight:900;letter-spacing:.5px;color:#e8cfa2}
+.tpStreak::after{content:'';position:absolute;left:50%;top:40%;width:110px;height:80px;margin:-40px 0 0 -55px;border-radius:50%;background:radial-gradient(rgba(255,140,50,.55),rgba(255,140,50,0) 65%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:-1}
+.tpStreak.h1 b{color:#ffd08a}.tpStreak.h2 b{color:#ffb15a}.tpStreak.h3 b{color:#ffe27a}
+.tpStreak.h2::after{opacity:.6}.tpStreak.h3::after{opacity:1}
+.tpStreak .pts{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#f3e2bf;opacity:.85}
+#tp .tpTools{display:flex;justify-content:center;gap:18px;position:relative}
+#tp .tpTool{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#fff3dc;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#tp .tpTool .tpR{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3c5a86,#253b5e 60%,#16243d);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px rgba(241,226,196,.35)}
+#tp .tpTool .tpR svg{width:23px;height:23px}
+#tp .tpTool .tpPengI{background:radial-gradient(circle at 50% 35%,#3c5a86,#16243d);overflow:visible}
+#tp .tpTool .tpPengI svg{width:54px;height:61px;margin-top:-12px}
+#tp .tpTool:active .tpR{transform:translateY(2px)}
+.tpSpark{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,236,190,.9);pointer-events:none;z-index:12600;animation:tpSpark .9s ease-out forwards}
+@keyframes tpSpark{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@media (orientation:landscape) and (max-height:520px){
+  #tp .tpTitle b{font-size:20px}#tp .tpBtn{width:40px;height:40px}#tp .tpHead{padding-top:4px}
+  #tp .tpPorch{display:flex;align-items:center;justify-content:center;gap:20px;padding:8px 14px 6px}
+  #tp .tpShelf{margin:0;padding:5px 12px}
+  #tp .tpTools{gap:12px}
+  #tp .tpTool{font-size:12px}#tp .tpTool .tpR{width:48px;height:48px}
+  #tp .tpTool .tpPengI svg{width:52px;height:58px;margin-top:-12px}
+  .tpStreak b{font-size:30px}
+}
+body.idle #tp .tpTw i,body.idle #tp .tpShoot,body.idle #tp .tpFire,body.idle #tp .tpSnow *,body.idle .hmGame.fav{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #tp .tpTw i,#tp .tpFire{animation:none}#tp .tpShoot,#tp .tpSnow{display:none}
+  .tpc .cIn{transition:none}#tpBoard.deal .tpc{animation:none}.tpSpark{display:none}#tp .tpSum.lit{animation:none;opacity:.28}
+}
+/* Panels for TriPeaks share the app's panel style, with a cabin skin. */
+#win.tpWin .panel{background:linear-gradient(#24365c,#141e36 55%,#0e1528);color:#f6ead2;box-shadow:0 0 0 3px #c98b45,0 0 0 6px #5a3415,0 12px 30px rgba(0,0,0,.6)}
+#win.tpWin .bloom{display:none}
+#win .tpWinArt{display:none}
+#win.tpWin .tpWinArt{display:block;width:170px;height:84px;margin:0 auto -8px}
+#win.tpWin .winGo{background:linear-gradient(rgba(14,21,40,0),#0e1528 34%)}
+#win.tpWin .rays{opacity:.5}
+#win.tpWin :is(#beat,#rankLine,#sceneProg){display:none}
+#win.tpWin h2{font-family:"Zilla Slab","Rockwell","Roboto Slab",Georgia,serif;background:linear-gradient(90deg,#ffd08a 0%,#fffaf0 25%,#ffb15a 50%,#fff2d6 75%,#ffd08a 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.tpPanel{background:linear-gradient(#24365c,#16213b);color:#f6ead2;box-shadow:0 0 0 3px #c98b45,0 12px 30px rgba(0,0,0,.6)}
+.tpPanel h2{font-family:"Zilla Slab","Rockwell","Roboto Slab",Georgia,serif;color:#ffe2b0}
+.tpPanel .btn{width:100%;margin:6px 0}
+.tpPanel p{line-height:1.45}
+.tpPanel .tpHowCards{display:flex;justify-content:center;gap:8px;margin:6px 0 12px}
+.tpPanel .tpHowCards .tpc{position:relative;--w:46px}
+#tpStuck .panel{text-align:center}
+#tpStuck .stuckPeng{width:120px;height:130px;margin:0 auto}
+#tpStuck .stuckPeng svg{width:100%;height:100%}
+/* The hub on a phone held sideways: Waddles on the left, the games on the right. */
+@media (orientation:landscape) and (max-height:560px){
+  #home.show{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;column-gap:18px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  #home .hmTitle{grid-column:1;grid-row:1;margin-top:4px}#home .hmTitle .a{font-size:24px;display:inline}#home .hmTitle .b{font-size:30px;display:inline;margin-left:8px}
+  #home .hmStage{grid-column:1;grid-row:2/4}#home .hmPeng{height:min(44vh,190px);width:min(38vh,170px)}#home .hmBubble{font-size:15px}
+  #home .hmGames{grid-column:2;grid-row:1/3;align-self:center;width:min(52vw,420px);gap:9px}
+  #home .hmGame{min-height:62px;padding:7px 12px 7px 8px}#home .hmGame.fav{min-height:70px}#home .hmGame .gArt{height:48px;width:80px}#home .hmGame .t{font-size:22px}
+  #home .hmGame .gArt .tpc{--w:22px;top:12px}#home .hmGame.mj .gArt i{top:5px;width:24px;height:33px}#home .hmGame.mj .gArt i:nth-child(2){left:28px}#home .hmGame.mj .gArt i:nth-child(3){left:47px}
+  #home .hmRow{grid-column:2;grid-row:3}#home .hmRow button{width:52px;height:52px;font-size:22px}
+}
+#tpStuck .stuckPeng{height:120px;margin:-30px auto 0}#tpStuck .stuckPeng svg{height:120px;width:auto}
+body.tpOn #options .mjOnly{display:none}
 </style>
 </head>
 <body>
@@ -1186,11 +1372,81 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 <div id="pengPop"></div>
 <div id="home">
   <div class="hmTop"><span class="hmStars" id="hmStars">⭐ 0</span></div>
-  <div class="hmTitle"><span class="a">Made of</span><span class="b">MAHJONG</span></div>
+  <div class="hmTitle"><span class="a">Beth's</span><span class="b">GAMES</span></div>
   <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmTree" aria-hidden="true"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><button class="hmGift" id="hmGift" aria-label="Open your Christmas present"></button><div class="hmName" id="hmName">Waddles</div></div>
-  <button class="hmGo" id="hmGo"><span class="t">Mahjong!</span><span class="s" id="hmLevel">Level 1</span></button>
+  <div class="hmGames"><button class="hmGame mj" id="hmGo"><span class="gArt" id="hmMjArt"></span><span class="gTxt"><span class="t">Mahjong</span><span class="s" id="hmLevel">Level 1</span><span class="p" id="hmMjP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
+  <button class="hmGame tp" id="hmTp"><span class="gArt" id="hmTpArt"></span><span class="gTxt"><span class="t">TriPeaks</span><span class="s" id="hmTpLevel">Deal 1</span><span class="p" id="hmTpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
   <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Waddles</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
+
+<div id="tp" aria-label="TriPeaks">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="tpS0" viewBox="0 0 24 24"><path d="M12 1.8C12 1.8 2.8 8.8 2.8 14C2.8 17 5.1 19.1 7.9 19.1C9.5 19.1 10.7 18.3 11.3 17.3C11.1 19.3 10.2 20.8 8.6 22.2H15.4C13.8 20.8 12.9 19.3 12.7 17.3C13.3 18.3 14.5 19.1 16.1 19.1C18.9 19.1 21.2 17 21.2 14C21.2 8.8 12 1.8 12 1.8Z"/></symbol>
+    <symbol id="tpS1" viewBox="0 0 24 24"><path d="M12 21.4C12 21.4 2.6 15 2.6 8.7C2.6 5.5 5 3.3 7.8 3.3C9.7 3.3 11.2 4.4 12 6C12.8 4.4 14.3 3.3 16.2 3.3C19 3.3 21.4 5.5 21.4 8.7C21.4 15 12 21.4 12 21.4Z"/></symbol>
+    <symbol id="tpS2" viewBox="0 0 24 24"><path d="M12 1.8Q15.6 7.4 20.4 12Q15.6 16.6 12 22.2Q8.4 16.6 3.6 12Q8.4 7.4 12 1.8Z"/></symbol>
+    <symbol id="tpS3" viewBox="0 0 24 24"><circle cx="12" cy="6.6" r="4.5"/><circle cx="6.6" cy="13.2" r="4.5"/><circle cx="17.4" cy="13.2" r="4.5"/><path d="M11 12H13C13 16.5 13.8 19.8 16 22.2H8C10.2 19.8 11 16.5 11 12Z"/></symbol>
+  </defs></svg>
+  <div class="tpSky" id="tpSky"></div>
+  <div class="tpTw" id="tpTw"></div>
+  <i class="tpShoot"></i>
+  <div class="tpMtn" id="tpMtn"></div>
+  <div class="tpWoods" id="tpWoods"></div>
+  <div class="tpSnow" id="tpSnow"></div>
+  <div class="tpPine" id="tpPineL"></div><div class="tpPine" id="tpPineR"></div>
+  <div class="tpUi">
+    <div class="tpHead">
+      <button class="tpBtn" id="tpHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <div class="tpTitle"><b id="tpDealT">Deal 1</b><span id="tpFeelT">🌲 Easy Trail</span></div>
+      <button class="tpBtn" id="tpMenuB" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+    </div>
+    <div id="tpStage"><div id="tpBoard"></div></div>
+    <div class="tpPorch">
+      <div class="tpFire"></div>
+      <div class="tpShelf">
+        <button id="tpStock" aria-label="Draw a card"></button>
+        <div id="tpWaste" aria-live="polite"></div>
+        <div class="tpStreak" id="tpStreak"><b>0</b><span>streak</span><em class="pts" id="tpPts">⭐ 0</em></div>
+      </div>
+      <div class="tpTools">
+        <button class="tpTool" id="tpUndo"><span class="tpR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
+        <button class="tpTool" id="tpHint"><span class="tpR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
+        <button class="tpTool" id="tpPengB"><span class="tpR tpPengI" id="tpPengIcon"></span>Waddles</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="tpMenu"><div class="panel tpPanel">
+  <button class="close" data-close>&times;</button>
+  <h2>TriPeaks</h2>
+  <button class="btn big" id="tpNewB">🃏 New deal</button>
+  <button class="btn wood" id="tpAgainB">↺ Play this deal again</button>
+  <button class="btn wood" id="tpHowB">How to play TriPeaks</button>
+  <button class="btn wood" id="tpOptB">⚙️ Options</button>
+  <button class="btn soft" id="tpHubB">🏠 Beth's Games</button>
+</div></div>
+
+<div class="overlay" id="tpHow"><div class="panel tpPanel howto">
+  <button class="close" data-close>&times;</button>
+  <h2>How to Play TriPeaks</h2>
+  <div class="tpHowCards" id="tpHowCards"></div>
+  <p><b>Clear all three peaks.</b> Tap a face-up card that's one higher or one lower than the card on the pile, like a 6 or an 8 on a 7. Kings and Aces connect, so a King goes on an Ace and an Ace goes on a King.</p>
+  <p>A card turns over once both cards covering it are gone.</p>
+  <p>No card fits? Tap the deck to turn over a new one. That ends your <b>streak</b>.</p>
+  <p><b>⭐ Stars:</b> every card in a streak is worth more than the one before, so long streaks pay the most. You also get stars for each peak you clear and for every card still in the deck when you win.</p>
+  <p><b>↩️ Undo and 💡 Hint are free here.</b> Take back as many moves as you like. Hint always points the way to a win (it may say to tap the deck).</p>
+  <p>Every deal can be won. Some are an easy trail, some are a ridge walk, and a few need a little planning to reach the summit.</p>
+  <p class="love">Made with love for Beth</p>
+</div></div>
+
+<div class="overlay" id="tpStuck"><div class="panel tpPanel">
+  <h2 id="tpStuckT">Out of moves</h2>
+  <div class="stuckPeng" id="tpStuckPeng"></div>
+  <p id="tpStuckSay" style="font-size:18px;margin:6px 0 14px">The deck is empty and no card fits. Every deal can be won, so let's back up a little.</p>
+  <button class="btn big" id="tpRewindB">↩️ Back up to a winning spot</button>
+  <button class="btn wood" id="tpStuckAgain">↺ Play this deal again</button>
+  <button class="btn soft" id="tpStuckNew">🃏 New deal</button>
+</div></div>
 
 <div id="tileDefs"></div>
 <div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
@@ -1203,15 +1459,15 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
     <button class="btn" id="pasteSave">📥 Paste my progress</button>
   </div>
   <div id="optRows"></div>
-  <div class="row" style="flex-wrap:wrap"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
-  <div class="row" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
+  <div class="row mjOnly" style="flex-wrap:wrap"><span>Scene<span class="sub">Unlock more by winning</span></span><div class="swatches" id="swatches"></div></div>
+  <div class="row mjOnly" style="flex-wrap:wrap"><span>Tile style<span class="sub">Buy new looks with stars. Bold &amp; Bright is free and easiest to see.</span></span><div class="tswatches" id="tileThemes"></div></div>
   <div class="row optActs">
-    <button class="btn" id="homeBtn">🏠 Home</button>
+    <button class="btn" id="homeBtn">🏠 Beth's Games</button>
     <button class="btn" id="advBtn">🗺️ Adventure</button>
     <button class="btn" id="funBtn">👍 Fun tracker</button>
     <button class="btn wood" id="whoBtn">🎮 Playing: Beth</button>
     <button class="btn wood" id="howBtn">How to Play</button>
-    <button class="btn soft" id="restartBtn">↺ Start over</button>
+    <button class="btn soft mjOnly" id="restartBtn">↺ Start over</button>
   </div>
 </div></div>
 
@@ -1223,7 +1479,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 
 <div class="overlay" id="how"><div class="panel howto">
   <button class="close" data-close>&times;</button>
-  <h2>How to Play Made of Mahjong</h2>
+  <h2>How to Play Mahjong</h2>
   <p><b>Clear every tile from the board.</b></p>
   <p>You can only pick up a <b>free</b> tile: nothing stacked on top of it, and nothing touching it on the left <i>or</i> the right. Turn on <b>Shade locked tiles</b> in Options if you'd like the tiles you can't take yet to look a little darker.</p>
   <p id="howTray">Tap a free tile and it drops into the <b>tray</b> at the top. When two matching tiles are in the tray, they disappear. The tray holds 4 tiles, so try not to fill it with tiles that don't match.</p>
@@ -1269,6 +1525,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <span class="spark" style="left:14%;top:30px;animation-delay:.6s">✦</span><span class="spark" style="right:16%;top:18px;animation-delay:1.1s">✦</span>
   <span class="spark" style="left:26%;top:96px;animation-delay:1.5s;font-size:11px">✦</span><span class="spark" style="right:24%;top:104px;animation-delay:.9s;font-size:12px">✦</span>
   <svg class="bloom" viewBox="0 0 110 80"><g transform="translate(55,62)"><g transform="rotate(100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(-100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(-70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(-35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(0)"><g class="pt" style="animation-delay:0.55s"><ellipse cy="-15" rx="10" ry="26" fill="#fff0c8"/></g></g><g class="pt" style="animation-delay:1.1s"><circle r="6" fill="#ffb347"/></g></g></svg>
+  <svg class="tpWinArt" viewBox="0 0 170 84" aria-hidden="true"><path d="M0 70 L40 40 L56 50 L85 10 L112 46 L128 34 L170 66 L170 84 L0 84Z" fill="#4a5f8c"/><path d="M85 10 L74 28 L84 25 L90 32 L97 26Z M40 40 L33 49 L41 47 L46 50Z M128 34 L122 42 L129 41 L134 44Z" fill="#eef2f6"/><path d="M0 76 Q85 64 170 76 L170 84 L0 84Z" fill="#10261d"/><path d="M22 84 L30 58 L38 84Z M140 84 L149 54 L158 84Z" fill="#1b3a2b"/><circle cx="150" cy="14" r="5" fill="#f6edd5"/><circle cx="20" cy="18" r="1.6" fill="#fff"/><circle cx="60" cy="8" r="1.2" fill="#fff"/><circle cx="118" cy="12" r="1.3" fill="#fff"/></svg>
   <h2 id="winTitle">Wonderful!</h2>
   <div class="winPraise" id="winPraise"></div>
   <div class="note" id="note"></div>
@@ -1277,7 +1534,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
   <div class="stats">
     <div class="stat"><span>Time</span><b id="stTime">0:00</b></div>
     <div class="stat"><span>Stars</span><b id="stStars">0</b></div>
-    <div class="stat"><span>Best Combo</span><b id="stCombo">0</b></div>
+    <div class="stat"><span id="stComboL">Best Combo</span><b id="stCombo">0</b></div>
   </div>
   <div class="funAsk" id="funAsk"><span class="q">Was this level fun?</span><div class="funBtns"><button class="funBtn" data-fun="1">👍 Yes</button><button class="funBtn" data-fun="0">👎 No</button></div><div class="funWhy" role="group" aria-label="What was off?"><button type="button" data-why="Too hard">Too hard</button><button type="button" data-why="Too long">Too long</button><button type="button" data-why="Felt unfair">Felt unfair</button><button type="button" data-why="Boring">Boring</button></div><span class="thx"></span></div>
   <div class="chips" id="winChips"></div>
@@ -1356,7 +1613,7 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.13.77';
+const APP_VERSION = '2026.12.22.78';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1466,10 +1723,15 @@ const LOVE_NOTES = [
   "Ellis County VTC is lucky to have you bb",
   "NAU, UTA, LCSW-S, and now Mahjong Queen. Is there anything you can't do?"
 ];
-function nextNote(level){
+// TriPeaks wins skip the notes that are about tiles or levels, and add a few of their own.
+const TP_NOTES=["Three peaks, zero problems","Flagstaff would be proud of you bb","You and a deck of cards. Dangerous combo","Cozy cabin, warm cocoa, you winning. Perfect night","Clean sweep. Love you"];
+const MJ_ONLY=/mahjong|tiles?\b|board|\{level\}|level/i;
+function nextNote(level, game){
+  if(game==='tp' && Math.random()<.3) return pick(TP_NOTES);
   // About half the time it's straight praise, from its own shuffled queue so nothing repeats too soon.
-  if(Math.random()<.5){ stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
+  if(Math.random()<.5){ if(game==='tp'){ const ok=PRAISE_NOTES.filter(t=>!MJ_ONLY.test(t)); if(ok.length) return pick(ok) } stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
   if(!stats.noteQueue.length) stats.noteQueue = shuffle(NOTES.map((_,i)=>i));
+  if(game==='tp'){ const ok=stats.noteQueue.filter(i=>!MJ_ONLY.test(NOTES[i])); if(!ok.length) return pick(TP_NOTES); const i=ok[ok.length-1]; stats.noteQueue.splice(stats.noteQueue.lastIndexOf(i),1); return NOTES[i] }
   return NOTES[stats.noteQueue.pop()].replace('{level}', num(level));
 }
 
@@ -1542,6 +1804,10 @@ const TROPHIES = [
   {id:'chest10',  icon:'🎁', name:'Treasure Hunter',  desc:'Open 10 treasure chests',                   goal:s=>[s.chests||0,10]},
   {id:'postcard', icon:'✉️', name:'Pen Pals',         desc:'Get 10 postcards from your penguin',        goal:s=>[s.penguin&&s.penguin.postcards||0,10]},
   {id:'advent',   icon:'🎄', name:'Advent Complete',  desc:'Open all 25 advent calendar doors',         goal:s=>[s.adventOpened||0,25]},
+  {id:'tp1',      icon:'🃏', name:'First Peaks',      desc:'Win a TriPeaks deal',                       goal:s=>[s.tpWins||0,1]},
+  {id:'tp25',     icon:'🌲', name:'Cabin Regular',    desc:'Win 25 TriPeaks deals',                     goal:s=>[s.tpWins||0,25]},
+  {id:'tpStreak', icon:'🔥', name:'Hot Streak',       desc:'Play 12 cards in a row in TriPeaks',        goal:s=>[(s.tp&&s.tp.best)||0,12]},
+  {id:'tpSummit', icon:'🏔️', name:'Summit Seeker',    desc:'Win a Summit deal in TriPeaks',             goal:s=>[(s.tp&&s.tp.summit)||0,1]},
   {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
 ];
 function checkTrophies(){
@@ -2826,6 +3092,7 @@ function win(){
   saveStats();
 
   const pct=fasterThan(spt);
+  winSkin('mj');
   $('#winTitle').textContent = boltBonus ? pick(['Beat the clock!','Lightning fast!','Speed demon!']) : G.tier===4 ? pick(['UNBEATABLE? Beaten!','GOOD GIRL!',"That's my girl!",'Legendary!']) : perfect ? pick(['Flawless!','Perfect, baby!','Good girl! 💕']) : Math.random()<.6 ? pick(PRAISE_TITLES) : pick(WIN_TITLES);
   $('#winPraise').textContent = pick(PRAISE_LINES);
   const shown=Math.max(72,pct);
@@ -2945,7 +3212,7 @@ function playWinEntrance(earned){
   let k=0;
   [...panel.children].forEach(el=>{
     if(el.matches('.winGo')){ el.classList.add('rise'); el.style.animationDelay='1.1s'; return }   // the pinned button comes in early, not after every chip
-    if(el.matches('.rays,.glow,.spark,.bloom,h2')) return;
+    if(el.matches('.rays,.glow,.spark,.bloom,.tpWinArt,h2')) return;
     const at=()=>{ const v=el.matches('.funAsk') ? 0.55 : k<7 ? 0.55+k*0.04 : 1+(k-7)*0.12; k++; return v.toFixed(2)+'s' };
     if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=at() });
     else { el.classList.add('rise'); el.style.animationDelay=at() }
@@ -2991,7 +3258,7 @@ function sceneNotice(sc){
     btn:'Beautiful!', after:()=>{ applyScene(); confetti() }};
 }
 // She's partway through a level on the board (a tile moved, not won). Milestone letters wait for the win card's Next.
-const msMidLevel = () => !titleUp && !homeUp && !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board'));
+const msMidLevel = () => !titleUp && !homeUp && (tpUp ? tpMid() : !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board')));
 function showNotices(done){
   const was=navOpenId(); if(was) navHeld=was;   // a notice over a panel: reopening it (or a child) keeps the way back
   closeAll(true);
@@ -3138,7 +3405,7 @@ function clapSound(){
 }
 function confetti(n=70){
   if(reduceMotion()) n=Math.ceil(n/4);
-  const cols=['#ffd166','#ef476f','#06d6a0','#118ab2','#f78c6b','#c77dff','#ffffff'];
+  const cols=['#ffd166','#ef476f','#06d6a0','#118ab2','#f78c6b','#c77dff'].concat(tpUp ? [] : ['#ffffff']);   // no white bits in TriPeaks (they read as snow)
   for(let i=0;i<n;i++){
     const c=document.createElement('div'); c.className='cf';
     c.style.left=Math.random()*100+'vw'; c.style.background=pick(cols);
@@ -3568,7 +3835,7 @@ $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=promp
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
-function refreshPengBtn(){ if(!P()) return; const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
+function refreshPengBtn(){ if(!P()) return; try{ if(tpUp) tpPengRefresh() }catch(e){} const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
   $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w, ' calm') : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!i.exclusive && !P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
@@ -3667,8 +3934,8 @@ const shopItems = slot => ITEMS.filter(i=>i.slot===slot && (i.exclusive ? P().ow
 const GOAL_POOL=[
   {id:'win2',   text:'Win 2 games',                        target:2,    kind:'wins'},
   {id:'win3',   text:'Win 3 games',                        target:3,    kind:'wins'},
-  {id:'combo10',text:'Make a 10 combo',                    target:10,   kind:'combo'},
-  {id:'combo15',text:'Make a 15 combo',                    target:15,   kind:'combo'},
+  {id:'combo10',text:'Make a 10 combo or streak',                    target:10,   kind:'combo'},
+  {id:'combo15',text:'Make a 15 combo or streak',                    target:15,   kind:'combo'},
   {id:'tricky', text:'Beat a TRICKY or harder level',      target:1,    kind:'tricky'},
   {id:'nohelp', text:'Win with no Hint, Shuffle, or Undo', target:1,    kind:'nohelp'},
   {id:'daily',  text:"Beat today's Daily Challenge",       target:1,    kind:'daily'},
@@ -3758,8 +4025,8 @@ const WEEK_BYES=["I put this one on the fridge. 🧊","My flippers are tired jus
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   const inW = d => d && d>=from && d<to;
-  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && inW(r.d));
-  if(!games.length) return null;
+  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && !r.g && inW(r.d)), tpw=(stats.winLog||[]).filter(r=>r.won && r.g==='tp' && inW(r.d));
+  if(!games.length && !tpw.length) return null;
   const lines=[], n=games.length, lv=games.filter(g=>!g.dl).length, pl=(k,w,ws)=>`<b>${num(k)} ${k===1?w:(ws||w+'s')}</b>`;
   if(lv) lines.push(['🀄',`You cleared ${pl(lv,'level')}`]);   // Daily Challenges get their own line below
   if(log.length>=n){   // every win that week is in the log, so its tier facts are the whole story
@@ -3769,9 +4036,10 @@ function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   }
   const dd=new Set(games.filter(g=>g.dl).map(g=>g.d)); Object.keys(stats.dailyDays||{}).forEach(d=>{ if(inW(d)) dd.add(d) });
   if(dd.size) lines.push(['☀️',`You did ${pl(dd.size,'Daily Challenge')}`]);
-  const days=new Set(games.map(g=>g.d)).size;
+  if(tpw.length) lines.push(['🃏',`You won ${pl(tpw.length,'TriPeaks deal')}`+(Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))>=8 ? `, best streak <b>${Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))}</b>` : '')]);
+  const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d)]).size;
   if(days>=2) lines.push(['🔥', days===7 ? 'You played <b>every single day</b>' : `You played <b>${days} of 7 days</b>`]);
-  const st=games.reduce((a,g)=>a+(+g.st||0),0);
+  const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0);
   if(st>0) lines.push(['⭐',`You earned ${pl(Math.round(st),'star')}`]);
   return lines;
 }
@@ -3844,7 +4112,7 @@ async function letterFetch(){
     letterList=(j.table.rows||[]).map((row,i)=>{ const c=row.c||[], text=String((c[1]&&(c[1].v??''))||'').trim();
       return text ? {id:'L'+hashStr(text), on:letterDate(c[0]), text, row:i} : null }).filter(Boolean);
     store.set('mfb.letterCache', letterList);
-    if(letterCheck() && !isOpen() && !titleUp) showNotices(()=>{});
+    if(letterCheck() && noticeFree()) showNotices(()=>{});
   }catch(e){ /* offline, blocked, or the sheet moved: try again later */ }
 }
 const letterEsc = t => t.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(/\n/g,'<br>');
@@ -4024,7 +4292,7 @@ const msKey = p => p.k+' '+p.n;
 // years since stats.firstDay, the earliest day in her saved history (see msFirstDay).
 function msValue(k){
   switch(k){
-    case 'wins': return stats.wins||0;
+    case 'wins': return (stats.wins||0)+(stats.tpWins||0);   // every game counts
     case 'level': return Math.max(0, (stats.maxLevel||0)-1);
     case 'unbeatable': return stats.unbeatWins||0;
     case 'daily': return Math.max(stats.dailyWins||0, Object.keys(stats.dailyDays||{}).length);
@@ -4065,7 +4333,7 @@ async function msFetch(){
     msList=(j.table.rows||[]).map((row,i)=>{ const c=row.c||[], a=c[0] ? (c[0].v ?? c[0].f ?? '') : '', text=String((c[1]&&(c[1].v??''))||'').trim(), p=msParse(a);
       return text && p ? {id:'M'+hashStr(text), m:msKey(p), text, row:i} : null }).filter(Boolean);
     store.set('mfb.msCache', msList);
-    if(msCheck() && !isOpen() && !titleUp) showNotices(()=>{});
+    if(msCheck() && noticeFree()) showNotices(()=>{});
   }catch(e){ /* offline, blocked, or no Milestones tab: try again later */ }
 }
 // Days she played (won or lost) and the first day on record, kept so "days N" and "anniversary" survive the capped logs.
@@ -4151,7 +4419,7 @@ function winExtras(w){
   else out.push(`💎 Chest gem ${stats.gems}/5`);
   // milestone
   stats.milestones=stats.milestones||{};
-  if(!w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
+  if(w.game!=='tp' && !w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
     stats.milestones[w.level]=true; stats.stars+=MILESTONE_STARS; ['hint','undo','shuffle'].forEach(k=>giveBoost(k)); out.push(`🏁 Milestone: Level ${num(w.level)}! +${num(MILESTONE_STARS)}`) }
   if(streakFroze){ out.push('🧊 A streak freeze saved your streak!'); streakFroze=false }
   // Waddles
@@ -4421,7 +4689,7 @@ function advWin(out, w){
   if(!adopted()) return;
   const a=advState();
   if(a.trip && advLeft(a)>0){ const c0=a.trip.cut||0; a.trip.cut=Math.min(a.trip.dur/2, c0+ADV_WIN_CUT); if(a.trip.cut>c0) out.push(`🍃 Your win sent a tailwind Waddles' way. He'll reach ${ADV_STOPS[a.trip.to].name} sooner!`) }
-  const full=advEnergy(ADV_GAIN[w.tier||0]+(w.daily?5:0));
+  const full=advEnergy(w.wander!=null ? w.wander : ADV_GAIN[w.tier||0]+(w.daily?5:0));
   if(advCheck()) out.push(`🗺️ Waddles has reached ${ADV_STOPS[a.trip.to].name}! A new chapter awaits.`);
   else if(full) out.push(a.trip ? "🌿 Waddles' wanderlust is full for his next journey!" : advSentToday(a)>=ADV_PER_DAY ? "🌿 Waddles' wanderlust is full! He'll set out again tomorrow." : "🎒 Waddles can't sit still! He's ready for the road.");
   else if(a.energy<100) out.push(`🌿 Waddles' wanderlust: ${a.energy}%`);
@@ -4638,11 +4906,11 @@ function showTitle(){
   const bf=(x,y,s,d)=>`<svg class="bfly" style="left:${x};top:${y};transform:scale(${s});animation-delay:-${d}s;animation-duration:${8+d}s" viewBox="0 0 46 40"><g class="w" fill="rgba(255,255,255,.9)" stroke="#173a2c" stroke-width="1.2">
     <path d="M23 20 C19 8 4 4 4 14 C4 20 14 22 23 20Z"/><path d="M23 20 C27 8 42 4 42 14 C42 20 32 22 23 20Z"/><path d="M23 21 C20 28 10 34 10 27 C10 23 17 22 23 21Z"/><path d="M23 21 C26 28 36 34 36 27 C36 23 29 22 23 21Z"/></g>
     <ellipse cx="23" cy="21" rx="1.6" ry="7" fill="#173a2c"/></svg>`;
-  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`;
+  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`, card=`<div class="tcTile tcCard">${tpCardHTML(13)}</div>`;
   const el=document.createElement('div'); el.id='titleCard';
   el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
-    <div class="tcTiles">${t('F4')}${t('F5')}${t('F3')}</div>
-    <h1><span class="a">Made of</span><span class="b">MAHJONG</span></h1><div class="for">for Beth 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
+    <div class="tcTiles">${t('F4')}${card}${t('F3')}</div>
+    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong and TriPeaks 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
   document.body.appendChild(el); titleUp=true;
   if(audioUnlocked()) [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));   // the chime only once she's touched the page
   const go=()=>{ if(!titleUp) return; showHome(); titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
@@ -4687,6 +4955,7 @@ function mergeStats(a, b){
     if(k==='adv'){ const dx=x.done||0, dy=y.done||0; out[k]= dy>dx || (dy===dx && !x.trip && (y.trip || (y.energy||0)>(x.energy||0))) ? y : x; return }
     if(k==='boosts'||k==='lossByTier'||k==='xmasGift'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
+    if(k==='tp'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]= n==='fastest' ? ((+x[n]&&+y[n]) ? Math.min(x[n],y[n]) : (+x[n]||+y[n]||0)) : Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
     if(k==='penguin'){
       const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
@@ -5063,7 +5332,7 @@ document.addEventListener('pointerdown', e=>{
   pengsOnScreen().forEach(s=>{ const lk=s.querySelector('.plook'); if(!lk) return; const r=s.getBoundingClientRect();
     const cx=r.left+r.width/2, cy=r.top+r.height*.43, dx=e.clientX-cx, dy=e.clientY-cy, d=Math.hypot(dx,dy)||1;
     lk.style.transform=`translate(${(dx/d*3.2).toFixed(2)}px,${(dy/d*2.4).toFixed(2)}px)`; clearTimeout(s._lk); s._lk=setTimeout(()=>{ lk.style.transform='' }, 1600) });
-  const pg=e.target.closest && e.target.closest('svg.peng'); if(!pg || pg.closest('.closetPanel') || pg.closest('#pengBtnIcon') || pg.classList.contains('scene')) return;
+  const pg=e.target.closest && e.target.closest('svg.peng'); if(!pg || pg.closest('.closetPanel') || pg.closest('#pengBtnIcon') || pg.closest('#tpPengIcon') || pg.classList.contains('scene')) return;
   pengMove(pg, pick(['chirp','hop','tilt','chirp'])); tone(1250,0.06,'sine',0.09); tone(1550,0.08,'sine',0.07,0.07);
   if(pg.closest('#home')) homeSay();
   pengFace(pg, pick(['love','happy','wow','blush']), 2000);
@@ -5100,9 +5369,11 @@ function itemReact(it){
   opinionT=setTimeout(()=>{ if($('#closet').classList.contains('open') && op!=='mad') pengSay(pick(OPINION_LINES[op])) }, 2700);
 }
 
+// The Waddles at the bottom of whichever game is showing.
+const footPeng = () => tpUp ? $('#tpPengIcon svg') : $('#pengBtnIcon svg');
 function pengCheer(){
   if(!adopted() || Date.now()-cheerAt<5000) return; cheerAt=Date.now();
-  const s=$('#pengBtnIcon svg'); if(s){ pengMove(s, pick(['hop','flap','dance'])); pengFace(s, pick(['happy','love','wow']), 1900) }
+  const s=footPeng(); if(s){ pengMove(s, pick(['hop','flap','dance'])); pengFace(s, pick(['happy','love','wow']), 1900) }
   const b=$('#pengPop'); b.textContent=pick(CHEERS); b.classList.add('show'); clearTimeout(cheerT); cheerT=setTimeout(()=>b.classList.remove('show'), 1900);
 }
 
@@ -5110,11 +5381,11 @@ function pengCheer(){
 // One shared throttle (WAD_GAP) so he never spams; nothing while the page is idle (his animations are paused then).
 const WAD_GAP=8000; let wadAt=0;
 function wadReact(kind){
-  const s=$('#pengBtnIcon svg');
+  const s=footPeng();
   if(!adopted() || !s || document.body.classList.contains('idle') || Date.now()-wadAt<WAD_GAP || Date.now()-cheerAt<1500) return false;
   wadAt=Date.now();
   if(kind==='save'){ pengFace(s, 'wow', 900); clearTimeout(s._wt); s._wt=setTimeout(()=>pengFace(s, 'love', 1700), 900) }
-  else if(kind==='last6'){ G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
+  else if(kind==='last6'){ if(!tpUp) G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
   else if(kind==='undo') pengFace(s, 'blush', 1100);
   return true;
 }
@@ -5139,13 +5410,17 @@ function showHome(){
   $('#hmLevel').textContent = G && G.daily ? 'Daily Challenge' : `Level ${num(G ? G.level : 1)}`;
   $('#hmPeng').innerHTML = pengSVG(pengWear(), ' happy'+pengCls());
   $('#hmName').textContent = adopted() ? P().name : '???';
+  hubArt(); hubFill();
   h.classList.remove('out'); h.classList.add('show'); homeSay(true); advDots();
   if(xmasHome()){ const b=$('#hmBubble'); b.textContent=adopted() ? 'Merry Christmas, Beth! This one is for you 🎁' : '*peep!* 🎁 A present!' }
   pengFace($('#hmPeng svg'), 'happy', 2400);
   setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
 }
+// The little pictures on the game cards, drawn once.
+function hubArt(){ const a=$('#hmMjArt'), b=$('#hmTpArt'); if(a && !a.firstChild) a.innerHTML=['F4','F5','F3'].map(f=>`<i><b>${faceSVG(f)}</b></i>`).join('');
+  if(b && !b.firstChild){ document.documentElement.style.setProperty('--tpEmblem', TP_EMBLEM); b.innerHTML=tpMtnArt()+tpCardHTML(13+5)+tpCardHTML(6)+tpCardHTML(26+7) } }
 function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.classList.add('out'); setTimeout(()=>{ if(!homeUp) h.classList.remove('show','out') }, 350) }
-$('#hmGo').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
+$('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(); tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
   setTimeout(()=>{ const s=$('#pengBtnIcon svg'); if(s) pengMove(s,'wave') }, 700) });
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
@@ -5159,7 +5434,9 @@ let funCtx=null;
 // Lukas's Google Form: each answer is also sent there, so he can watch them land in a Google Sheet.
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
-function funLine(r){ if(r.say) return sayLine(r); return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
+function funLine(r){ if(r.say) return sayLine(r);
+  if(r.g==='tp') return [r.p||'Beth', r.stuck?'🪨 Stuck':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), 'TriPeaks deal '+num(r.l), (TP_FEEL[r.t]||{}).name||'', 'TriPeaks', r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
+  return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
 let funSending=false, funAgain=false;
 async function funSync(){
@@ -5190,7 +5467,7 @@ function openPing(how){
   if(!FUN_FORM || !FUN_ENTRY || !navigator.onLine || Date.now()-pingAt<10*60e3) return;
   pingAt=Date.now();
   const lv=(G && !G.daily && G.level) || store.get('mfb.level', START_LEVEL);
-  const line=[settings.player||'Beth', '📱 '+how, 'Level '+num(lv), num(stats.wins||0)+' wins', isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+  const line=[settings.player||'Beth', '📱 '+how, tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
   try{ fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
 }
 setTimeout(()=>openPing('Opened the game'), 3000);
@@ -5202,11 +5479,12 @@ const funKind = g => (g.daily ? 'Daily Challenge' : g.challenge ? 'Special Chall
   +(g.bomb ? (g.bomb.won ? ' + Bomb defused' : ' + Bomb') : '')
   +(g.lightning && g.won && (g.lightning.beat || !g.lightning.done) ? ' + Beat the clock' : '')   // win() reads this before it marks the clock done
   +(g.mercy?' (Waddles helped)':'');
-function funReset(){
-  funCtx={ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
+function funReset(ctx){
+  funCtx=ctx || {ts:Date.now(), p:settings.player||'Beth', d:today(), l:G.level, dl:G.daily?1:0, t:G.tier??0, b:G.layout, k:funKind(G), s:Math.round(G.elapsed||0), h:(G.hints||0)+(G.shuffles||0)+(G.undos||0), v:APP_VERSION};
+  const st=funCtx.st; delete funCtx.st;   // the stars earned ride on the win row only (the weekly recap reads them)
   // Quiet win log: every win gets a row, rated or not. Its ts is one ms before the fun answer's, so the win row
   // goes first and a later "Was this level fun?" answer (ts > funSentTs) still sends.
-  stats.winLog=(stats.winLog||[]).concat([Object.assign({}, funCtx, {ts:funCtx.ts-1, won:1})]).slice(-1000);
+  stats.winLog=(stats.winLog||[]).concat([Object.assign({}, funCtx, {ts:funCtx.ts-1, won:1}, st ? {st} : {})]).slice(-1000);
   setTimeout(funSync, 1500);
   const a=$('#funAsk'); a.classList.remove('done'); a.querySelectorAll('.funBtn').forEach(b=>b.classList.remove('on')); a.classList.remove('why'); a.querySelector('.thx').textContent='';
 }
@@ -5244,20 +5522,20 @@ function openFunTrack(){
   let h;
   if(!f.length) h=`<p style="text-align:center">No answers yet. After each win, tap 👍 or 👎 under "Was this level fun?"</p>`;
   else {
-    const T=k=>`${TIERS[k].icon} ${TIERS[k].name}`;
+    const T=k=>String(k).startsWith('tp') ? `🃏 TriPeaks ${(TP_FEEL[+String(k).slice(2)]||{}).name||''}` : `${TIERS[k].icon} ${TIERS[k].name}`, tk=r=>r.g==='tp' ? 'tp'+r.t : r.t;
     const lb=stats.lossByTier||{};
     h=`<div class="tSec"><div class="tHead">Overall <small>${f.length} answer${f.length>1?'s':''}</small></div><p style="font-size:20px;margin:0">👍 <b>${yes}</b> fun · 👎 <b>${f.length-yes}</b> not · <b>${Math.round(100*yes/f.length)}%</b> fun</p>${stats.losses?`<p style="margin:6px 0 0">💔 Levels lost: <b>${stats.losses}</b> (${[2,3,4].filter(t=>lb[t]).map(t=>`${TIERS[t].name} ${lb[t]}`).join(', ')})</p>`:''}</div>`+
-      `<div class="tSec"><div class="tHead">By difficulty</div>${funRows(f, r=>r.t, T)}</div>`+
+      `<div class="tSec"><div class="tHead">By difficulty</div>${funRows(f, tk, T)}</div>`+
       `<div class="tSec"><div class="tHead">By kind of level</div>${funRows(f, r=>r.k)}</div>`+
       `<div class="tSec"><div class="tHead">By board</div>${funRows(f, r=>r.b)}</div>`+
       `<div class="tSec"><div class="tHead">By game version</div>${funRows(f, r=>r.v||'older')}</div>`+
-      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.dl?'Daily':'Level '+num(r.l)}</b> · ${TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
+      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.g==='tp'?'TriPeaks deal '+num(r.l):r.dl?'Daily':'Level '+num(r.l)}</b> · ${r.g==='tp'?(TP_FEEL[r.t]||{}).icon||'':TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
       `<button class="btn wood big" id="funCopy" style="width:100%">📋 Copy as spreadsheet</button>`;
   }
   $('#funBody').innerHTML=h; open('#funTrack');
   const c=$('#funCopy'); if(c) c.onclick=async()=>{
-    const head='date,level,daily,difficulty,board,kind,fun,seconds,helps,version,why';
-    const csv=[head, ...f.map(r=>[r.d, r.l, r.dl?'yes':'no', TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+    const head='date,game,level,daily,difficulty,board,kind,fun,seconds,helps,version,why';
+    const csv=[head, ...f.map(r=>[r.d, r.g==='tp'?'TriPeaks':'Mahjong', r.l, r.dl?'yes':'no', r.g==='tp'?(TP_FEEL[r.t]||{}).name:TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
     try{ await navigator.clipboard.writeText(csv); toast('📋 Copied! Paste it into Google Sheets or Excel.', 3500) }
     catch(e){ pendingNotices.push({html:`<h2>Fun answers</h2><textarea id="funCsv" style="width:100%;height:160px;font-size:12px" readonly>${csv}</textarea>`, btn:'Done'}); showNotices(()=>openFunTrack()); setTimeout(()=>{ const t=$('#funCsv'); if(t){ t.focus(); t.select() } },100) }
   };
@@ -5679,11 +5957,11 @@ function reshuffle(force){
 let toastTimer=null;
 function toast(msg, ms=2200, mini=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('mini', !!mini);
   // On the game screen it sits in the gap between the tray and the board; anywhere else, a little below the top.
-  const tr=$('#tray'), bd=$('#board'), inGame=G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden');
-  t.classList.remove('boxed'); t.classList.toggle('inGame', !!inGame);
+  const tr=$('#tray'), bd=$('#board'), inGame=!tpUp && G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden'), inTp=tpUp && !homeUp && !document.querySelector('.overlay.open');
+  t.classList.remove('boxed'); t.classList.toggle('inGame', !!(inGame||inTp));
   if(inGame){ const tb=tr.getBoundingClientRect().bottom, bt=bd.getBoundingClientRect().top, h=t.offsetHeight, cs=getComputedStyle(t), ink=h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     // One line that fits the gap (a few px of slack): centered there, no box. Taller: tucked under the tray with the soft pill.
-    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
+    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else if(inTp){ const sh=document.querySelector('#tp .tpShelf'); t.classList.add('boxed'); t.style.top=Math.round((sh ? sh.getBoundingClientRect().top : VH*.6)-t.offsetHeight-22)+'px' } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
   const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
@@ -5698,7 +5976,7 @@ function open(sel){ const o=$(sel);
 function closeAll(keep){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); if(keep!==true){ navStack=[]; navHeld=null } }
 /* Panels opened from another panel go back one step when closed: Today > Album > close shows Today again.
    The stack only holds these panels; notices, win, entry, lose and full cards stay outside it, and "go play" buttons use closeAll. */
-const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey'};
+const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey', tpMenu:'Menu', tpHow:'How to Play'};
 let navStack=[], navHeld=null, navHeldT=null, navBacking=false;
 const navOpenId = skip => [...document.querySelectorAll('.overlay.open')].map(o=>o.id).filter(id=>id in NAV_PANELS && id!==skip).pop();
 function navEnter(o){
@@ -5725,7 +6003,9 @@ function navBack(){
   try{ (NAV_REOPEN[p] || (()=>open('#'+p)))() } finally{ navBacking=false }
   navStack=keep;
 }
-const isOpen = () => titleUp || homeUp || !!document.querySelector('.overlay.open');
+const isOpen = () => titleUp || homeUp || tpUp || !!document.querySelector('.overlay.open');
+// Nothing is covering play: a notice can pop up now (over Mahjong or TriPeaks alike).
+const noticeFree = () => !titleUp && !homeUp && !document.querySelector('.overlay.open');
 
 const OPTS = [
   ['sound','Sound effects'], ['music','Music','Calm background music'], ['vibrate','Vibration'],
@@ -5734,7 +6014,7 @@ const OPTS = [
   ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free']
 ];
 function buildOptions(){
-  $('#optRows').innerHTML = OPTS.filter(([k])=>k!=='vibrate' || canVibrate()).map(([k,label,sub])=>
+  $('#optRows').innerHTML = OPTS.filter(([k])=>(k!=='vibrate' || canVibrate()) && (!tpUp || ['sound','music','vibrate'].includes(k))).map(([k,label,sub])=>
     `<div class="row"><span>${label}${sub?`<span class="sub">${sub}</span>`:''}</span><button class="switch ${settings[k]?'on':''}" data-k="${k}" aria-label="${label}"></button></div>`).join('');
   const cur=currentScene();
   $('#swatches').innerHTML = SCENES.map(sc=>{ const ok=sc.need<=sceneProgress();
@@ -5767,7 +6047,7 @@ $('#undoBtn').addEventListener('click', ()=>undo());
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
-$('#howBtn').addEventListener('click', ()=>open('#how'));
+$('#howBtn').addEventListener('click', ()=>tpUp ? tpHowOpen() : open('#how'));
 $('#copySave').addEventListener('click', copyProgress);
 $('#pasteSave').addEventListener('click', pasteProgress);
 let restartWarn=0;
@@ -5786,7 +6066,7 @@ $('#levelLabel').addEventListener('click', openJourney);
 $('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>navBack()));
 document.addEventListener('click', e=>{ if(e.target.closest('.navBk')) navBack() });
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose'].includes(o.id)) navBack() }));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose','tpStuck'].includes(o.id)) navBack() }));
 let resizeT=null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(!G) return; measure(); render() }, 120) });   // (start() measures for itself)
 setInterval(()=>{
@@ -5832,6 +6112,506 @@ $('#updateBtn').addEventListener('click', ()=>{
 setTimeout(checkForUpdate, 4000);
 setInterval(checkForUpdate, 10*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-updAt>=5*60e3) checkForUpdate() });   // coming back checks at most every 5 minutes
+
+/* ---------- Beth's Games: TriPeaks solitaire ----------
+   A second game beside Mahjong, on a Flagstaff cabin porch at night. It shares everything around the game: stars, Waddles
+   (footer, reactions, closet), praise, Lukas's notes, letters and milestone letters, goals, the album and chest, wanderlust,
+   and the fun question with its form rows (tagged g:'tp'). The deal in progress lives in mfb.tp (this device only);
+   lifetime numbers live in stats.tp and stats.tpWins, which travel with Copy/Paste my progress.
+   T is the deal in progress: {n, feel, tab (28 card ids), stock (24, stock[0] starts on the pile), m (bit mask of cards
+   taken), si (next stock card), waste, streak, best, score (stars banked this deal, paid at the win), peaks, moves, draws,
+   undos, hints, elapsed, won, paid, hist (undo snapshots)}. Cards are 0..51: rank c%13 (0 Ace .. 12 King), suit c/13. */
+const TP_N=28, TP_ALL=(1<<28)-1;
+// Positions in card widths (x) and rows (r): three peaks of 1, 2 and 3 rows over a shared bottom row of 10.
+const TP_POS=(()=>{ const p=[]; [1.5,4.5,7.5].forEach(x=>p.push({r:0,x})); [1,2,4,5,7,8].forEach(x=>p.push({r:1,x}));
+  for(let i=0;i<9;i++) p.push({r:2,x:i+.5}); for(let i=0;i<10;i++) p.push({r:3,x:i}); return p })();
+// TP_COV[i]: the cards lying on card i (one row down, half a card either side), as a bit mask. It's free once they're all gone.
+const TP_COV=TP_POS.map(a=>TP_POS.reduce((m,b,j)=>b.r===a.r+1 && Math.abs(b.x-a.x)===.5 ? m|(1<<j) : m, 0));
+const tpNext = (a,b) => { const d=Math.abs(a%13-b%13); return d===1 || d===12 };   // one up or one down; King and Ace connect
+const tpFree = (i,m) => !(m>>i&1) && (m&TP_COV[i])===TP_COV[i];
+// Depth-first search with a memo of dead ends (mask, deck position, and the pile's rank). tab: 28 card ids; stock: the rest.
+// Returns {ok, line} with the winning moves (tableau index, or -1 to draw); cap limits the work (capped: gave up, not proven dead).
+function tpSolve(tab, stock, m0, si0, top0, cap=30000){
+  const dead=new Set(), line=[], S=stock.length; let nodes=0, capped=false;
+  function go(m, si, top){
+    if(m===TP_ALL) return true;
+    if(++nodes>cap){ capped=true; return false }
+    const key=(m*(S+1)+si)*13+top%13; if(dead.has(key)) return false;
+    const mv=[];   // plays first, the ones that turn over the most cards first; the draw last
+    for(let i=0;i<TP_N;i++) if(tpFree(i,m) && tpNext(tab[i],top)){
+      const m2=m|(1<<i); let f=0; for(let j=0;j<TP_N;j++) if(!(m>>j&1) && (TP_COV[j]>>i&1) && (m2&TP_COV[j])===TP_COV[j]) f++;
+      mv.push([i, f*10-TP_POS[i].r]) }
+    mv.sort((a,b)=>b[1]-a[1]);
+    for(const [i] of mv){ line.push(i); if(go(m|(1<<i), si, tab[i])) return true; line.pop(); if(capped) return false }
+    if(si<S){ line.push(-1); if(go(m, si+1, stock[si])) return true; line.pop() }
+    if(!capped) dead.add(key);
+    return false;
+  }
+  const ok=go(m0, si0, top0);
+  return {ok, line: ok ? line.slice() : null, nodes, capped};
+}
+// A relaxed player: plays any card that fits (at random), draws when none does. How often it wins says how gentle a deal is.
+function tpPlayout(tab, stock, rnd){
+  let m=0, si=1, top=stock[0];
+  for(;;){
+    if(m===TP_ALL) return true;
+    const ok=[]; for(let i=0;i<TP_N;i++) if(tpFree(i,m) && tpNext(tab[i],top)) ok.push(i);
+    if(ok.length){ const i=ok[Math.floor(rnd()*ok.length)]; m|=1<<i; top=tab[i] }
+    else if(si<stock.length) top=stock[si++]; else return false;
+  }
+}
+// Deals are seeded by their number (Deal 12 is the same everywhere), proven winnable by tpSolve, and sorted into a feel by
+// how often the relaxed player wins 40 tries: Easy Trail (45%+), Ridge Walk (12 to 45%), Summit (under 12%: needs planning).
+const TP_FEEL=[{name:'Easy Trail', icon:'🌲', mult:1, wander:1}, {name:'Ridge Walk', icon:'⛰️', mult:1.25, wander:2}, {name:'Summit', icon:'🏔️', mult:1.6, wander:3}];
+const TP_EASE=[.45, .12];
+const tpFeelOf = ease => ease>=TP_EASE[0] ? 0 : ease>=TP_EASE[1] ? 1 : 2;
+// About half easy, a third ridge, a sixth summit; the first three are always easy.
+const tpFeelFor = n => { const r=hashStr('tpfeel-'+n)%20; return n<=3 ? 0 : r<10 ? 0 : r<17 ? 1 : 2 };
+function tpDeal(n, want){
+  if(want==null) want=tpFeelFor(n);
+  let best=null;
+  for(let a=0;a<60;a++){
+    const rnd=mulberry32(hashStr(`tpdeal-${n}-${a}`)), d=[...Array(52).keys()];
+    for(let i=51;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [d[i],d[j]]=[d[j],d[i]] }
+    const tab=d.slice(0,28), stock=d.slice(28);
+    const s=tpSolve(tab, stock, 0, 1, stock[0], 30000);
+    if(!s.ok) continue;   // unwinnable, or too knotty to prove quickly: skip it
+    let w=0; const pr=mulberry32(hashStr(`tpplay-${n}-${a}`)); for(let k=0;k<40;k++) if(tpPlayout(tab, stock, pr)) w++;
+    const deal={n, a, tab, stock, ease:w/40, feel:tpFeelOf(w/40)};
+    if(deal.feel===want) return deal;
+    if(!best || Math.abs(deal.feel-want)<Math.abs(best.feel-want)) best=deal;
+  }
+  return best;
+}
+
+/* Stars: card k of a streak pays 5k (up to 100), each peak 100, the win 200 plus 25 per card left in the deck,
+   all times the deal's feel (x1, x1.25, x1.6). Stars build up in T.score (part of every undo snapshot, so Undo takes back
+   what a move earned) and are paid once, at the win (T.paid). */
+const TP_PEAK=100, TP_CLEAR=200, TP_LEFT=25;
+const tpCardStars = k => Math.min(100, 5*k);
+const TP_RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const tpStats = () => stats.tp=Object.assign({deal:0, played:0, best:0, fastest:0, summit:0, peaks:0, stuck:0}, stats.tp||{});
+let T=null, tpUp=false, tpHist=null, tpNextDeal=null, tpWinInfo=null, tpBusyT=0;
+const tpPend=new Set();   // cards on their way to the pile (drawn as they land)
+const tpSave = () => { if(T && !statsHold) store.set('mfb.tp', T) };
+const tpTop = () => T.waste[T.waste.length-1];
+const tpLeft = () => TP_N - tpBits(T.m);
+const tpBits = m => { let c=0; while(m){ m&=m-1; c++ } return c };
+const tpMoves = () => { const top=tpTop(), out=[]; for(let i=0;i<TP_N;i++) if(tpFree(i,T.m) && tpNext(T.tab[i],top)) out.push(i); return out };
+const tpMid = () => !!(T && !T.won && (T.moves||T.draws));
+function tpFresh(d){ return {v:1, n:d.n, feel:d.feel, tab:d.tab, stock:d.stock, m:0, si:1, waste:[d.stock[0]], streak:0, best:0, score:0, peaks:0,
+  moves:0, draws:0, undos:0, hints:0, elapsed:0, won:false, paid:false, hist:[], ts:Date.now()} }
+
+/* ---------- drawing ---------- */
+const tpSuitSVG = (c, cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#tpS${Math.floor(c/13)}"/></svg>`;
+function tpCardHTML(c, cls='', attrs=''){
+  const r=c%13, s=Math.floor(c/13), red=s===1||s===2;
+  return `<div class="tpc ${cls}" ${attrs}><div class="cIn"><div class="cF${red?' red':''}${r>=10?' fc':''}"><b class="r${r===9?' ten':''}">${TP_RANKS[r]}</b>${tpSuitSVG(c,'s')}${tpSuitSVG(c,'big')}</div><div class="cB"></div></div></div>`;
+}
+const tpCardName = c => `${['Ace','2','3','4','5','6','7','8','9','10','Jack','Queen','King'][c%13]} of ${['spades','hearts','diamonds','clubs'][Math.floor(c/13)]}`;
+// The card back's badge: snowy peaks and a pine in a cream circle (a data URI, painted once per card).
+const TP_EMBLEM=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='24' fill='#f1e2c4' stroke='#6f1c17' stroke-width='2.5'/><circle cx='30' cy='30' r='19.5' fill='#25406a'/><path d='M11 42 L22 26 L27 31 L33 20 L40 29 L44 25 L50 42Z' fill='#d9e3ef'/><path d='M22 26 L19.5 31 L23 30 L25 33 L27 31Z M33 20 L29.5 27 L33 25.5 L35.5 28.5 L37.5 26Z' fill='#fff'/><path d='M11 42 Q30 37 49 42 L49 47 Q30 51 11 47Z' fill='#1b3a2b'/><path d='M30 22 L35 33 H32.5 L36.5 40 H23.5 L27.5 33 H25Z' fill='#10261d'/><rect x='29' y='40' width='2' height='4' fill='#6d431f'/><circle cx='42' cy='17' r='1.3' fill='#fff'/><circle cx='17' cy='20' r='1' fill='#fff'/></svg>`)}")`;
+try{ document.documentElement.style.setProperty('--tpEmblem', TP_EMBLEM) }catch(e){}
+function tpSkySVG(){
+  const r=mulberry32(4242), stars=Array.from({length:110},()=>{ const x=(r()*400).toFixed(1), y=(r()*300).toFixed(1), s=(.35+r()*r()*1.4).toFixed(2), o=(.35+r()*.6).toFixed(2);
+    return `<circle cx="${x}" cy="${y}" r="${s}" fill="#fff" opacity="${o}"/>` }).join('');
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><radialGradient id="tpMW" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfd9ff" stop-opacity=".16"/><stop offset=".6" stop-color="#cfd9ff" stop-opacity=".05"/><stop offset="1" stop-color="#cfd9ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tpMoonG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="190" cy="120" rx="260" ry="34" transform="rotate(-24 190 120)" fill="url(#tpMW)"/><ellipse cx="210" cy="110" rx="160" ry="14" transform="rotate(-24 210 110)" fill="url(#tpMW)"/>${stars}
+    <circle cx="262" cy="52" r="30" fill="url(#tpMoonG)"/><path d="M262 38 A14 14 0 1 0 274 59 A11 11 0 1 1 262 38Z" fill="#f6edd5"/></svg>`;
+}
+// The San Francisco Peaks: a broad snowy massif with three summits, drawn so they line up over the three peaks of cards
+// (summits at x 500, 800, 1100 of 1600). Below them, foothills with a fringe of little conifers fading into the forest.
+function tpMtnSVG(){
+  const r=mulberry32(77), hill=x=>600-40*Math.sin(x/260)-22*Math.sin(x/97+1.3), trees=[];
+  for(let x=-10;x<1620;x+=12+r()*14){ const h=16+r()*30, w=h*.36, y=hill(x)+4; trees.push(`M${x.toFixed(0)} ${(y-h).toFixed(0)} L${(x+w).toFixed(0)} ${y.toFixed(0)} L${(x-w).toFixed(0)} ${y.toFixed(0)}Z`) }
+  // Snow: the crest line on top, and a ragged snow line below it with gullies running down (seeded, so it never changes).
+  const crest=[[430,306],[470,210],[500,130],[528,178],[560,198],[600,172],[650,140],[700,104],[752,76],[800,50],[842,80],[880,104],[930,128],[985,150],[1040,132],[1074,112],[1100,100],[1130,140],[1170,196],[1230,272]];
+  const cy=x=>{ for(let k=1;k<crest.length;k++) if(x<=crest[k][0]){ const [x0,y0]=crest[k-1], [x1,y1]=crest[k]; return y0+(y1-y0)*(x-x0)/(x1-x0) } return 272 };
+  let snow='M'+crest.map(p=>p.join(' ')).join(' L'), lo=[];
+  for(let x=1230;x>=430;x-=11){ const edge=Math.min(1,(x-430)/120,(1230-x)/140), g=r()<.2 ? 20+r()*48 : 0; lo.push(`L${x.toFixed(0)} ${(cy(x)+(18+r()*40+g)*edge).toFixed(0)}`) }
+  snow+=' '+lo.join(' ')+'Z';
+  let hp='M-10 '+hill(-10).toFixed(0); for(let x=0;x<=1620;x+=20) hp+=` L${x} ${hill(x).toFixed(0)}`;
+  return `<svg viewBox="0 0 1600 1200" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <linearGradient id="tpRock" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#556a96"/><stop offset=".5" stop-color="#3f5280"/><stop offset="1" stop-color="#2b3a60"/></linearGradient>
+    <linearGradient id="tpSnowG" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6edf5"/><stop offset="1" stop-color="#b9c7dc"/></linearGradient>
+    <linearGradient id="tpFoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3346"/><stop offset=".35" stop-color="#15262a"/><stop offset="1" stop-color="#0c1a15"/></linearGradient></defs>
+    <path d="M0 540 L150 500 L270 460 L360 404 L430 306 L470 210 L500 130 L528 178 L560 198 L600 172 L650 140 L700 104 L752 76 L800 50 L842 80 L880 104 L930 128 L985 150 L1040 132 L1074 112 L1100 100 L1130 140 L1170 196 L1230 272 L1300 342 L1390 412 L1490 474 L1600 510 L1600 1200 L0 1200Z" fill="url(#tpRock)"/>
+    <path d="M520 400 L600 230 L640 300 M860 420 L820 200 L900 300 M1150 380 L1080 210 L1200 300" stroke="#2a3858" stroke-width="10" fill="none" opacity=".3" stroke-linecap="round"/>
+    <path d="${snow}" fill="url(#tpSnowG)"/>
+    <path d="M800 54 L790 120 L800 180 M760 84 L742 150 M846 86 L870 160 M500 136 L492 200 M1100 104 L1112 170 M652 146 L640 196 M985 156 L996 210" stroke="#aebcd2" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="${hp} L1620 1200 L-10 1200Z" fill="url(#tpFoot)"/><path d="${trees.join(' ')}" fill="#0d1d17"/></svg>`;
+}
+// The woods between the cards and the porch: two ridges of firs and a little log cabin with its window lit.
+// Drawn bottom-anchored (slice), so a short gap just crops the far ridge.
+function tpWoodsSVG(){
+  const r=mulberry32(19), row=(y0,amp,hMin,hVar,step,fill)=>{ const base=x=>y0+amp*Math.sin(x/70+y0)+amp*.5*Math.sin(x/23); let t='', hp=`M-10 ${base(-10).toFixed(0)}`;
+    for(let x=0;x<=420;x+=10) hp+=` L${x} ${base(x).toFixed(0)}`;
+    for(let x=-8;x<420;x+=step*(.7+r()*.6)){ const h=hMin+r()*hVar, w=h*.3, y=base(x)+3; t+=`M${x.toFixed(0)} ${(y-h).toFixed(0)} L${(x+w*.55).toFixed(0)} ${(y-h*.55).toFixed(0)} L${(x+w*.35).toFixed(0)} ${(y-h*.55).toFixed(0)} L${(x+w).toFixed(0)} ${y.toFixed(0)} L${(x-w).toFixed(0)} ${y.toFixed(0)} L${(x-w*.35).toFixed(0)} ${(y-h*.55).toFixed(0)} L${(x-w*.55).toFixed(0)} ${(y-h*.55).toFixed(0)}Z` }
+    return `<path d="${hp} L420 300 L-10 300Z" fill="${fill}"/><path d="${t}" fill="${fill}"/>` };
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <radialGradient id="tpWin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tpLogs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset="1" stop-color="#3a2414"/></linearGradient></defs>
+    ${row(120,6,26,26,15,'#16283a')}${row(190,7,34,36,18,'#10201c')}
+    <g transform="translate(258 228)">
+      <circle cx="22" cy="30" r="42" fill="url(#tpWin)"/>
+      <rect x="44" y="-8" width="8" height="20" fill="#2a1c14"/>
+      <path d="M-6 16 L26 -6 L58 16Z" fill="#1d2b33"/><path d="M-6 16 L26 -6 L58 16" stroke="#dfe8f2" stroke-width="3" fill="none" opacity=".85"/>
+      <rect x="0" y="16" width="52" height="30" fill="url(#tpLogs)"/>
+      <path d="M0 22 H52 M0 28 H52 M0 34 H52 M0 40 H52" stroke="#2a190e" stroke-width="1.4"/>
+      <rect x="9" y="23" width="13" height="11" rx="1" fill="#ffc768"/><path d="M15.5 23 V34 M9 28.5 H22" stroke="#6a4020" stroke-width="1.5"/>
+      <rect x="31" y="26" width="11" height="20" fill="#2a190e"/></g>
+    ${row(262,5,40,40,22,'#0a1712')}
+  </svg>`;
+}
+// Tall ponderosa pines framing the porch: a straight cinnamon trunk, bare low down, with an open crown of needle clumps.
+function tpPineSVG(seed){
+  const r=mulberry32(seed), clumps=[], twigs=[];
+  for(let y=70, side=r()<.5?-1:1; y<400; y+=24+r()*16, side=-side){
+    const len=24+r()*46*(1-y/700), x=100+side*len, cy=y+10+r()*12;
+    twigs.push(`M100 ${y+18} Q${(100+side*len*.5).toFixed(0)} ${(y+8).toFixed(0)} ${x.toFixed(0)} ${cy.toFixed(0)}`);
+    for(let k=0;k<3;k++) clumps.push([x+(r()-.5)*30, cy+(r()-.6)*14, 20+r()*16, 11+r()*7]) }
+  clumps.push([100,62,30,22],[88,44,20,16],[112,40,18,16],[100,26,14,14]);
+  // Each clump is a tuft of needles: a ragged outline of long and short spikes around an oval.
+  const tuft=(c,f,k)=>{ const [x,y,rx,ry]=c, n=18, q=mulberry32(seed*97+k); let d='';
+    for(let j=0;j<n;j++){ const a=j/n*Math.PI*2, rr=j%2 ? .62+q()*.12 : 1+q()*.16; d+=(j?'L':'M')+(x+Math.cos(a)*rx*rr).toFixed(1)+' '+(y+Math.sin(a)*ry*rr).toFixed(1) }
+    return `<path d="${d}Z" fill="${f}"/>` };
+  return `<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="tpBark${seed}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b3a24"/><stop offset=".45" stop-color="#4a2618"/><stop offset="1" stop-color="#2a150e"/></linearGradient></defs>
+    <path d="M92 600 L96 40 L104 40 L108 600Z" fill="url(#tpBark${seed})"/><path d="M95 560 h10 M96 500 h9 M95 440 h10 M97 380 h7" stroke="#2a150e" stroke-width="2" opacity=".6"/>
+    <path d="${twigs.join(' ')}" stroke="#2a150e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${clumps.map((c,k)=>tuft(c,'#0e2319',k)).join('')}${clumps.map((c,k)=>tuft([c[0]-c[2]*.18, c[1]-c[3]*.3, c[2]*.62, c[3]*.5],'#1c3a2b',k+50)).join('')}</svg>`;
+}
+const tpMtnArt = () => `<svg class="gMtn" viewBox="0 0 96 66" aria-hidden="true"><path d="M0 52 L22 30 L34 38 L50 14 L66 34 L76 26 L96 46 L96 66 L0 66Z" fill="#4a5f8c"/><path d="M50 14 L43 25 L49 23 L53 28 L58 23Z" fill="#eef2f6"/><path d="M0 58 Q48 50 96 58 L96 66 L0 66Z" fill="#10261d"/><circle cx="82" cy="10" r="3" fill="#f6edd5"/></svg>`;
+let tpSceneDone=false;
+function tpScene(){
+  if(tpSceneDone) return; tpSceneDone=true;
+  document.documentElement.style.setProperty('--tpEmblem', TP_EMBLEM);
+  $('#tpSky').innerHTML=tpSkySVG();
+  const r=mulberry32(9); $('#tpTw').innerHTML=Array.from({length:7},()=>`<i style="left:${(4+r()*92).toFixed(1)}%;top:${(3+r()*30).toFixed(1)}%;animation-delay:-${(r()*4).toFixed(1)}s;animation-duration:${(2.6+r()*3).toFixed(1)}s"></i>`).join('');
+  $('#tpWoods').innerHTML=tpWoodsSVG();
+  $('#tpMtn').innerHTML=tpMtnSVG()+'<i class="tpSum"></i><i class="tpSum"></i><i class="tpSum"></i>';
+  $('#tpPineL').innerHTML=tpPineSVG(3); $('#tpPineR').innerHTML=tpPineSVG(11);
+  const mo=now().getMonth(); if(mo>=10 || mo<=2){ const s=mulberry32(21);   // Flagstaff gets real winters: snow from November to March
+    $('#tpSnow').innerHTML=Array.from({length:22},()=>{ const d=(2+s()*3).toFixed(1); return `<i class="flake" style="left:${(s()*100).toFixed(1)}%;width:${d}px;height:${d}px;animation-duration:${(12+s()*10).toFixed(1)}s;animation-delay:-${(s()*20).toFixed(1)}s"></i>` }).join('') }
+}
+// Sizes: ten cards across the bottom row, as big as the stage allows; the deck and the pile a bit bigger on a tall phone.
+let tpGeo=null;
+const TP_RS=.48;   // row step, as a share of card height
+function tpLayout(){
+  // The deck size comes from the screen first, since it sets the porch height and so the room left for the cards.
+  const land=VW>VH, pw=Math.round(Math.min(60, land ? VH*.13 : VW*.14)); $('#tp').style.setProperty('--pw', pw+'px');
+  const st=$('#tpStage'), sw=st.clientWidth, sh=st.clientHeight, avail=Math.min(sw,900)-8;
+  // As big as the width allows: on a phone the bottom ten overlap a little sideways (each card's rank corner stays clear),
+  // rows step down by TP_RS of a card so a covered card still shows its rank.
+  let gap=Math.max(2, Math.round(Math.min(sw,900)*.006)), cw=Math.floor(avail/8.6);
+  const room=sh-(land?10:24); if(cw*1.42*(1+3*TP_RS)>room) cw=Math.floor(room/(1+3*TP_RS)/1.42);
+  cw=Math.min(cw, 96); if(10*cw+9*gap>avail) gap=(avail-10*cw)/9;
+  const ch=cw*1.42;
+  const bw=10*cw+9*gap, bh=ch*(1+3*TP_RS), left=Math.round((sw-bw)/2), top=Math.round(land ? Math.max(4,(sh-bh)/2) : Math.max(8, (sh-bh)*.4));
+  const tp=$('#tp'); tp.style.setProperty('--cw', cw+'px');
+  const bd=$('#tpBoard'); bd.style.left=left+'px'; bd.style.top=top+'px'; bd.style.width=bw+'px'; bd.style.height=bh+'px';
+  tpGeo={cw, ch, gap, left, top, bw, bh, pw};
+  // Mountains: stretched so the three summits sit right over the three peaks of cards, rising well above them,
+  // with the foot of the massif hidden behind the cards.
+  const sr=st.getBoundingClientRect(), sx=3*(cw+gap)/300, cx0=sr.left+left+1.5*(cw+gap)+cw/2;
+  const bTop=sr.top+top, sumAt=Math.max(sr.top+(land?4:24), bTop-Math.min(sh*(land?.3:.42), ch*(land?1.4:3.3))), baseAt=bTop+bh*.55;
+  const sy=(baseAt-sumAt)/490;
+  const m=$('#tpMtn'); m.style.left=(cx0-500*sx)+'px'; m.style.top=(sumAt-50*sy)+'px'; m.style.width=(1600*sx)+'px'; m.style.height=(1200*sy)+'px';
+  [[500,130],[800,50],[1100,100]].forEach(([x,y],k)=>{ const e=m.querySelectorAll('.tpSum')[k]; if(e){ e.style.left=(x*sx)+'px'; e.style.top=(y*sy+12)+'px' } });
+  { const pt=(document.querySelector('#tp .tpPorch')||st).getBoundingClientRect().top, wt=Math.min(bTop+bh*.8, pt-60); $('#tpWoods').style.cssText=`top:${Math.round(wt)}px;height:${Math.round(pt-wt+16)}px` }
+  const shelf=document.querySelector('#tp .tpShelf'); if(shelf) document.body.style.setProperty('--tpPopB', Math.round(VH-shelf.getBoundingClientRect().top+10)+'px');
+  const ph=Math.round(VH*(land?.9:.72)), pl=$('#tpPineL'), pr=$('#tpPineR'), porch=document.querySelector('#tp .tpPorch'), pb=porch ? VH-porch.getBoundingClientRect().top : 0;
+  pl.style.cssText=`left:${land?-40:-Math.round(ph*.16)}px;bottom:${pb-10}px;height:${ph}px;width:${Math.round(ph/3)}px`;
+  pr.style.cssText=`right:${land?-30:-Math.round(ph*.13)}px;bottom:${pb-10}px;height:${Math.round(ph*.82)}px;width:${Math.round(ph*.82/3)}px`;
+}
+function tpBuild(deal){
+  const bd=$('#tpBoard'), g=tpGeo;
+  bd.innerHTML=T.tab.map((c,i)=>{ const p=TP_POS[i];
+    return tpCardHTML(c, 'down', `data-i="${i}" style="--w:${g.cw}px;left:${(p.x*(g.cw+g.gap)).toFixed(1)}px;top:${(p.r*g.ch*TP_RS).toFixed(1)}px;z-index:${10+p.r}${deal?`;animation-delay:${(i*22)}ms`:''}"`) }).join('');
+  bd.classList.toggle('deal', !!deal && !reduceMotion()); clearTimeout(bd._dt); if(deal) bd._dt=setTimeout(()=>bd.classList.remove('deal'), 1200);
+  tpRender(true);
+}
+let tpPengKey='';
+function tpPengRefresh(){
+  if(!P()) return; const w=pengWear(), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===tpPengKey) return; tpPengKey=k;
+  // On the porch he's dressed for a Flagstaff night: his own outfit, plus the red beanie and a hot cocoa if his hat or flipper is free.
+  const beanie=itemById('beanie'), cocoa=itemById('cocoa');
+  $('#tpPengIcon').innerHTML = adopted() ? pengSVG(w, ' calm', {hat: w.hat ? null : beanie && beanie.svg, hold: w.hold ? null : cocoa && cocoa.svg}) : pengSVG({},' shadow');
+}
+function tpRender(quiet){
+  if(!T) return;
+  const bd=$('#tpBoard'); if(!bd.firstChild) return;
+  const hinted=tpHint.on;
+  bd.querySelectorAll('.tpc').forEach(el=>{ const i=+el.dataset.i, gone=!!(T.m>>i&1), up=!gone && tpFree(i,T.m);
+    el.classList.toggle('gone', gone); el.classList.toggle('down', !up); if(hinted!==i) el.classList.remove('hint') });
+  tpRenderPile();
+  $('#tpDealT').textContent=`Deal ${num(T.n)}`;
+  const f=TP_FEEL[T.feel]||TP_FEEL[0]; $('#tpFeelT').textContent=`${f.icon} ${f.name}`;
+  const sk=$('#tpStreak'); sk.querySelector('b').textContent=T.streak; sk.querySelector('span').textContent = T.streak===1 ? 'card' : 'streak';
+  sk.classList.toggle('h1', T.streak>=4 && T.streak<8); sk.classList.toggle('h2', T.streak>=8 && T.streak<12); sk.classList.toggle('h3', T.streak>=12);
+  sk.style.transform=`scale(${(1+Math.min(T.streak,15)*.025).toFixed(3)})`;
+  $('#tpPts').textContent='⭐ '+num(T.score);
+  $('#tpStock').classList.toggle('hint', hinted===-1);
+  tpPengRefresh();
+}
+function tpRenderPile(){
+  const left=T.stock.length-T.si, sb=$('#tpStock');
+  const html = left>0 ? Array.from({length:Math.min(3,left)},()=>tpCardHTML(0,'down')).join('')+`<span class="cnt">${left}</span>` : `<span class="slotE">Deck<br>empty</span>`;
+  if(sb._h!==html){ sb._h=html; sb.innerHTML=html }
+  sb.classList.toggle('empty', left<=0); sb.setAttribute('aria-label', left>0 ? `Draw a card, ${left} left` : 'The deck is empty');
+  const w=$('#tpWaste'), pw=(tpGeo&&tpGeo.pw)||50, show=T.waste.slice(-3);
+  const wh=show.map((c,k)=>tpCardHTML(c, (k===show.length-1?'top':'')+(tpPend.has(c)?' pend':''), `style="left:${(k-(show.length-1))*pw*.22+pw*.44}px;z-index:${k}"`)).join('');
+  if(w._h!==wh){ w._h=wh; w.innerHTML=wh }
+  w.setAttribute('aria-label', 'On the pile: '+tpCardName(tpTop()));
+}
+
+/* ---------- playing ---------- */
+const TP_SCALE=[0,2,4,7,9];
+function tpChime(k){
+  const n=Math.min(k,18)-1, semi=TP_SCALE[n%5]+12*Math.floor(n/5), f=392*Math.pow(2, semi/12);
+  tone(f,0.16,'triangle',0.09); tone(f*2,0.24,'sine',0.035,0.03);
+}
+function tpSnap(){ T.hist.push({m:T.m, si:T.si, wl:T.waste.length, st:T.streak, b:T.best, sc:T.score, pk:T.peaks}); if(T.hist.length>80) T.hist.shift() }
+// a: where the card starts, wr: the pile (both read before anything on the page changes, so the flight costs no extra layout).
+function tpFlyTo(a, wr, c, flip){
+  if(!a || !wr || reduceMotion() || document.hidden) return;
+  const pw=(tpGeo&&tpGeo.pw)||50;
+  const tx=wr.left+pw*.44, ty=wr.top, sc=pw/a.width;
+  const f=document.createElement('div'); f.innerHTML=tpCardHTML(c, 'tpFly'); const el=f.firstChild;
+  el.style.setProperty('--w', a.width+'px'); el.style.transformOrigin='0 0'; document.body.appendChild(el);
+  tpPend.add(c); tpRenderPile();
+  const dx=tx-a.left, dy=ty-a.top, rot=(Math.random()-.5)*14;
+  const an=el.animate([{transform:`translate(${a.left}px,${a.top}px) scale(1)`},{transform:`translate(${a.left+dx*.55}px,${a.top+dy*.55-28}px) rotate(${rot}deg) scale(${(1+sc)/2*1.08})`, offset:.55},{transform:`translate(${tx}px,${ty}px) scale(${sc})`}],
+    {duration:flip?330:280, easing:'cubic-bezier(.3,.6,.3,1)'});
+  if(flip) el.querySelector('.cIn').animate([{transform:'rotateY(180deg)'},{transform:'rotateY(0deg)'}], {duration:300, easing:'ease-out'});
+  const done=()=>{ el.remove(); tpPend.delete(c); if(T) tpRenderPile() };
+  an.onfinish=done; an.oncancel=done; el._an=an;
+}
+function tpCancelFlights(){ document.querySelectorAll('.tpFly').forEach(e=>{ try{ e._an && e._an.cancel() }catch(x){} e.remove() }); tpPend.clear() }
+function tpTap(i){
+  if(!T || T.won || !tpUp || document.querySelector('.overlay.open')) return;
+  const el=$(`#tpBoard .tpc[data-i="${i}"]`);
+  if(!tpFree(i,T.m)){ if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake') } sfx.bad(); return }
+  const c=T.tab[i];
+  if(!tpNext(c, tpTop())){
+    if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake') } sfx.bad();
+    stats.tpMiss=(stats.tpMiss||0)+1; if(stats.tpMiss<=3) toast(`Pick a card one higher or lower than the ${TP_RANKS[tpTop()%13]}`, 2200, true);
+    return }
+  hapTick(); buzz(8);
+  const r=el ? el.getBoundingClientRect() : null, wr=$('#tpWaste').getBoundingClientRect();   // reads first, then writes
+  tpHintClear(); tpSnap(); T.m|=1<<i; T.waste.push(c); T.streak++; T.best=Math.max(T.best, T.streak); T.moves++;
+  const pts=tpCardStars(T.streak); T.score+=pts;
+  tpFlyTo(r, wr, c, false);
+  if(el) el.classList.add('gone');
+  tpChime(T.streak);
+  if(r) floatText('+'+pts, {left:r.left, top:r.top});
+  const sk=$('#tpStreak'); if(!reduceMotion()) sk.animate([{translate:'0 0'},{translate:'0 -6px'},{translate:'0 0'}], {duration:260, easing:'ease-out'});
+  if(i<3){ T.peaks|=1<<i; T.score+=TP_PEAK; tpPeakFx(i, r) }
+  else if(PRAISE[T.streak]) tpPraise(PRAISE[T.streak].replace('Mahjong','Solitaire'));
+  if(tpLeft()>0 && tpLeft()<=6 && !T.w6){ if(wadReact('last6')) T.w6=1 }
+  tpSave(); tpRender();
+  if(T.m===TP_ALL){ tpWinNow(); return }
+  tpCheckStuck();
+}
+// The shared praise, one at a time (quick taps would stack them).
+function tpPraise(t){ document.querySelectorAll('.praise').forEach(e=>e.remove()); praise(t) }
+function tpPeakFx(i, r){
+  const all=T.peaks===7;
+  if(r && !reduceMotion()){ for(let k=0;k<14;k++){ const s=document.createElement('i'); s.className='tpSpark'; const a=Math.random()*Math.PI*2, d=40+Math.random()*60;
+    s.style.left=(r.left+r.width/2)+'px'; s.style.top=(r.top+r.height/2)+'px'; s.style.setProperty('--dx', (Math.cos(a)*d).toFixed(0)+'px'); s.style.setProperty('--dy', (Math.sin(a)*d-20).toFixed(0)+'px');
+    document.body.appendChild(s); setTimeout(()=>s.remove(), 950) } }
+  const sum=$('#tpMtn').querySelectorAll('.tpSum')[[0,1,2][i]]; if(sum){ sum.classList.remove('lit'); void sum.offsetWidth; sum.classList.add('lit','done') }
+  [659,784,988].forEach((f,k)=>tone(f,0.22,'sine',0.08,0.08+k*0.09));
+  if(r) setTimeout(()=>floatText(`+${TP_PEAK} peak!`, {left:r.left-10, top:r.top-26}), 200);
+  if(!all) tpPraise(pick(['Peak cleared! ⛰️','Summit! 🏔️','What a view!','Peak bagged!']));
+  stats.tp=tpStats(); stats.tp.peaks++;
+}
+function tpDraw(){
+  if(!T || T.won || !tpUp || document.querySelector('.overlay.open')) return;
+  if(T.si>=T.stock.length){ toast('The deck is empty', 1400, true); tpCheckStuck(); return }
+  hapTick();
+  const sb=$('#tpStock'), from=(sb.querySelector('.tpc:last-of-type')||sb).getBoundingClientRect(), wr=$('#tpWaste').getBoundingClientRect(), lost=T.streak;
+  tpHintClear(); tpSnap(); const c=T.stock[T.si++]; T.waste.push(c); T.streak=0; T.draws++;
+  tpFlyTo(from, wr, c, true);
+  tone(330,0.05,'triangle',0.06); tone(262,0.09,'sine',0.05,0.04);
+  if(lost>=5) toast(`Streak of ${lost}! Nice run`, 1400, true);
+  tpSave(); tpRender(); tpCheckStuck();
+}
+function tpRestore(s){ T.m=s.m; T.si=s.si; T.waste.length=s.wl; T.streak=s.st; T.best=s.b; T.score=s.sc; T.peaks=s.pk }
+function tpUndo(){
+  if(!T || T.won || !tpUp) return;
+  if(!T.hist.length){ toast('Nothing to undo yet', 1200, true); return }
+  hapTick(); tpCancelFlights(); tpHintClear();
+  tpRestore(T.hist.pop()); T.undos++;
+  $('#tpMtn').querySelectorAll('.tpSum').forEach((e,k)=>{ if(!(T.peaks>>k&1)) e.classList.remove('lit','done') });
+  tone(520,0.06,'triangle',0.06); wadReact('undo');
+  tpSave(); tpRender();
+}
+// Hint: the next move of a real winning line from here (or the deck). If no line exists, she's offered a way back.
+function tpHint(){
+  if(!T || T.won || !tpUp) return;
+  hapTick(); T.hints++; tpHintClear();
+  const s=tpSolve(T.tab, T.stock, T.m, T.si, tpTop(), 30000);
+  let mv=null;
+  if(s.ok) mv=s.line[0];
+  else if(!s.capped){ tpStuckCard(true); return }
+  else { const ms=tpMoves(); mv = ms.length ? ms[0] : T.si<T.stock.length ? -1 : null }
+  if(mv==null){ tpStuckCard(false); return }
+  tpHint.on=mv;
+  if(mv===-1){ $('#tpStock').classList.add('hint'); toast('Tap the deck for a new card', 1500, true) }
+  else { const el=$(`#tpBoard .tpc[data-i="${mv}"]`); if(el) el.classList.add('hint') }
+  tone(880,0.08,'sine',0.07); tpSave();
+}
+tpHint.on=null;
+function tpHintClear(){ tpHint.on=null; document.querySelectorAll('#tp .hint').forEach(e=>e.classList.remove('hint')) }
+function tpCheckStuck(){
+  if(!T || T.won || T.m===TP_ALL) return;
+  if(tpMoves().length || T.si<T.stock.length) return;
+  clearTimeout(tpBusyT); tpBusyT=setTimeout(()=>{ if(T && !T.won && !tpMoves().length && T.si>=T.stock.length && tpUp) tpStuckCard(false) }, 700);
+}
+function tpStuckCard(early){
+  $('#tpStuckT').textContent = early ? 'A dead end ahead' : 'Out of moves';
+  $('#tpStuckSay').textContent = early ? "This path can't clear all three peaks anymore. Let's back up to where a win is still possible." : 'The deck is empty and no card fits. Every deal can be won, so let\'s back up a little.';
+  const w=pengWear(); $('#tpStuckPeng').innerHTML=pengSVG(w, ' happy'+pengCls(), {hat: w.hat ? null : (itemById('beanie')||{}).svg});
+  if(!early && !T.stuckLogged){ T.stuckLogged=true; const tp=tpStats(); tp.stuck++;
+    stats.lossLog=(stats.lossLog||[]).concat([Object.assign(tpFunCtx(), {lost:1, stuck:1})]).slice(-3000); saveStats(); setTimeout(funSync, 1500); tpSave() }
+  open('#tpStuck');
+}
+// Back up: undo until a winning line exists again (proven by the solver), as one gentle step.
+function tpRewind(){
+  closeAll(); if(!T) return; tpCancelFlights(); tpHintClear();
+  let n=0;
+  while(T.hist.length){ tpRestore(T.hist.pop()); n++; T.undos++; const s=tpSolve(T.tab, T.stock, T.m, T.si, tpTop(), 30000); if(s.ok || s.capped) break }
+  $('#tpMtn').querySelectorAll('.tpSum').forEach((e,k)=>{ if(!(T.peaks>>k&1)) e.classList.remove('lit','done') });
+  tpSave(); tpRender();
+  toast(n ? `Backed up ${n} move${n===1?'':'s'}. You can win from here! 🌲` : 'You can win from here! 🌲', 2400);
+}
+// The fun/win/stuck row for Lukas's form: same columns as Mahjong's, with the game named (g:'tp').
+function tpFunCtx(){ const left=T.stock.length-T.si;
+  return {ts:Date.now(), p:settings.player||'Beth', d:today(), g:'tp', l:T.n, dl:0, t:T.feel, b:'TriPeaks', k:`best streak ${T.best}, ${left} left in deck`, s:Math.round(T.elapsed||0), h:(T.hints||0)+(T.undos||0), v:APP_VERSION} }
+function tpRecord(prev){
+  const tp=tpStats(), wins=stats.tpWins;
+  if(wins===1) return '🌱 Your first TriPeaks win! Now you have a record to beat.';
+  if(T.best>prev.best && T.best>=5) return `🔥 Your longest streak ever: ${T.best} cards!`;
+  if(prev.fastest && T.elapsed<prev.fastest) return `🏆 Your fastest TriPeaks win! (old best ${fmt(prev.fastest)})`;
+  if(T.feel===2 && tp.summit===1) return '🏔️ Your first Summit deal!';
+  return `✅ TriPeaks win #${num(wins)}. Keep it going!`;
+}
+// The win: paid right away (and saved) so a reload can never pay twice; the card follows once the last card lands.
+function tpWinNow(){
+  T.won=true; clearTimeout(tpBusyT);
+  const tp=tpStats(), prev={best:tp.best, fastest:tp.fastest}, left=T.stock.length-T.si, f=TP_FEEL[T.feel]||TP_FEEL[0];
+  const bonus=TP_CLEAR+left*TP_LEFT, earned=Math.round((T.score+bonus)*f.mult);
+  if(T.paid) return;
+  T.paid=true; T.earned=earned; tpSave();
+  stats.stars+=earned; stats.tpWins=(stats.tpWins||0)+1;
+  tp.best=Math.max(tp.best, T.best); if(!tp.fastest || T.elapsed<tp.fastest) tp.fastest=T.elapsed; if(T.feel===2) tp.summit++;
+  const hr=now().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
+  playDay();
+  funReset(Object.assign(tpFunCtx(), {st:earned}));
+  const mine=tpRecord(prev);
+  const extra=winExtras({game:'tp', earned, perfect:false, noHelp:!T.undos && !T.hints, tiles:0, tier:0, daily:false, elapsed:T.elapsed, combo:T.best, level:T.n, wander:f.wander});
+  const fromWaddles=adopted() && Math.random()<.2, note=fromWaddles ? waddlesNote(T.n) : nextNote(T.n, 'tp');
+  saveStats(true); settings.lastGame='tp'; saveSettings();
+  tpWinInfo={earned, left, bonus, f, mine, extra, note, fromWaddles, n:T.n, elapsed:T.elapsed, best:T.best};
+  sfx.win(); buzz([30,60,30]);
+  setTimeout(()=>{ tpPraise(pick(['All three peaks! 🏔️','Peaks cleared!','Mountain queen! 👑'])); confetti() }, 300);
+  setTimeout(tpWinCard, 1250);
+}
+function tpWinCard(){
+  const I=tpWinInfo; if(!I) return;
+  winSkin('tp');
+  $('#winTitle').textContent = I.f===TP_FEEL[2] ? pick(['Summit reached!','Top of the world!','Humphreys who? 🏔️']) : Math.random()<.6 ? pick(PRAISE_TITLES) : pick(WIN_TITLES);
+  const bare=t=>String(t).toLowerCase().replace(/[^a-z ]/g,'').trim();   // never say the note twice
+  $('#winPraise').textContent=pick(PRAISE_LINES.filter(l=>bare(l)!==bare(I.note)));
+  $('#mine').textContent=I.mine;
+  $('#stTime').textContent=fmt(I.elapsed); $('#stStars').textContent='+'+num(I.earned); $('#stCombo').textContent=I.best;
+  const chips=[];
+  if(I.f.mult>1) chips.push(`${I.f.icon} ${I.f.name} ×${I.f.mult} stars`);
+  if(I.left) chips.push(`🃏 ${I.left} card${I.left===1?'':'s'} left in the deck +${num(Math.round(I.left*TP_LEFT*I.f.mult))}`);
+  chips.push(...I.extra);
+  const ask = !adopted() ? (stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Tap Waddles' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`)
+    : (c=>c?`🐧 You can buy the ${c.name} for ${P().name}!`:'')(affordableItem());
+  $('#winChips').innerHTML=winChipsHTML(chips, ask);
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy f-love')}</span>`:'')+(I.fromWaddles ? `“${I.note}”<small>Love, ${P().name} 🐧</small>` : `“${I.note}”<div class="lFoot">${reactsHTML()}<small>Love, Lukas</small></div>`);
+  noteReact=null; noteText=I.fromWaddles ? '' : I.note;
+  $('#winMsg').textContent=''; $('#winMsg').style.display='none';
+  const spicy=SPICY.test($('#winTitle').textContent+' '+$('#winPraise').textContent+' '+(I.fromWaddles?'':I.note));
+  $('#nextBtn').textContent = spicy ? 'Yes Sir' : `Deal ${num(tpStats().deal+1)}`;
+  winNext=()=>showNotices(()=>{ if(tpUp) tpNewDeal(); });
+  tpWinInfo=null;
+  playWinEntrance(I.earned); open('#win');
+}
+// The shared win card wears the cabin look for TriPeaks and its own look for Mahjong.
+function winSkin(g){
+  const tp=g==='tp', w=$('#win'); w.classList.toggle('tpWin', tp);
+  $('#stComboL').textContent = tp ? 'Best Streak' : 'Best Combo';
+  $('#funAsk .q').textContent = tp ? 'Was this deal fun?' : 'Was this level fun?';
+}
+function tpNewDeal(n){
+  closeAll(); tpCancelFlights(); tpHintClear(); clearTimeout(tpBusyT);
+  const tp=tpStats(); n = n || tp.deal+1;
+  const d = tpNextDeal && tpNextDeal.n===n ? tpNextDeal : tpDeal(n); tpNextDeal=null;
+  tp.deal=Math.max(tp.deal, n); tp.played++; saveStats();
+  T=tpFresh(d); tpSave();
+  $('#tpMtn').querySelectorAll('.tpSum').forEach(e=>e.classList.remove('lit','done'));
+  tpLayout(); tpBuild(true);
+  tone(392,0.06,'triangle',0.05); tone(523,0.08,'triangle',0.05,0.12);
+  setTimeout(()=>{ if(T && T.n===n && !tpNextDeal) tpNextDeal=tpDeal(n+1) }, 5000);   // the next one, ready before she gets there
+}
+function tpAgain(){ if(!T) return; const n=T.n; closeAll(); tpCancelFlights(); tpHintClear();
+  const d={n, feel:T.feel, tab:T.tab, stock:T.stock}; T=tpFresh(d); tpSave();
+  $('#tpMtn').querySelectorAll('.tpSum').forEach(e=>e.classList.remove('lit','done')); tpLayout(); tpBuild(true) }
+function tpShow(){
+  tpScene(); hideHome(); closeAll();
+  tpUp=true; document.body.classList.add('tpOn'); settings.lastGame='tp'; saveSettings();
+  if(!T){ const s=store.get('mfb.tp', null); if(s && s.v===1 && Array.isArray(s.tab) && s.tab.length===28 && !s.won) T=s }
+  if(!T || T.won){ tpNewDeal() } else { tpLayout(); tpBuild(false) }
+  stir();
+  const tp=tpStats();
+  if(!tp.hi){ tp.hi=1; saveStats(); setTimeout(()=>{ if(tpUp && !document.querySelector('.overlay.open')) tpHowOpen() }, 650) }
+  else if(tpMid()) toast(`Welcome back! Deal ${num(T.n)}`, 1800);
+}
+function tpHide(){ if(!tpUp) return; tpUp=false; tpCancelFlights(); tpHintClear(); document.body.classList.remove('tpOn'); tpSave() }
+function tpHowOpen(){ $('#tpHowCards').innerHTML=[5,6,7].map((r,k)=>tpCardHTML(r+13*[1,0,2][k])).join(''); open('#tpHow') }
+// Taps: one handler per control, all synchronous (so the iPhone haptic tick works).
+$('#tpBoard').addEventListener('click', e=>{ const c=e.target.closest('.tpc[data-i]'); if(c) tpTap(+c.dataset.i) });
+$('#tpStock').addEventListener('click', tpDraw);
+$('#tpWaste').addEventListener('click', ()=>{ if(!T) return; const ms=tpMoves(); if(!ms.length && T.si<T.stock.length) toast('Tap the deck for a new card', 1300, true) });
+$('#tpUndo').addEventListener('click', tpUndo);
+$('#tpHint').addEventListener('click', tpHint);
+$('#tpPengB').addEventListener('click', ()=>{ tone(880,0.05,'triangle',0.06); openCloset() });
+$('#tpHome').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); tpHide(); showHome() });
+$('#tpMenuB').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); open('#tpMenu') });
+let tpNewArm=0;
+$('#tpNewB').addEventListener('click', ()=>{
+  if(tpMid() && Date.now()-tpNewArm>2500){ tpNewArm=Date.now(); $('#tpNewB').textContent='Tap again for a new deal'; setTimeout(()=>{ $('#tpNewB').textContent='🃏 New deal' }, 2500); return }
+  $('#tpNewB').textContent='🃏 New deal'; tpNewArm=0; tpNewDeal() });
+$('#tpAgainB').addEventListener('click', tpAgain);
+$('#tpHowB').addEventListener('click', tpHowOpen);
+$('#tpOptB').addEventListener('click', ()=>{ buildOptions(); open('#options') });
+$('#tpHubB').addEventListener('click', ()=>{ closeAll(); tpHide(); showHome() });
+$('#tpRewindB').addEventListener('click', tpRewind);
+$('#tpStuckAgain').addEventListener('click', tpAgain);
+$('#tpStuckNew').addEventListener('click', ()=>tpNewDeal());
+// The clock runs only while she's playing a deal she has started.
+setInterval(()=>{
+  if(!tpUp || !T || T.won || !(T.moves||T.draws) || document.hidden || document.querySelector('.overlay.open')) return;
+  T.elapsed++; if(T.elapsed%5===0) tpSave();
+}, 1000);
+window.addEventListener('resize', ()=>{ if(!tpUp || !T) return; clearTimeout(tpLayout._t); tpLayout._t=setTimeout(()=>{ tpLayout(); tpBuild(false) }, 120) });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) tpSave() });
+
+/* ---------- the hub: a card per game, the one she played last first ---------- */
+function hubFill(){
+  const last=settings.lastGame==='tp' ? 'tp' : 'mj', tp=stats.tp||{}, tw=stats.tpWins||0;
+  $('#hmGo').classList.toggle('fav', last==='mj'); $('#hmTp').classList.toggle('fav', last==='tp');
+  $('#hmMjP').textContent=`${num(stats.wins||0)} win${stats.wins===1?'':'s'}`;
+  const sv=T || store.get('mfb.tp', null), cur = sv && !sv.won ? sv.n : (tp.deal||0)+1;
+  $('#hmTpLevel').textContent=`Deal ${num(cur)}`;
+  $('#hmTpP').textContent = tw ? `${num(tw)} win${tw===1?'':'s'}, best streak ${tp.best||0}` : 'Solitaire in the pines';
+}
+$('#hmTp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); tpShow() });
 
 /* ---------- start ---------- */
 $('#tileDefs').innerHTML=TILE_DEFS+PENG_DEFS;
