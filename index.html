@@ -1436,6 +1436,7 @@ body.tpOn #options .mjOnly{display:none}
   <p>No card fits? Tap the deck to turn over a new one. That ends your <b>streak</b>.</p>
   <p><b>⭐ Stars:</b> every card in a streak is worth more than the one before, so long streaks pay the most. You also get stars for each peak you clear and for every card still in the deck when you win.</p>
   <p><b>↩️ Undo and 💡 Hint are free here.</b> Take back as many moves as you like. Hint always points the way to a win (it may say to tap the deck).</p>
+  <p><b>🌲 Every deal has a clean path:</b> a way to clear all 28 cards without ever touching the deck. Find it (with a little thinking or a little luck) for a <b>Clean sweep</b> bonus. Touched the deck? Undo takes you back.</p>
   <p>Every deal can be won. Some are an easy trail, some are a ridge walk, and a few need a little planning to reach the summit.</p>
   <p class="love">Made with love for Beth</p>
 </div></div>
@@ -1614,7 +1615,7 @@ body.tpOn #options .mjOnly{display:none}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.22.79';
+const APP_VERSION = '2026.12.22.80';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1808,6 +1809,7 @@ const TROPHIES = [
   {id:'tp1',      icon:'🃏', name:'First Peaks',      desc:'Win a TriPeaks deal',                       goal:s=>[s.tpWins||0,1]},
   {id:'tp25',     icon:'🌲', name:'Cabin Regular',    desc:'Win 25 TriPeaks deals',                     goal:s=>[s.tpWins||0,25]},
   {id:'tpStreak', icon:'🔥', name:'Hot Streak',       desc:'Play 12 cards in a row in TriPeaks',        goal:s=>[(s.tp&&s.tp.best)||0,12]},
+  {id:'tpSweep',  icon:'🌲', name:'Trailblazer',      desc:'Clear a TriPeaks deal without touching the deck', goal:s=>[(s.tp&&s.tp.sweeps)||0,1]},
   {id:'tpSummit', icon:'🏔️', name:'Summit Seeker',    desc:'Win a Summit deal in TriPeaks',             goal:s=>[(s.tp&&s.tp.summit)||0,1]},
   {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
 ];
@@ -6162,24 +6164,58 @@ function tpPlayout(tab, stock, rnd){
     else if(si<stock.length) top=stock[si++]; else return false;
   }
 }
-// Deals are seeded by their number (Deal 12 is the same everywhere), proven winnable by tpSolve, and sorted into a feel by
+// Deals are seeded by their number (Deal 12 is the same everywhere), built around a clean path (tpCleanDeal), and sorted into a feel by
 // how often the relaxed player wins 40 tries: Easy Trail (45%+), Ridge Walk (12 to 45%), Summit (under 12%: needs planning).
 const TP_FEEL=[{name:'Easy Trail', icon:'🌲', mult:1, wander:1}, {name:'Ridge Walk', icon:'⛰️', mult:1.25, wander:2}, {name:'Summit', icon:'🏔️', mult:1.6, wander:3}];
 const TP_EASE=[.45, .12];
 const tpFeelOf = ease => ease>=TP_EASE[0] ? 0 : ease>=TP_EASE[1] ? 1 : 2;
 // About half easy, a third ridge, a sixth summit; the first three are always easy.
 const tpFeelFor = n => { const r=hashStr('tpfeel-'+n)%20; return n<=3 ? 0 : r<10 ? 0 : r<17 ? 1 : 2 };
+// A clean path: every deal is built around one way to clear all 28 cards without ever touching the deck (a 28-card streak).
+// tpCleanDeal picks a removal order the covers allow (bottom row first, a card only once both cards on it are gone) and a
+// walk of ranks one up or one down from the pile card (Kings and Aces connect, at most 4 of a rank), then lays those cards
+// in that order. The other 23 cards are the deck, so if she leaves the path the deal still plays like any other.
+function tpCleanDeal(rnd){
+  for(let tries=0; tries<200; tries++){
+    const order=[]; let m=0;
+    for(let k=0;k<TP_N;k++){ const ok=[]; for(let i=0;i<TP_N;i++) if(tpFree(i,m)) ok.push(i); const i=ok[Math.floor(rnd()*ok.length)]; order.push(i); m|=1<<i }
+    const cnt=Array(13).fill(0), r0=Math.floor(rnd()*13), ranks=[]; cnt[r0]=1;
+    let r=r0, dir=rnd()<.5?1:-1, ok=true;
+    for(let k=0;k<TP_N;k++){
+      if(rnd()<.38) dir=-dir;   // runs of a few cards, then a turn
+      let nr=(r+dir+13)%13; if(cnt[nr]>=4){ dir=-dir; nr=(r+dir+13)%13 }
+      if(cnt[nr]>=4){ ok=false; break }
+      cnt[nr]++; ranks.push(nr); r=nr;
+    }
+    if(!ok) continue;
+    const suits=Array.from({length:13},()=>{ const a=[0,1,2,3]; for(let i=3;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a });
+    const take=rk=>rk+13*suits[rk].pop();
+    const waste=take(r0), tab=Array(TP_N);
+    order.forEach((i,k)=>{ tab[i]=take(ranks[k]) });
+    const used=new Set([waste, ...tab]), rest=[...Array(52).keys()].filter(c=>!used.has(c));
+    for(let i=rest.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [rest[i],rest[j]]=[rest[j],rest[i]] }
+    return {tab, stock:[waste, ...rest], path:order};
+  }
+  return null;
+}
+// How often a relaxed player who never touches the deck still clears it all (plays any fitting card at random).
+function tpCleanPlayout(tab, top, rnd){
+  let m=0;
+  for(;;){ if(m===TP_ALL) return true;
+    const ok=[]; for(let i=0;i<TP_N;i++) if(tpFree(i,m) && tpNext(tab[i],top)) ok.push(i);
+    if(!ok.length) return false; const i=ok[Math.floor(rnd()*ok.length)]; m|=1<<i; top=tab[i] }
+}
+// The clean path from here, if one is still open (no draws allowed). Cheap: only tableau moves.
+const tpCleanFrom = () => T && !T.draws ? tpSolve(T.tab, T.stock.slice(0, T.si), T.m, T.si, tpTop(), 20000) : {ok:false};
 function tpDeal(n, want){
   if(want==null) want=tpFeelFor(n);
   let best=null;
   for(let a=0;a<60;a++){
-    const rnd=mulberry32(hashStr(`tpdeal-${n}-${a}`)), d=[...Array(52).keys()];
-    for(let i=51;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [d[i],d[j]]=[d[j],d[i]] }
-    const tab=d.slice(0,28), stock=d.slice(28);
-    const s=tpSolve(tab, stock, 0, 1, stock[0], 30000);
-    if(!s.ok) continue;   // unwinnable, or too knotty to prove quickly: skip it
+    const rnd=mulberry32(hashStr(`tpclean-${n}-${a}`)), c=tpCleanDeal(rnd); if(!c) continue;
+    const {tab, stock}=c;
     let w=0; const pr=mulberry32(hashStr(`tpplay-${n}-${a}`)); for(let k=0;k<40;k++) if(tpPlayout(tab, stock, pr)) w++;
-    const deal={n, a, tab, stock, ease:w/40, feel:tpFeelOf(w/40)};
+    let cw=0; for(let k=0;k<40;k++) if(tpCleanPlayout(tab, stock[0], pr)) cw++;
+    const deal={n, a, tab, stock, ease:w/40, clean:cw/40, feel:tpFeelOf(w/40)};
     if(deal.feel===want) return deal;
     if(!best || Math.abs(deal.feel-want)<Math.abs(best.feel-want)) best=deal;
   }
@@ -6189,10 +6225,10 @@ function tpDeal(n, want){
 /* Stars: card k of a streak pays 5k (up to 100), each peak 100, the win 200 plus 25 per card left in the deck,
    all times the deal's feel (x1, x1.25, x1.6). Stars build up in T.score (part of every undo snapshot, so Undo takes back
    what a move earned) and are paid once, at the win (T.paid). */
-const TP_PEAK=100, TP_CLEAR=200, TP_LEFT=25;
+const TP_PEAK=100, TP_CLEAR=200, TP_LEFT=25, TP_SWEEP=500;   // TP_SWEEP: a clean sweep (won without touching the deck)
 const tpCardStars = k => Math.min(100, 5*k);
 const TP_RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const tpStats = () => stats.tp=Object.assign({deal:0, played:0, best:0, fastest:0, summit:0, peaks:0, stuck:0}, stats.tp||{});
+const tpStats = () => stats.tp=Object.assign({deal:0, played:0, best:0, fastest:0, summit:0, peaks:0, stuck:0, sweeps:0, cleanHi:0}, stats.tp||{});
 let T=null, tpUp=false, tpHist=null, tpNextDeal=null, tpWinInfo=null, tpBusyT=0;
 const tpPend=new Set();   // cards on their way to the pile (drawn as they land)
 const tpSave = () => { if(T && !statsHold) store.set('mfb.tp', T) };
@@ -6436,7 +6472,8 @@ function tpDraw(){
   tpHintClear(); tpSnap(); const c=T.stock[T.si++]; T.waste.push(c); T.streak=0; T.draws++;
   tpFlyTo(from, wr, c, true);
   tone(330,0.05,'triangle',0.06); tone(262,0.09,'sine',0.05,0.04);
-  if(lost>=5) toast(`Streak of ${lost}! Nice run`, 1400, true);
+  if(T.draws===1 && tpStats().cleanHi<3){ stats.tp.cleanHi++; toast('Deck touched, so no clean sweep this try. Undo brings it back!', 2600, true) }
+  else if(lost>=5) toast(`Streak of ${lost}! Nice run`, 1400, true);
   tpSave(); tpRender(); tpCheckStuck();
 }
 function tpRestore(s){ T.m=s.m; T.si=s.si; T.waste.length=s.wl; T.streak=s.st; T.best=s.b; T.score=s.sc; T.peaks=s.pk }
@@ -6453,7 +6490,7 @@ function tpUndo(){
 function tpHint(){
   if(!T || T.won || !tpUp) return;
   hapTick(); T.hints++; tpHintClear();
-  const s=tpSolve(T.tab, T.stock, T.m, T.si, tpTop(), 30000);
+  const c=tpCleanFrom(), s = c.ok ? c : tpSolve(T.tab, T.stock, T.m, T.si, tpTop(), 30000);   // the clean path first, while it's open
   let mv=null;
   if(s.ok) mv=s.line[0];
   else if(!s.capped){ tpStuckCard(true); return }
@@ -6490,10 +6527,11 @@ function tpRewind(){
 }
 // The fun/win/stuck row for Lukas's form: same columns as Mahjong's, with the game named (g:'tp').
 function tpFunCtx(){ const left=T.stock.length-T.si;
-  return {ts:Date.now(), p:settings.player||'Beth', d:today(), g:'tp', l:T.n, dl:0, t:T.feel, b:'TriPeaks', k:`best streak ${T.best}, ${left} left in deck`, s:Math.round(T.elapsed||0), h:(T.hints||0)+(T.undos||0), v:APP_VERSION} }
+  return {ts:Date.now(), p:settings.player||'Beth', d:today(), g:'tp', l:T.n, dl:0, t:T.feel, b:'TriPeaks', k:`best streak ${T.best}, ${left} left in deck${T.draws?'':', clean sweep'}`, s:Math.round(T.elapsed||0), h:(T.hints||0)+(T.undos||0), v:APP_VERSION} }
 function tpRecord(prev){
   const tp=tpStats(), wins=stats.tpWins;
   if(wins===1) return '🌱 Your first TriPeaks win! Now you have a record to beat.';
+  if(!T.draws && tpStats().sweeps===1) return '🌲 Your first clean sweep! All 28 cards without touching the deck.';
   if(T.best>prev.best && T.best>=5) return `🔥 Your longest streak ever: ${T.best} cards!`;
   if(prev.fastest && T.elapsed<prev.fastest) return `🏆 Your fastest TriPeaks win! (old best ${fmt(prev.fastest)})`;
   if(T.feel===2 && tp.summit===1) return '🏔️ Your first Summit deal!';
@@ -6503,11 +6541,11 @@ function tpRecord(prev){
 function tpWinNow(){
   T.won=true; clearTimeout(tpBusyT);
   const tp=tpStats(), prev={best:tp.best, fastest:tp.fastest}, left=T.stock.length-T.si, f=TP_FEEL[T.feel]||TP_FEEL[0];
-  const bonus=TP_CLEAR+left*TP_LEFT, earned=Math.round((T.score+bonus)*f.mult);
+  const sweep=!T.draws, bonus=TP_CLEAR+left*TP_LEFT+(sweep?TP_SWEEP:0), earned=Math.round((T.score+bonus)*f.mult);
   if(T.paid) return;
   T.paid=true; T.earned=earned; tpSave();
   stats.stars+=earned; stats.tpWins=(stats.tpWins||0)+1;
-  tp.best=Math.max(tp.best, T.best); if(!tp.fastest || T.elapsed<tp.fastest) tp.fastest=T.elapsed; if(T.feel===2) tp.summit++;
+  tp.best=Math.max(tp.best, T.best); if(!tp.fastest || T.elapsed<tp.fastest) tp.fastest=T.elapsed; if(T.feel===2) tp.summit++; if(sweep) tp.sweeps++;
   const hr=now().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
   playDay();
   funReset(Object.assign(tpFunCtx(), {st:earned}));
@@ -6515,9 +6553,9 @@ function tpWinNow(){
   const extra=winExtras({game:'tp', earned, perfect:false, noHelp:!T.undos && !T.hints, tiles:0, tier:0, daily:false, elapsed:T.elapsed, combo:T.best, level:T.n, wander:f.wander});
   const fromWaddles=adopted() && Math.random()<.2, note=fromWaddles ? waddlesNote(T.n) : nextNote(T.n, 'tp');
   saveStats(true); settings.lastGame='tp'; saveSettings();
-  tpWinInfo={earned, left, bonus, f, mine, extra, note, fromWaddles, n:T.n, elapsed:T.elapsed, best:T.best};
+  tpWinInfo={earned, left, bonus, f, mine, extra, note, fromWaddles, n:T.n, elapsed:T.elapsed, best:T.best, sweep};
   sfx.win(); buzz([30,60,30]);
-  setTimeout(()=>{ tpPraise(pick(['All three peaks! 🏔️','Peaks cleared!','Mountain queen! 👑'])); confetti() }, 300);
+  setTimeout(()=>{ tpPraise(sweep ? pick(['Clean sweep! 🌲','Never touched the deck!','All 28 in a row! 🔥']) : pick(['All three peaks! 🏔️','Peaks cleared!','Mountain queen! 👑'])); confetti() }, 300);
   setTimeout(tpWinCard, 1250);
 }
 function tpWinCard(){
@@ -6530,6 +6568,7 @@ function tpWinCard(){
   $('#stTime').textContent=fmt(I.elapsed); $('#stStars').textContent='+'+num(I.earned); $('#stCombo').textContent=I.best;
   const chips=[];
   if(I.f.mult>1) chips.push(`${I.f.icon} ${I.f.name} ×${I.f.mult} stars`);
+  if(I.sweep) chips.push(`🌲 Clean sweep! You never touched the deck +${num(Math.round(TP_SWEEP*I.f.mult))}`);
   if(I.left) chips.push(`🃏 ${I.left} card${I.left===1?'':'s'} left in the deck +${num(Math.round(I.left*TP_LEFT*I.f.mult))}`);
   chips.push(...I.extra);
   const ask = !adopted() ? (stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Tap Waddles' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`)
@@ -6571,7 +6610,8 @@ function tpShow(){
   if(!T || T.won){ tpNewDeal() } else { tpLayout(); tpBuild(false) }
   stir();
   const tp=tpStats();
-  if(!tp.hi){ tp.hi=1; saveStats(); setTimeout(()=>{ if(tpUp && !document.querySelector('.overlay.open')) tpHowOpen() }, 650) }
+  if(!tp.hi){ tp.hi=1; tp.cleanTold=1; saveStats(); setTimeout(()=>{ if(tpUp && !document.querySelector('.overlay.open')) tpHowOpen() }, 650) }
+  else if(!tp.cleanTold){ tp.cleanTold=1; saveStats(); setTimeout(()=>{ if(tpUp) toast('🌲 New: every deal has a clean path. Clear all 28 without touching the deck for a Clean sweep bonus!', 4200, true) }, 700) }
   else if(tpMid()) toast(`Welcome back! Deal ${num(T.n)}`, 1800);
 }
 function tpHide(){ if(!tpUp) return; tpUp=false; tpCancelFlights(); tpHintClear(); document.body.classList.remove('tpOn'); tpSave() }
