@@ -1348,6 +1348,7 @@ body.tpOn #options .mjOnly{display:none}
 <div id="app">
   <header>
     <div class="hleft">
+      <button class="round sm" id="mjHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
       <button class="round sm" id="trophyBtn" aria-label="Trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg></button>
       <button class="round sm" id="dailyBtn" aria-label="Daily Challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke="none"/></svg><span class="dot" id="dailyDot"></span></button>
     </div>
@@ -1613,7 +1614,7 @@ body.tpOn #options .mjOnly{display:none}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.22.78';
+const APP_VERSION = '2026.12.22.79';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -5425,6 +5426,7 @@ $('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
 $('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
+$('#mjHome').addEventListener('click', ()=>{ closeAll(); showHome() });
 $('#advBtn').addEventListener('click', ()=>openAdventure());
 
 /* ---------- "Was this level fun?" on every win, saved with what kind of level it was ---------- */
