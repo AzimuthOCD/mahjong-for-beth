@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" media="print" onload="this.media='all'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Beth's Games">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -1189,6 +1190,18 @@ body.kaboom #stage,body.kaboom #tray,body.kaboom header{animation:kaboomShake .5
 .hmGame:not(.fav) .t{font-size:23px}
 @media (max-height:700px){.hmPeng{height:min(52vw,190px)}.hmTitle .b{font-size:40px}.hmTitle .a{font-size:32px}.hmGame{min-height:72px}.hmGame.fav{min-height:82px}.hmGame .gArt{height:56px}}
 @media (prefers-reduced-motion: reduce){.hmGame.fav{animation:none}}
+/* three games: a smaller Waddles and slimmer cards so everything fits a small phone */
+#home.three .hmGames{gap:10px}
+@media (max-height:760px) and (orientation:portrait){
+  #home.three .hmPeng{height:min(24vh,150px);width:min(22vh,136px)}#home.three .hmBubble{font-size:15px}#home.three .hmBubble{padding:7px 13px;margin-bottom:4px}#home.three .hmIce{width:min(44vw,180px);height:26px;margin-top:-22px}#home.three .hmName{margin-top:8px;font-size:15px}
+  #home.three .hmTitle{margin-top:6px}#home.three .hmTitle .a{font-size:27px}#home.three .hmTitle .b{font-size:32px}
+  #home.three .hmGames{gap:8px}#home.three .hmGame{min-height:60px;padding:6px 14px 6px 8px;gap:12px}#home.three .hmGame.fav{min-height:66px}
+  #home.three .hmGame .gArt{height:48px;width:80px}#home.three .hmGame .t{font-size:22px}#home.three .hmGame .s{font-size:14.5px}#home.three .hmGame .p{font-size:12.5px}
+  #home.three .hmGame .gGo{width:34px;height:34px}#home.three .hmGame .gArt .tpc{--w:22px;top:12px}
+  #home.three .hmGame.mj .gArt i{top:5px;width:24px;height:33px}#home.three .hmGame.mj .gArt i:nth-child(2){left:28px}#home.three .hmGame.mj .gArt i:nth-child(3){left:47px}
+  #home.three .gpHubTray{transform:scale(.8);transform-origin:0 0;left:7px;top:5px}#home.three .hmGame.gp .gArt svg{width:32px;height:40px}
+  #home.three .hmRow button{width:min(56px,15vw);height:min(56px,15vw);font-size:24px}
+}
 .tcTile.tcCard{background:none;box-shadow:none}
 .tcTile.tcCard .tpc{--w:86px;position:absolute;inset:0}
 
@@ -1340,6 +1353,198 @@ body.idle #tp .tpTw i,body.idle #tp .tpShoot,body.idle #tp .tpFire,body.idle #tp
 }
 #tpStuck .stuckPeng{height:120px;margin:-30px auto 0}#tpStuck .stuckPeng svg{height:120px;width:auto}
 body.tpOn #options .mjOnly{display:none}
+/* ---------- Bloom Grid: picture puzzles in a sunny glass greenhouse ----------
+   Palette: morning glass sky, sage and moss greens, terracotta pots, cream seed-tray paper, blush petals, warm graphite ink.
+   Type: Fraunces (a soft old-style serif, like a seed catalog) for names and clue numbers; Georgia offline.
+   Everything static is painted once; only transform and opacity animate. */
+#gp{--sky:#d6e9ee;--sage:#a9bf9a;--sage2:#8ea883;--moss:#4f7c44;--moss2:#35592f;--terra:#c46a43;--terra2:#a5532f;--paper:#fbf6ea;--kraft:#ecdcbc;--blush:#f1c4c6;--ink:#4a433a;--stake:#e6cfa3;
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  position:fixed;inset:0;z-index:12000;display:none;overflow:hidden;color:var(--ink);background:#e9f0e4}
+body.gpOn #gp{display:block}
+body.gpOn #app,body.gpOn #scenery,body.gpOn #festive{visibility:hidden}
+body.gpOn #pengPop{z-index:13000;bottom:calc(env(safe-area-inset-bottom) + 112px);background:#fffdf5;color:#35592f}
+#gp .gpGlass{position:absolute;inset:0;pointer-events:none}
+#gp .gpGlass svg{display:block;width:100%;height:100%}
+#gp .gpPetals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gpPetal{position:absolute;top:-20px;width:9px;height:12px;border-radius:70% 10% 70% 10%;opacity:0;animation:gpFall 20s linear infinite;will-change:transform}
+@keyframes gpFall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.85}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--rt))}}
+.gpFly{position:absolute;left:-60px;top:22%;width:34px;height:30px;opacity:0;animation:gpFly 31s linear 9s infinite;pointer-events:none}
+.gpFly svg{width:100%;height:100%;animation:gpFlap .28s ease-in-out infinite alternate;transform-origin:50% 55%}
+@keyframes gpFly{0%,72%{opacity:0;transform:translate(0,0)}74%{opacity:1}80%{transform:translate(28vw,-6vh)}86%{transform:translate(55vw,4vh)}92%{opacity:1;transform:translate(85vw,-8vh)}96%,100%{opacity:0;transform:translate(115vw,-2vh)}}
+@keyframes gpFlap{to{transform:scaleX(.45)}}
+#gp .gpUi{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#gp .gpHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 0;position:relative;z-index:3}
+.gpBtn{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;color:var(--moss2,#35592f);flex:0 0 auto;
+  background:radial-gradient(circle at 38% 30%,#fffdf6,#f1e9d6 70%);box-shadow:0 0 0 2px #c46a43,0 3px 0 2px #a5532f,0 6px 10px rgba(60,50,30,.18)}
+.gpBtn svg{width:23px;height:23px}
+.gpBtn:active{transform:translateY(2px)}
+/* the bed's name on a seed-packet label, hung from a little string */
+#gp .gpTitle{position:relative;text-align:center;line-height:1.05;padding:6px 16px 7px;background:linear-gradient(#fffaf0,#f4ead5);border-radius:6px 6px 12px 12px;
+  box-shadow:0 0 0 1.5px #d8c39b,0 4px 8px rgba(60,50,30,.15);transform:rotate(-1.2deg)}
+#gp .gpTitle::before{content:'';position:absolute;left:50%;top:-9px;width:2px;height:9px;background:#b49a70}
+#gp .gpTitle b{display:block;font-family:var(--serif);font-weight:700;font-size:21px;color:var(--moss2);letter-spacing:.1px}
+#gp .gpTitle span{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:#8a7b62}
+#gp .gpInfo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 0;font-size:13.5px;font-weight:800;color:#55624c;position:relative;z-index:3}
+#gp .gpInfo>span{min-width:86px;text-align:center;padding:3px 10px;border-radius:12px;background:rgba(251,246,234,.82)}
+#gp .gpChip{border:none;font:inherit;font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:14px;background:#4f7c44;color:#fbf6ea;cursor:pointer;box-shadow:0 2px 0 #35592f}
+#gpStage{position:relative;flex:1;min-height:0}
+#gpBoard{position:absolute;left:0;top:0}
+/* the grid: a seed-starting tray of little pockets, a thicker rule every 5 */
+#gpGrid{position:absolute;left:var(--rw);top:var(--ch);display:grid;touch-action:none;cursor:pointer;background:var(--paper);border-radius:3px;
+  box-shadow:0 0 0 3px #8a6a45,0 0 0 5px #6a4e30,0 10px 22px rgba(60,45,25,.28)}
+#gpGrid i{position:relative;display:block;width:var(--s);height:var(--s);border-right:1px solid rgba(112,140,96,.38);border-bottom:1px solid rgba(112,140,96,.38);
+  background:radial-gradient(circle at 50% 42%,#fffdf6 0 40%,#f6eedd 100%)}
+#gpGrid i:nth-child(n){box-sizing:border-box}
+#gpGrid i.r5{border-right:2.5px solid #6f8f5e}
+#gpGrid i.b5{border-bottom:2.5px solid #6f8f5e}
+#gpGrid i.gf{background:radial-gradient(circle at 34% 28%,#79a865,#4f7c44 58%,#3c6435);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.12)}
+#gpGrid i.gx,#gpGrid i.gd{background-repeat:no-repeat;background-position:center}
+#gpGrid i.gx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 6.2 L14 13.8 M14 6 L6.2 14' stroke='%237a7264' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"),radial-gradient(circle at 50% 42%,#fffdf6 0 40%,#f6eedd 100%);background-size:58% 58%,100% 100%}
+#gpGrid i.gx.gmx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 6.2 L14 13.8 M14 6 L6.2 14' stroke='%23c46a43' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"),radial-gradient(circle at 50% 50%,#f8e1d3 0 45%,#f3e3d0 100%)}
+#gpGrid i.gd{background-image:radial-gradient(circle,rgba(122,114,100,.45) 0 2px,transparent 2.6px),radial-gradient(circle at 50% 42%,#fffdf6 0 40%,#f6eedd 100%);background-size:100% 100%}
+#gpGrid i.gh::after{content:'';position:absolute;inset:-2px;border-radius:4px;pointer-events:none;box-shadow:0 0 0 3px #f2c14e,0 0 14px 5px rgba(242,193,78,.85);opacity:.6;animation:glowH .9s ease-in-out infinite alternate;z-index:2}
+.gpWilt{position:absolute;left:12%;top:8%;width:76%;height:76%;pointer-events:none;transform-origin:50% 92%;animation:gpWilt .85s ease-in forwards}
+.gpWilt svg{width:100%;height:100%;display:block}
+@keyframes gpWilt{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1)}60%{opacity:1;transform:rotate(38deg) translateY(2px)}100%{opacity:0;transform:rotate(70deg) translateY(4px) scale(.8)}}
+.gpShim{position:absolute;pointer-events:none;overflow:hidden;z-index:4;border-radius:2px}
+.gpShim::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,252,225,0),rgba(255,252,225,.85),rgba(255,252,225,0));opacity:0;animation:gpShimH .75s ease-out forwards}
+.gpShim.v::after{background:linear-gradient(180deg,rgba(255,252,225,0),rgba(255,252,225,.85),rgba(255,252,225,0));animation-name:gpShimV}
+@keyframes gpShimH{0%{opacity:0;transform:translateX(-100%)}30%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+@keyframes gpShimV{0%{opacity:0;transform:translateY(-100%)}30%{opacity:1}100%{opacity:0;transform:translateY(100%)}}
+.gpHintLine{position:absolute;pointer-events:none;z-index:3;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(242,193,78,.9);background:rgba(242,220,140,.14)}
+/* clues: plant markers (wooden stakes) above the columns, seed tags beside the rows */
+#gpCols{position:absolute;left:var(--rw);top:0;height:var(--ch);display:flex;align-items:flex-end;padding-bottom:6px}
+#gpRows{position:absolute;left:0;top:var(--ch);width:var(--rw);display:flex;flex-direction:column}
+.gpMk{width:var(--s);height:100%;display:flex;justify-content:center;transition:opacity .3s}
+.gpMk span{width:calc(var(--s) - 6px);max-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding:5px 0 calc(var(--fs)*.55 + 2px);
+  background:linear-gradient(90deg,#d9bd8c,#ecd8b0 45%,#dcc293);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--fs)*.55),50% 100%,0 calc(100% - var(--fs)*.55));border-radius:3px 3px 0 0}
+.gpTag{height:var(--s);display:flex;align-items:center;justify-content:flex-end;padding-right:4px;transition:opacity .3s}
+.gpTag span{position:relative;display:flex;align-items:center;gap:calc(var(--fs)*.3);height:calc(var(--s) - 6px);max-height:30px;padding:0 6px 0 calc(var(--fs)*.45 + 5px);white-space:nowrap;
+  background:linear-gradient(#fbf3e2,#efe1c3);border-radius:4px 2px 2px 4px;box-shadow:0 0 0 1px #d6c29b}
+.gpTag span::before{content:'';position:absolute;left:3px;top:50%;width:calc(var(--fs)*.28);height:calc(var(--fs)*.28);margin-top:calc(var(--fs)*-.14);border-radius:50%;background:#d3c19c;box-shadow:inset 0 1px 1px rgba(0,0,0,.25)}
+.gpMk b,.gpTag b{font-family:var(--serif);font-weight:700;font-size:var(--fs);line-height:1.02;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.gpMk.done,.gpTag.done{opacity:.42}
+.gpMk.done b,.gpTag.done b{color:#4f7c44}
+.gpMk.r5{border-right:2.5px solid transparent;box-sizing:border-box}
+/* the bloom reveal */
+#gpBloomL{position:absolute;pointer-events:none;z-index:5}
+#gpBloomL i{position:absolute;width:var(--s);height:var(--s);opacity:0;transform:scale(.3);background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.38),rgba(255,255,255,0) 62%),radial-gradient(circle at 70% 78%,rgba(0,0,0,.1),rgba(0,0,0,0) 60%)}
+#gpBloomL .gpPaper{position:absolute;inset:-6px;background:var(--paper);border-radius:8px;opacity:0;box-shadow:0 0 0 1.5px #e2d3b2,0 10px 22px rgba(60,45,25,.2)}
+#gpBloomL .gpWashBg{position:absolute;inset:-26%;border-radius:50%;opacity:0;transform:scale(.6);
+  background:radial-gradient(circle at 40% 40%,rgba(241,196,198,.55),rgba(241,196,198,0) 55%),radial-gradient(circle at 64% 62%,rgba(169,191,154,.6),rgba(169,191,154,0) 58%),radial-gradient(circle at 50% 50%,rgba(255,246,207,.7),rgba(255,246,207,0) 70%)}
+#gpBloomL .gpNameTag{position:absolute;left:50%;bottom:-18px;transform:translate(-50%,12px) rotate(-2deg);opacity:0;white-space:nowrap;padding:6px 16px 7px;border-radius:6px;
+  background:linear-gradient(#fffaf0,#f1e4c8);box-shadow:0 0 0 1.5px #d2b98b,0 6px 14px rgba(60,45,25,.25);font-family:var(--serif);font-weight:700;font-size:22px;color:#35592f;text-align:center;line-height:1.05}
+#gpBloomL .gpNameTag small{display:block;font-size:12px;font-weight:600;color:#8a7b62;font-style:italic}
+#gpBoard.bloom #gpBloomL i{animation:gpPop .6s cubic-bezier(.2,1.5,.4,1) forwards}
+#gpBoard.bloom #gpBloomL .gpPaper{animation:gpFade .7s ease-out .1s forwards}
+#gpBoard.bloom #gpBloomL .gpWashBg{animation:gpWashIn 1.6s ease-out .3s forwards}
+#gpBoard.bloom #gpBloomL .gpNameTag{animation:gpTagIn .6s cubic-bezier(.2,1.4,.4,1) 1.2s forwards}
+#gpBoard.bloom #gpCols,#gpBoard.bloom #gpRows{opacity:0;transition:opacity .6s}
+#gpBoard.bloom #gpGrid{box-shadow:0 0 0 3px rgba(138,106,69,0),0 0 0 5px rgba(106,78,48,0);transition:box-shadow .8s}
+@keyframes gpPop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1.02)}}
+@keyframes gpFade{to{opacity:1}}
+@keyframes gpWashIn{to{opacity:1;transform:scale(1)}}
+@keyframes gpTagIn{to{opacity:1;transform:translate(-50%,0) rotate(-2deg)}}
+/* the potting bench */
+#gp .gpBench{position:relative;z-index:2;padding:12px 10px 8px;
+  background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,0) 10px),repeating-linear-gradient(180deg,#b8c8a6 0 13px,#9fb28e 13px 15px,#c3d1b2 15px 28px,#a2b591 28px 30px);
+  box-shadow:0 -3px 0 #8ea07c,0 -8px 18px rgba(60,70,40,.18)}
+#gp .gpBench::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px;background:linear-gradient(#d2dcc3,#a9bb97);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+#gp .gpPot{position:absolute;bottom:calc(100% - 6px);left:4px;width:62px;height:78px;pointer-events:none}
+#gp .gpPot.r{left:auto;right:4px;width:56px;height:70px}
+#gp .gpPot svg{width:100%;height:100%;display:block}
+#gp .gpTools{display:flex;justify-content:center;align-items:flex-end;gap:10px;position:relative}
+.gpSwitch{display:flex;padding:3px;border-radius:30px;background:#efe6d2;box-shadow:inset 0 2px 4px rgba(60,45,25,.25),0 0 0 2px #c46a43;align-self:center}
+.gpSwitch button{display:flex;align-items:center;gap:5px;border:none;background:none;font:inherit;font-size:14.5px;font-weight:800;color:#6d6252;padding:9px 10px;border-radius:26px;cursor:pointer;transition:background-color .15s,color .15s}
+.gpSwitch button.on{background:#4f7c44;color:#fbf6ea;box-shadow:0 2px 0 #35592f}
+.gpSwitch .sw{display:block;width:16px;height:16px;border-radius:4px}
+.gpSwitch .sw.f{background:radial-gradient(circle at 34% 28%,#79a865,#4f7c44 60%);box-shadow:0 0 0 1.5px #fbf6ea}
+.gpSwitch .sw.x{background:#fbf6ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 5 L15 15 M15 5 L5 15' stroke='%237a7264' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/80% no-repeat;box-shadow:0 0 0 1.5px #b9ad95}
+.gpTool{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#35592f;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.gpTool .gpR{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#fffdf6,#efe5cf 70%);box-shadow:0 3px 0 #8ea07c,0 0 0 2px #fbf6ea,0 5px 9px rgba(50,60,30,.2)}
+.gpTool .gpR svg{width:22px;height:22px}
+.gpTool:active .gpR{transform:translateY(2px)}
+.gpTool .gpPengI{overflow:visible;background:radial-gradient(circle at 50% 35%,#e5f0dc,#bcd0ab)}
+.gpTool .gpPengI svg{width:54px;height:61px;margin-top:-13px}
+/* the garden: beds of pictures to choose from */
+#gpGarden{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 18px);z-index:4}
+#gp.garden #gpGarden{display:flex}
+#gp.garden .gpUi{visibility:hidden}
+.gpGHead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.gpGTitle{flex:1;min-width:0;line-height:1.1}
+.gpGTitle b{display:block;font-family:var(--serif);font-size:30px;font-weight:700;color:#35592f}
+.gpGTitle span{font-size:13.5px;font-weight:800;color:#6f7a5f}
+.gpGStars{font-size:13px;font-weight:900;padding:4px 10px;border-radius:12px;background:rgba(251,246,234,.9);color:#6d5a2e}
+.gpBed{position:relative;margin:0 0 14px;padding:10px 10px 12px;border-radius:16px;background:linear-gradient(#fdf9ef,#f5ecd8);box-shadow:0 0 0 2px #c9b48a,0 5px 0 2px #a98f62,0 10px 18px rgba(60,45,25,.16)}
+.gpBed h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px;font-family:var(--serif);font-weight:700;font-size:20px;color:#35592f}
+.gpBed h3 small{font-family:"Trebuchet MS",system-ui,sans-serif;font-size:12.5px;font-weight:800;color:#8a7b62}
+.gpTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.gpTile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 5px;border:none;border-radius:12px;font:inherit;cursor:pointer;
+  background:linear-gradient(#c97650,#b05d38);box-shadow:inset 0 2px 0 rgba(255,220,190,.35),0 3px 0 #87442a;color:#fbf6ea}
+.gpTile:active{transform:translateY(2px)}
+.gpTile .gpTArt{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:7px;background:radial-gradient(circle at 50% 40%,#8a6a4c,#6b4f37);box-shadow:inset 0 2px 5px rgba(0,0,0,.35);overflow:hidden}
+.gpTile.done .gpTArt,.gpTile.mid .gpTArt{background:var(--paper);box-shadow:inset 0 2px 5px rgba(60,45,25,.25)}
+.gpTile .gpTArt svg{width:82%;height:82%}
+.gpTile .gpSeed{font-family:var(--serif);font-weight:700;font-size:13px;color:#6d5a3e;padding:9px 6px 7px;border-radius:4px;background:linear-gradient(#fbf3e2,#e9d8b4);transform:rotate(-4deg);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.gpTile .gpTName{min-height:14px;font-size:11.5px;font-weight:800;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpTile.cur{box-shadow:inset 0 2px 0 rgba(255,220,190,.35),0 3px 0 #87442a,0 0 0 3px #f2c14e}
+.gpTile:disabled{cursor:default;filter:none;opacity:.5}
+.gpBed.locked .gpTiles{opacity:.55}
+.gpLock{margin-top:9px;text-align:center;font-size:13.5px;font-weight:800;color:#7a6a50}
+.gpGFoot{display:flex;justify-content:center;padding-top:4px}
+/* panels */
+#win.gpWin .panel{background:linear-gradient(#fbf6ea,#f0e6cf);color:#4a433a;box-shadow:0 0 0 3px #a9bf9a,0 0 0 6px #4f7c44,0 12px 30px rgba(0,0,0,.45)}
+#win.gpWin .bloom,#win.gpWin .rays{display:none}
+#win.gpWin .glow{opacity:.35}
+#win .gpWinArt{display:none}
+#win.gpWin .gpWinArt{display:block;width:96px;height:96px;margin:2px auto 4px;padding:7px;border-radius:12px;background:var(--paper,#fbf6ea);box-shadow:0 0 0 2px #d6c29b,0 5px 12px rgba(60,45,25,.2);transform:rotate(-2deg)}
+#win.gpWin .gpWinArt svg{width:100%;height:100%;display:block}
+#win.gpWin .panel.play .gpWinArt{animation:gpPop .7s cubic-bezier(.2,1.5,.4,1) .15s backwards}
+#win.gpWin h2{font-family:"Fraunces","Iowan Old Style",Georgia,serif;font-size:30px;line-height:1.08;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9));background:linear-gradient(90deg,#4f7c44 0%,#8fb07a 25%,#c46a43 50%,#8fb07a 75%,#4f7c44 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#win.gpWin .winPraise{color:#6d5a3e;text-shadow:none}
+#win.gpWin .winGo{background:linear-gradient(rgba(240,230,207,0),#f0e6cf 34%)}
+#win.gpWin :is(#beat,#rankLine,#sceneProg){display:none}
+#win.gpWin .stat{background:rgba(79,124,68,.1);border-color:#b9c9a8}
+#win.gpWin .chip{background:#e6eedb;border-color:#a9bf9a;color:#35592f}
+#win.gpWin .chipLine{color:#6f7a5f}
+#win.gpWin .chip.chipMore{color:#35592f}
+#win.gpWin .funAsk .q{color:#4a433a}
+#win.gpWin .stat span{color:#6f7a5f}#win.gpWin .stat b{color:#35592f}
+#win.gpWin .mine{color:#4f7c44}
+#win.gpWin .spark{color:#e98aa0}
+.gpPanel{background:linear-gradient(#fbf6ea,#f1e7d1);color:#4a433a;box-shadow:0 0 0 3px #a9bf9a,0 12px 30px rgba(0,0,0,.4)}
+.gpPanel h2{font-family:"Fraunces","Iowan Old Style",Georgia,serif;color:#35592f}
+.gpPanel .btn{width:100%;margin:6px 0}
+.gpPanel .btn.gpG{background:linear-gradient(#6f9c5c,#4f7c44);box-shadow:0 4px 0 #35592f}
+.gpPanel p{line-height:1.45}
+.gpHowMini{display:grid;grid-template-columns:repeat(5,22px);width:max-content;margin:4px auto 12px;box-shadow:0 0 0 2px #8a6a45}
+.gpHowMini i{width:22px;height:22px;background:#fbf6ea;border-right:1px solid rgba(112,140,96,.4);border-bottom:1px solid rgba(112,140,96,.4)}
+.gpHowMini i.f{background:#4f7c44}
+/* hub card */
+.hmGame.gp{background:linear-gradient(160deg,#8fb07a,#557f49 75%);box-shadow:0 5px 0 #35592f,0 10px 20px rgba(0,0,0,.3),inset 0 0 0 2px rgba(251,246,234,.45)}
+.hmGame.gp .t{font-family:"Fraunces","Iowan Old Style",Georgia,serif;font-weight:700;color:#fffaf0}
+.hmGame.gp .gArt{background:linear-gradient(#d6e9ee,#eef2e2)}
+.gpHubTray{position:absolute;left:10px;top:9px;display:grid;grid-template-columns:repeat(5,9px);box-shadow:0 0 0 2px #8a6a45;background:#fbf6ea}
+.gpHubTray i{width:9px;height:9px;border-right:1px solid rgba(112,140,96,.4);border-bottom:1px solid rgba(112,140,96,.4);box-sizing:border-box}
+.gpHubTray i.f{background:#4f7c44}
+.gpHubTray i.x{background:#fbf6ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 5 L15 15 M15 5 L5 15' stroke='%237a7264' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.hmGame.gp .gArt svg{position:absolute;right:4px;bottom:0;width:38px;height:48px}
+.tcTile.tcGrid{background:none;box-shadow:none}
+.tcTile.tcGrid .gpHubTray{left:50%;top:50%;transform:translate(-50%,-50%) scale(1.6)}
+@media (orientation:landscape) and (max-height:520px){
+  #gp .gpTitle b{font-size:18px}#gp .gpTitle span{font-size:11px}.gpBtn{width:40px;height:40px}#gp .gpHead{padding-top:4px}
+  #gp .gpInfo{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 56px);flex-direction:column;align-items:flex-start;gap:6px;margin:0}
+  #gp .gpBench{padding:6px 10px 5px}#gp .gpTools{gap:12px}.gpTool .gpR{width:42px;height:42px}.gpTool .gpPengI svg{width:48px;height:54px;margin-top:-11px}
+  #gp .gpPot{display:none}.gpSwitch button{padding:7px 12px}
+}
+body.idle #gp .gpPetal,body.idle #gp .gpFly,body.idle #gp .gpFly svg{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #gp .gpPetals{display:none}.gpWilt,.gpShim{display:none}
+  #gpBoard.bloom #gpBloomL i,#gpBoard.bloom #gpBloomL .gpPaper,#gpBoard.bloom #gpBloomL .gpWashBg,#gpBoard.bloom #gpBloomL .gpNameTag{animation-duration:.01s;animation-delay:0s!important}
+  #gpGrid i.gh::after{animation:none}
+}
+body.gpOn #options .mjOnly{display:none}
+body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,.9)}
 </style>
 </head>
 <body>
@@ -1376,7 +1581,8 @@ body.tpOn #options .mjOnly{display:none}
   <div class="hmTitle"><span class="a">Beth's</span><span class="b">GAMES</span></div>
   <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmTree" aria-hidden="true"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><button class="hmGift" id="hmGift" aria-label="Open your Christmas present"></button><div class="hmName" id="hmName">Waddles</div></div>
   <div class="hmGames"><button class="hmGame mj" id="hmGo"><span class="gArt" id="hmMjArt"></span><span class="gTxt"><span class="t">Mahjong</span><span class="s" id="hmLevel">Level 1</span><span class="p" id="hmMjP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
-  <button class="hmGame tp" id="hmTp"><span class="gArt" id="hmTpArt"></span><span class="gTxt"><span class="t">TriPeaks</span><span class="s" id="hmTpLevel">Deal 1</span><span class="p" id="hmTpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
+  <button class="hmGame tp" id="hmTp"><span class="gArt" id="hmTpArt"></span><span class="gTxt"><span class="t">TriPeaks</span><span class="s" id="hmTpLevel">Deal 1</span><span class="p" id="hmTpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
+  <button class="hmGame gp" id="hmGp"><span class="gArt" id="hmGpArt"></span><span class="gTxt"><span class="t">Bloom Grid</span><span class="s" id="hmGpLevel">Seed Tray</span><span class="p" id="hmGpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
   <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Waddles</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
 
@@ -1453,6 +1659,57 @@ body.tpOn #options .mjOnly{display:none}
 <div id="tileDefs"></div>
 <div id="update"><span>✨ A new update is ready!</span><button class="btn" id="updateBtn">Refresh</button></div>
 
+<div id="gp" aria-label="Bloom Grid">
+  <div class="gpGlass" id="gpGlass"></div>
+  <div class="gpPetals" id="gpPetals"></div>
+  <div class="gpUi">
+    <div class="gpHead">
+      <button class="gpBtn" id="gpHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <div class="gpTitle"><b id="gpTitleT">Seed Tray</b><span id="gpSizeT">5×5</span></div>
+      <button class="gpBtn" id="gpMenuB" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+    </div>
+    <div class="gpInfo"><span id="gpLeft" aria-live="polite"></span><button class="gpChip" id="gpGardenB">🌷 Garden</button><span id="gpMis"></span></div>
+    <div id="gpStage"><div id="gpBoard"><div id="gpCols"></div><div id="gpRows"></div><div id="gpGrid" role="grid" aria-label="Picture grid"></div><div id="gpBloomL"></div></div></div>
+    <div class="gpBench">
+      <div class="gpPot" id="gpPotL"></div><div class="gpPot r" id="gpPotR"></div>
+      <div class="gpTools">
+        <div class="gpSwitch" role="group" aria-label="What a tap does"><button id="gpFill" class="on" aria-pressed="true"><i class="sw f"></i>Plant</button><button id="gpMark" aria-pressed="false"><i class="sw x"></i>Mark</button></div>
+        <button class="gpTool" id="gpUndo"><span class="gpR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>Undo</button>
+        <button class="gpTool" id="gpHintB"><span class="gpR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
+        <button class="gpTool" id="gpPengB"><span class="gpR gpPengI" id="gpPengIcon"></span>Waddles</button>
+      </div>
+    </div>
+  </div>
+  <div id="gpGarden">
+    <div class="gpGHead"><button class="gpBtn" id="gpGHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <div class="gpGTitle"><b>Bloom Grid</b><span id="gpGCount"></span></div><span class="gpGStars" id="gpGStars"></span></div>
+    <div id="gpBeds"></div>
+    <div class="gpGFoot"><button class="gpTool" id="gpGPengB"><span class="gpR gpPengI" id="gpGPeng"></span>Waddles</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="gpMenu"><div class="panel gpPanel">
+  <button class="close" data-close>&times;</button>
+  <h2>Bloom Grid</h2>
+  <button class="btn big gpG" id="gpBedsB">🌷 The garden</button>
+  <button class="btn wood" id="gpAgainB">↺ Start this picture over</button>
+  <button class="btn wood" id="gpHowB">How to play</button>
+  <button class="btn wood" id="gpOptB">⚙️ Options</button>
+  <button class="btn soft" id="gpHubB">🏠 Beth's Games</button>
+</div></div>
+
+<div class="overlay" id="gpHow"><div class="panel gpPanel howto">
+  <button class="close" data-close>&times;</button>
+  <h2>How to Play Bloom Grid</h2>
+  <div id="gpHowArt"></div>
+  <p><b>Each puzzle hides a little picture.</b> The numbers say how many squares in a row get a seed. <b>3 1</b> means three seeds together, then at least one empty square, then one more.</p>
+  <p>The plant markers on top count down the columns. The seed tags on the left count across the rows.</p>
+  <p><b>🌱 Plant</b> fills a square. <b>✕ Mark</b> notes a square that stays empty. Drag along a row or column to do a whole line at once.</p>
+  <p>Plant a square that should stay empty and it wilts into a mark. No harm done, it just counts as a wilt. Grow a picture with no wilts for bonus stars.</p>
+  <p><b>↩️ Undo and 💡 Hint are free.</b> Hint fills in a square you can work out from the clues right now.</p>
+  <p>Every picture can be solved with clue logic alone. No guessing needed! 🌸</p>
+</div></div>
+
 <div class="overlay" id="options"><div class="panel">
   <button class="close" data-close>&times;</button>
   <h2>Options</h2>
@@ -1528,6 +1785,7 @@ body.tpOn #options .mjOnly{display:none}
   <span class="spark" style="left:26%;top:96px;animation-delay:1.5s;font-size:11px">✦</span><span class="spark" style="right:24%;top:104px;animation-delay:.9s;font-size:12px">✦</span>
   <svg class="bloom" viewBox="0 0 110 80"><g transform="translate(55,62)"><g transform="rotate(100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(-100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(-70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(-35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(0)"><g class="pt" style="animation-delay:0.55s"><ellipse cy="-15" rx="10" ry="26" fill="#fff0c8"/></g></g><g class="pt" style="animation-delay:1.1s"><circle r="6" fill="#ffb347"/></g></g></svg>
   <svg class="tpWinArt" viewBox="0 0 170 84" aria-hidden="true"><path d="M0 70 L40 40 L56 50 L85 10 L112 46 L128 34 L170 66 L170 84 L0 84Z" fill="#4a5f8c"/><path d="M85 10 L74 28 L84 25 L90 32 L97 26Z M40 40 L33 49 L41 47 L46 50Z M128 34 L122 42 L129 41 L134 44Z" fill="#eef2f6"/><path d="M0 76 Q85 64 170 76 L170 84 L0 84Z" fill="#10261d"/><path d="M22 84 L30 58 L38 84Z M140 84 L149 54 L158 84Z" fill="#1b3a2b"/><circle cx="150" cy="14" r="5" fill="#f6edd5"/><circle cx="20" cy="18" r="1.6" fill="#fff"/><circle cx="60" cy="8" r="1.2" fill="#fff"/><circle cx="118" cy="12" r="1.3" fill="#fff"/></svg>
+  <div class="gpWinArt" id="gpWinArt" aria-hidden="true"></div>
   <h2 id="winTitle">Wonderful!</h2>
   <div class="winPraise" id="winPraise"></div>
   <div class="note" id="note"></div>
@@ -1615,7 +1873,7 @@ body.tpOn #options .mjOnly{display:none}
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.22.80';
+const APP_VERSION = '2026.12.22.81';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1727,13 +1985,16 @@ const LOVE_NOTES = [
 ];
 // TriPeaks wins skip the notes that are about tiles or levels, and add a few of their own.
 const TP_NOTES=["Three peaks, zero problems","Flagstaff would be proud of you bb","You and a deck of cards. Dangerous combo","Cozy cabin, warm cocoa, you winning. Perfect night","Clean sweep. Love you"];
+const GP_NOTES=["You grew that! So proud of you bb","Look at you and your green thumb 🌿","Every square in its place. Just like us 💛","Prettiest thing in the greenhouse? Still you","A little garden for my favorite girl 🌷"];
 const MJ_ONLY=/mahjong|tiles?\b|board|\{level\}|level/i;
 function nextNote(level, game){
   if(game==='tp' && Math.random()<.3) return pick(TP_NOTES);
+  if(game==='gp' && Math.random()<.3) return pick(GP_NOTES);
+  const own = game==='gp' ? GP_NOTES : TP_NOTES;
   // About half the time it's straight praise, from its own shuffled queue so nothing repeats too soon.
-  if(Math.random()<.5){ if(game==='tp'){ const ok=PRAISE_NOTES.filter(t=>!MJ_ONLY.test(t)); if(ok.length) return pick(ok) } stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
+  if(Math.random()<.5){ if(game==='tp'||game==='gp'){ const ok=PRAISE_NOTES.filter(t=>!MJ_ONLY.test(t)); if(ok.length) return pick(ok) } stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
   if(!stats.noteQueue.length) stats.noteQueue = shuffle(NOTES.map((_,i)=>i));
-  if(game==='tp'){ const ok=stats.noteQueue.filter(i=>!MJ_ONLY.test(NOTES[i])); if(!ok.length) return pick(TP_NOTES); const i=ok[ok.length-1]; stats.noteQueue.splice(stats.noteQueue.lastIndexOf(i),1); return NOTES[i] }
+  if(game==='tp'||game==='gp'){ const ok=stats.noteQueue.filter(i=>!MJ_ONLY.test(NOTES[i])); if(!ok.length) return pick(own); const i=ok[ok.length-1]; stats.noteQueue.splice(stats.noteQueue.lastIndexOf(i),1); return NOTES[i] }
   return NOTES[stats.noteQueue.pop()].replace('{level}', num(level));
 }
 
@@ -1811,6 +2072,10 @@ const TROPHIES = [
   {id:'tpStreak', icon:'🔥', name:'Hot Streak',       desc:'Play 12 cards in a row in TriPeaks',        goal:s=>[(s.tp&&s.tp.best)||0,12]},
   {id:'tpSweep',  icon:'🌲', name:'Trailblazer',      desc:'Clear a TriPeaks deal without touching the deck', goal:s=>[(s.tp&&s.tp.sweeps)||0,1]},
   {id:'tpSummit', icon:'🏔️', name:'Summit Seeker',    desc:'Win a Summit deal in TriPeaks',             goal:s=>[(s.tp&&s.tp.summit)||0,1]},
+  {id:'gp1',      icon:'🌱', name:'First Bloom',      desc:'Grow your first Bloom Grid picture',        goal:s=>[s.gpWins||0,1]},
+  {id:'gp10',     icon:'🪴', name:'Green Thumb',      desc:'Grow 10 Bloom Grid pictures',               goal:s=>[s.gpWins||0,10]},
+  {id:'gpNoWilt', icon:'🌸', name:'Not a Single Wilt', desc:'Grow a 10×10 or bigger picture with no wilts', goal:s=>[(s.gp&&s.gp.bigPerfect)||0,1]},
+  {id:'gpAll',    icon:'💐', name:'Full Bloom',       desc:'Grow every picture in the garden',          goal:s=>[Object.keys((s.gp&&s.gp.solved)||{}).filter(id=>GP_PUZ.some(p=>p.id===id)).length,GP_PUZ.length]},
   {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
 ];
 function checkTrophies(){
@@ -3215,7 +3480,7 @@ function playWinEntrance(earned){
   let k=0;
   [...panel.children].forEach(el=>{
     if(el.matches('.winGo')){ el.classList.add('rise'); el.style.animationDelay='1.1s'; return }   // the pinned button comes in early, not after every chip
-    if(el.matches('.rays,.glow,.spark,.bloom,.tpWinArt,h2')) return;
+    if(el.matches('.rays,.glow,.spark,.bloom,.tpWinArt,.gpWinArt,h2')) return;
     const at=()=>{ const v=el.matches('.funAsk') ? 0.55 : k<7 ? 0.55+k*0.04 : 1+(k-7)*0.12; k++; return v.toFixed(2)+'s' };
     if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=at() });
     else { el.classList.add('rise'); el.style.animationDelay=at() }
@@ -3261,7 +3526,7 @@ function sceneNotice(sc){
     btn:'Beautiful!', after:()=>{ applyScene(); confetti() }};
 }
 // She's partway through a level on the board (a tile moved, not won). Milestone letters wait for the win card's Next.
-const msMidLevel = () => !titleUp && !homeUp && (tpUp ? tpMid() : !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board')));
+const msMidLevel = () => !titleUp && !homeUp && (gpUp ? gpMid() : tpUp ? tpMid() : !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board')));
 function showNotices(done){
   const was=navOpenId(); if(was) navHeld=was;   // a notice over a panel: reopening it (or a child) keeps the way back
   closeAll(true);
@@ -3838,7 +4103,7 @@ $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=promp
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
-function refreshPengBtn(){ if(!P()) return; try{ if(tpUp) tpPengRefresh() }catch(e){} const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
+function refreshPengBtn(){ if(!P()) return; try{ if(tpUp) tpPengRefresh(); if(gpUp) gpPengRefresh() }catch(e){} const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
   $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w, ' calm') : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!i.exclusive && !P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
@@ -4028,8 +4293,8 @@ const WEEK_BYES=["I put this one on the fridge. 🧊","My flippers are tired jus
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   const inW = d => d && d>=from && d<to;
-  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && !r.g && inW(r.d)), tpw=(stats.winLog||[]).filter(r=>r.won && r.g==='tp' && inW(r.d));
-  if(!games.length && !tpw.length) return null;
+  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && !r.g && inW(r.d)), tpw=(stats.winLog||[]).filter(r=>r.won && r.g==='tp' && inW(r.d)), gpw=(stats.winLog||[]).filter(r=>r.won && r.g==='gp' && inW(r.d));
+  if(!games.length && !tpw.length && !gpw.length) return null;
   const lines=[], n=games.length, lv=games.filter(g=>!g.dl).length, pl=(k,w,ws)=>`<b>${num(k)} ${k===1?w:(ws||w+'s')}</b>`;
   if(lv) lines.push(['🀄',`You cleared ${pl(lv,'level')}`]);   // Daily Challenges get their own line below
   if(log.length>=n){   // every win that week is in the log, so its tier facts are the whole story
@@ -4040,9 +4305,10 @@ function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   const dd=new Set(games.filter(g=>g.dl).map(g=>g.d)); Object.keys(stats.dailyDays||{}).forEach(d=>{ if(inW(d)) dd.add(d) });
   if(dd.size) lines.push(['☀️',`You did ${pl(dd.size,'Daily Challenge')}`]);
   if(tpw.length) lines.push(['🃏',`You won ${pl(tpw.length,'TriPeaks deal')}`+(Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))>=8 ? `, best streak <b>${Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))}</b>` : '')]);
-  const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d)]).size;
+  if(gpw.length) lines.push(['🌷',`You grew ${pl(gpw.length,'Bloom Grid picture')}`+(gpw.some(r=>r.k==='no wilts') ? `, ${pl(gpw.filter(r=>r.k==='no wilts').length,'with no wilts','with no wilts')}` : '')]);
+  const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d), ...gpw.map(r=>r.d)]).size;
   if(days>=2) lines.push(['🔥', days===7 ? 'You played <b>every single day</b>' : `You played <b>${days} of 7 days</b>`]);
-  const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0);
+  const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0)+gpw.reduce((a,r)=>a+(+r.st||0),0);
   if(st>0) lines.push(['⭐',`You earned ${pl(Math.round(st),'star')}`]);
   return lines;
 }
@@ -4295,7 +4561,7 @@ const msKey = p => p.k+' '+p.n;
 // years since stats.firstDay, the earliest day in her saved history (see msFirstDay).
 function msValue(k){
   switch(k){
-    case 'wins': return (stats.wins||0)+(stats.tpWins||0);   // every game counts
+    case 'wins': return (stats.wins||0)+(stats.tpWins||0)+(stats.gpWins||0);   // every game counts
     case 'level': return Math.max(0, (stats.maxLevel||0)-1);
     case 'unbeatable': return stats.unbeatWins||0;
     case 'daily': return Math.max(stats.dailyWins||0, Object.keys(stats.dailyDays||{}).length);
@@ -4422,7 +4688,7 @@ function winExtras(w){
   else out.push(`💎 Chest gem ${stats.gems}/5`);
   // milestone
   stats.milestones=stats.milestones||{};
-  if(w.game!=='tp' && !w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
+  if(!w.game && !w.daily && w.level>LAYOUTS.length && w.level%MILESTONE_EVERY===0 && !stats.milestones[w.level]){
     stats.milestones[w.level]=true; stats.stars+=MILESTONE_STARS; ['hint','undo','shuffle'].forEach(k=>giveBoost(k)); out.push(`🏁 Milestone: Level ${num(w.level)}! +${num(MILESTONE_STARS)}`) }
   if(streakFroze){ out.push('🧊 A streak freeze saved your streak!'); streakFroze=false }
   // Waddles
@@ -4909,11 +5175,11 @@ function showTitle(){
   const bf=(x,y,s,d)=>`<svg class="bfly" style="left:${x};top:${y};transform:scale(${s});animation-delay:-${d}s;animation-duration:${8+d}s" viewBox="0 0 46 40"><g class="w" fill="rgba(255,255,255,.9)" stroke="#173a2c" stroke-width="1.2">
     <path d="M23 20 C19 8 4 4 4 14 C4 20 14 22 23 20Z"/><path d="M23 20 C27 8 42 4 42 14 C42 20 32 22 23 20Z"/><path d="M23 21 C20 28 10 34 10 27 C10 23 17 22 23 21Z"/><path d="M23 21 C26 28 36 34 36 27 C36 23 29 22 23 21Z"/></g>
     <ellipse cx="23" cy="21" rx="1.6" ry="7" fill="#173a2c"/></svg>`;
-  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`, card=`<div class="tcTile tcCard">${tpCardHTML(13)}</div>`;
+  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`, card=`<div class="tcTile tcCard">${tpCardHTML(13)}</div>`, grid=`<div class="tcTile tcGrid">${gpHubArt().replace(/<svg[\s\S]*$/,'')}</div>`;
   const el=document.createElement('div'); el.id='titleCard';
   el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
-    <div class="tcTiles">${t('F4')}${card}${t('F3')}</div>
-    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong and TriPeaks 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
+    <div class="tcTiles">${t('F4')}${card}${grid}</div>
+    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong, TriPeaks and Bloom Grid 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
   document.body.appendChild(el); titleUp=true;
   if(audioUnlocked()) [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));   // the chime only once she's touched the page
   const go=()=>{ if(!titleUp) return; showHome(); titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
@@ -4959,6 +5225,11 @@ function mergeStats(a, b){
     if(k==='boosts'||k==='lossByTier'||k==='xmasGift'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
     if(k==='tp'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]= n==='fastest' ? ((+x[n]&&+y[n]) ? Math.min(x[n],y[n]) : (+x[n]||+y[n]||0)) : Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
+    if(k==='gp'){ const o=Object.assign({}, y, x);
+      Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]=Math.max(+x[n]||0, +y[n]||0) });
+      o.solved=Object.assign({}, y.solved||{}, x.solved||{}); Object.keys(y.solved||{}).forEach(id=>{ const a=(x.solved||{})[id], b=y.solved[id]; o.solved[id]= a && b ? (a<b?a:b) : (a||b) });   // the earlier day it was first grown
+      o.best=Object.assign({}, y.best||{}, x.best||{}); Object.keys(y.best||{}).forEach(z=>{ const a=+(x.best||{})[z]||0, b=+y.best[z]||0; o.best[z]= a&&b ? Math.min(a,b) : (a||b) });
+      out[k]=o; return }
     if(k==='bests'){ out[k]=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(x[n]!=null) out[k][n]=Math.min(x[n],y[n]) }); return }
     if(k==='penguin'){
       const ad=(x.adopted||y.adopted), main=(y.adopted&&!x.adopted)||((y.owned||[]).length>(x.owned||[]).length) ? y : x;
@@ -5373,7 +5644,7 @@ function itemReact(it){
 }
 
 // The Waddles at the bottom of whichever game is showing.
-const footPeng = () => tpUp ? $('#tpPengIcon svg') : $('#pengBtnIcon svg');
+const footPeng = () => gpUp ? $(gpView==='garden' ? '#gpGPeng svg' : '#gpPengIcon svg') : tpUp ? $('#tpPengIcon svg') : $('#pengBtnIcon svg');
 function pengCheer(){
   if(!adopted() || Date.now()-cheerAt<5000) return; cheerAt=Date.now();
   const s=footPeng(); if(s){ pengMove(s, pick(['hop','flap','dance'])); pengFace(s, pick(['happy','love','wow']), 1900) }
@@ -5388,7 +5659,7 @@ function wadReact(kind){
   if(!adopted() || !s || document.body.classList.contains('idle') || Date.now()-wadAt<WAD_GAP || Date.now()-cheerAt<1500) return false;
   wadAt=Date.now();
   if(kind==='save'){ pengFace(s, 'wow', 900); clearTimeout(s._wt); s._wt=setTimeout(()=>pengFace(s, 'love', 1700), 900) }
-  else if(kind==='last6'){ if(!tpUp) G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
+  else if(kind==='last6'){ if(!tpUp && !gpUp && G) G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
   else if(kind==='undo') pengFace(s, 'blush', 1100);
   return true;
 }
@@ -5420,14 +5691,14 @@ function showHome(){
   setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
 }
 // The little pictures on the game cards, drawn once.
-function hubArt(){ const a=$('#hmMjArt'), b=$('#hmTpArt'); if(a && !a.firstChild) a.innerHTML=['F4','F5','F3'].map(f=>`<i><b>${faceSVG(f)}</b></i>`).join('');
+function hubArt(){ const a=$('#hmMjArt'), b=$('#hmTpArt'), c=$('#hmGpArt'); if(c && !c.firstChild) c.innerHTML=gpHubArt(); if(a && !a.firstChild) a.innerHTML=['F4','F5','F3'].map(f=>`<i><b>${faceSVG(f)}</b></i>`).join('');
   if(b && !b.firstChild){ document.documentElement.style.setProperty('--tpEmblem', TP_EMBLEM); b.innerHTML=tpMtnArt()+tpCardHTML(13+5)+tpCardHTML(6)+tpCardHTML(26+7) } }
 function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.classList.add('out'); setTimeout(()=>{ if(!homeUp) h.classList.remove('show','out') }, 350) }
-$('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(); tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
+$('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(); if(tpUp) tpHide(); if(gpUp) gpHide(); tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
   setTimeout(()=>{ const s=$('#pengBtnIcon svg'); if(s) pengMove(s,'wave') }, 700) });
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
-$('#homeBtn').addEventListener('click', ()=>{ closeAll(); showHome() });
+$('#homeBtn').addEventListener('click', ()=>{ closeAll(); if(tpUp) tpHide(); if(gpUp) gpHide(); showHome() });
 $('#mjHome').addEventListener('click', ()=>{ closeAll(); showHome() });
 $('#advBtn').addEventListener('click', ()=>openAdventure());
 
@@ -5439,6 +5710,7 @@ let funCtx=null;
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
 function funLine(r){ if(r.say) return sayLine(r);
+  if(r.g==='gp') return [r.p||'Beth', r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), `${GP_NAME}: ${r.nm||'Picture '+num(r.l)} (${r.sz||'?'}x${r.sz||'?'})`, (GP_BEDS[r.t]||{}).name||'', GP_NAME, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
   if(r.g==='tp') return [r.p||'Beth', r.stuck?'🪨 Stuck':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), 'TriPeaks deal '+num(r.l), (TP_FEEL[r.t]||{}).name||'', 'TriPeaks', r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
   return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
 // Send anything not yet sent (in order), so answers given offline or before the form existed still arrive.
@@ -5471,7 +5743,7 @@ function openPing(how){
   if(!FUN_FORM || !FUN_ENTRY || !navigator.onLine || Date.now()-pingAt<10*60e3) return;
   pingAt=Date.now();
   const lv=(G && !G.daily && G.level) || store.get('mfb.level', START_LEVEL);
-  const line=[settings.player||'Beth', '📱 '+how, tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+  const line=[settings.player||'Beth', '📱 '+how, gpUp && Q && gpP() ? GP_NAME+': '+(gpView==='garden' ? 'the garden' : gpP().name) : tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : '')+(stats.gpWins ? ', '+num(stats.gpWins)+' Bloom Grid' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
   try{ fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
 }
 setTimeout(()=>openPing('Opened the game'), 3000);
@@ -5526,20 +5798,20 @@ function openFunTrack(){
   let h;
   if(!f.length) h=`<p style="text-align:center">No answers yet. After each win, tap 👍 or 👎 under "Was this level fun?"</p>`;
   else {
-    const T=k=>String(k).startsWith('tp') ? `🃏 TriPeaks ${(TP_FEEL[+String(k).slice(2)]||{}).name||''}` : `${TIERS[k].icon} ${TIERS[k].name}`, tk=r=>r.g==='tp' ? 'tp'+r.t : r.t;
+    const T=k=>String(k).startsWith('gp') ? `🌷 ${GP_NAME} ${(GP_BEDS[+String(k).slice(2)]||{}).name||''}` : String(k).startsWith('tp') ? `🃏 TriPeaks ${(TP_FEEL[+String(k).slice(2)]||{}).name||''}` : `${TIERS[k].icon} ${TIERS[k].name}`, tk=r=>r.g==='tp'||r.g==='gp' ? r.g+r.t : r.t;
     const lb=stats.lossByTier||{};
     h=`<div class="tSec"><div class="tHead">Overall <small>${f.length} answer${f.length>1?'s':''}</small></div><p style="font-size:20px;margin:0">👍 <b>${yes}</b> fun · 👎 <b>${f.length-yes}</b> not · <b>${Math.round(100*yes/f.length)}%</b> fun</p>${stats.losses?`<p style="margin:6px 0 0">💔 Levels lost: <b>${stats.losses}</b> (${[2,3,4].filter(t=>lb[t]).map(t=>`${TIERS[t].name} ${lb[t]}`).join(', ')})</p>`:''}</div>`+
       `<div class="tSec"><div class="tHead">By difficulty</div>${funRows(f, tk, T)}</div>`+
       `<div class="tSec"><div class="tHead">By kind of level</div>${funRows(f, r=>r.k)}</div>`+
       `<div class="tSec"><div class="tHead">By board</div>${funRows(f, r=>r.b)}</div>`+
       `<div class="tSec"><div class="tHead">By game version</div>${funRows(f, r=>r.v||'older')}</div>`+
-      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.g==='tp'?'TriPeaks deal '+num(r.l):r.dl?'Daily':'Level '+num(r.l)}</b> · ${r.g==='tp'?(TP_FEEL[r.t]||{}).icon||'':TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
+      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.g==='gp'?(r.nm||'Picture '+num(r.l)):r.g==='tp'?'TriPeaks deal '+num(r.l):r.dl?'Daily':'Level '+num(r.l)}</b> · ${r.g==='gp'?(GP_BEDS[r.t]||{}).icon||'':r.g==='tp'?(TP_FEEL[r.t]||{}).icon||'':TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
       `<button class="btn wood big" id="funCopy" style="width:100%">📋 Copy as spreadsheet</button>`;
   }
   $('#funBody').innerHTML=h; open('#funTrack');
   const c=$('#funCopy'); if(c) c.onclick=async()=>{
     const head='date,game,level,daily,difficulty,board,kind,fun,seconds,helps,version,why';
-    const csv=[head, ...f.map(r=>[r.d, r.g==='tp'?'TriPeaks':'Mahjong', r.l, r.dl?'yes':'no', r.g==='tp'?(TP_FEEL[r.t]||{}).name:TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+    const csv=[head, ...f.map(r=>[r.d, r.g==='gp'?GP_NAME:r.g==='tp'?'TriPeaks':'Mahjong', r.l, r.dl?'yes':'no', r.g==='gp'?(GP_BEDS[r.t]||{}).name:r.g==='tp'?(TP_FEEL[r.t]||{}).name:TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
     try{ await navigator.clipboard.writeText(csv); toast('📋 Copied! Paste it into Google Sheets or Excel.', 3500) }
     catch(e){ pendingNotices.push({html:`<h2>Fun answers</h2><textarea id="funCsv" style="width:100%;height:160px;font-size:12px" readonly>${csv}</textarea>`, btn:'Done'}); showNotices(()=>openFunTrack()); setTimeout(()=>{ const t=$('#funCsv'); if(t){ t.focus(); t.select() } },100) }
   };
@@ -5961,11 +6233,11 @@ function reshuffle(force){
 let toastTimer=null;
 function toast(msg, ms=2200, mini=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('mini', !!mini);
   // On the game screen it sits in the gap between the tray and the board; anywhere else, a little below the top.
-  const tr=$('#tray'), bd=$('#board'), inGame=!tpUp && G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden'), inTp=tpUp && !homeUp && !document.querySelector('.overlay.open');
+  const tr=$('#tray'), bd=$('#board'), inGame=!tpUp && !gpUp && G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden'), inTp=(tpUp||gpUp) && !homeUp && !document.querySelector('.overlay.open');
   t.classList.remove('boxed'); t.classList.toggle('inGame', !!(inGame||inTp));
   if(inGame){ const tb=tr.getBoundingClientRect().bottom, bt=bd.getBoundingClientRect().top, h=t.offsetHeight, cs=getComputedStyle(t), ink=h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     // One line that fits the gap (a few px of slack): centered there, no box. Taller: tucked under the tray with the soft pill.
-    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else if(inTp){ const sh=document.querySelector('#tp .tpShelf'); t.classList.add('boxed'); t.style.top=Math.round((sh ? sh.getBoundingClientRect().top : VH*.6)-t.offsetHeight-22)+'px' } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
+    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else if(inTp && gpUp){ const ir=$('#gp .gpInfo').getBoundingClientRect(); t.classList.add('boxed'); t.style.top=Math.round(ir.top+ir.height/2-t.offsetHeight/2)+'px' } else if(inTp){ const sh=document.querySelector('#tp .tpShelf'); t.classList.add('boxed'); t.style.top=Math.round((sh ? sh.getBoundingClientRect().top : VH*.6)-t.offsetHeight-22)+'px' } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
   const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
@@ -5980,7 +6252,7 @@ function open(sel){ const o=$(sel);
 function closeAll(keep){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); if(keep!==true){ navStack=[]; navHeld=null } }
 /* Panels opened from another panel go back one step when closed: Today > Album > close shows Today again.
    The stack only holds these panels; notices, win, entry, lose and full cards stay outside it, and "go play" buttons use closeAll. */
-const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey', tpMenu:'Menu', tpHow:'How to Play'};
+const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey', tpMenu:'Menu', tpHow:'How to Play', gpMenu:'Menu', gpHow:'How to Play'};
 let navStack=[], navHeld=null, navHeldT=null, navBacking=false;
 const navOpenId = skip => [...document.querySelectorAll('.overlay.open')].map(o=>o.id).filter(id=>id in NAV_PANELS && id!==skip).pop();
 function navEnter(o){
@@ -6007,7 +6279,7 @@ function navBack(){
   try{ (NAV_REOPEN[p] || (()=>open('#'+p)))() } finally{ navBacking=false }
   navStack=keep;
 }
-const isOpen = () => titleUp || homeUp || tpUp || !!document.querySelector('.overlay.open');
+const isOpen = () => titleUp || homeUp || tpUp || gpUp || !!document.querySelector('.overlay.open');
 // Nothing is covering play: a notice can pop up now (over Mahjong or TriPeaks alike).
 const noticeFree = () => !titleUp && !homeUp && !document.querySelector('.overlay.open');
 
@@ -6018,7 +6290,7 @@ const OPTS = [
   ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free']
 ];
 function buildOptions(){
-  $('#optRows').innerHTML = OPTS.filter(([k])=>(k!=='vibrate' || canVibrate()) && (!tpUp || ['sound','music','vibrate'].includes(k))).map(([k,label,sub])=>
+  $('#optRows').innerHTML = OPTS.filter(([k])=>(k!=='vibrate' || canVibrate()) && (!(tpUp||gpUp) || ['sound','music','vibrate'].includes(k))).map(([k,label,sub])=>
     `<div class="row"><span>${label}${sub?`<span class="sub">${sub}</span>`:''}</span><button class="switch ${settings[k]?'on':''}" data-k="${k}" aria-label="${label}"></button></div>`).join('');
   const cur=currentScene();
   $('#swatches').innerHTML = SCENES.map(sc=>{ const ok=sc.need<=sceneProgress();
@@ -6051,7 +6323,7 @@ $('#undoBtn').addEventListener('click', ()=>undo());
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
-$('#howBtn').addEventListener('click', ()=>tpUp ? tpHowOpen() : open('#how'));
+$('#howBtn').addEventListener('click', ()=>gpUp ? gpHowOpen() : tpUp ? tpHowOpen() : open('#how'));
 $('#copySave').addEventListener('click', copyProgress);
 $('#pasteSave').addEventListener('click', pasteProgress);
 let restartWarn=0;
@@ -6585,9 +6857,9 @@ function tpWinCard(){
 }
 // The shared win card wears the cabin look for TriPeaks and its own look for Mahjong.
 function winSkin(g){
-  const tp=g==='tp', w=$('#win'); w.classList.toggle('tpWin', tp);
-  $('#stComboL').textContent = tp ? 'Best Streak' : 'Best Combo';
-  $('#funAsk .q').textContent = tp ? 'Was this deal fun?' : 'Was this level fun?';
+  const tp=g==='tp', gp=g==='gp', w=$('#win'); w.classList.toggle('tpWin', tp); w.classList.toggle('gpWin', gp);
+  $('#stComboL').textContent = gp ? 'Wilts' : tp ? 'Best Streak' : 'Best Combo';
+  $('#funAsk .q').textContent = gp ? 'Was this puzzle fun?' : tp ? 'Was this deal fun?' : 'Was this level fun?';
 }
 function tpNewDeal(n){
   closeAll(); tpCancelFlights(); tpHintClear(); clearTimeout(tpBusyT);
@@ -6644,19 +6916,518 @@ setInterval(()=>{
 window.addEventListener('resize', ()=>{ if(!tpUp || !T) return; clearTimeout(tpLayout._t); tpLayout._t=setTimeout(()=>{ tpLayout(); tpBuild(false) }, 120) });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) tpSave() });
 
+
+/* ---------- Beth's Games: Bloom Grid (picture logic puzzles in a sunny greenhouse) ----------
+   A third game beside Mahjong and TriPeaks. Each puzzle is a hidden pixel picture: the numbers on the plant markers (columns)
+   and seed tags (rows) are the runs of filled squares in that line. She plants (fills) and marks (X) squares, by tap or by
+   dragging a line. A wrong plant never sticks: it wilts into a mark and counts as a mistake, which only costs the no-wilt bonus.
+   Undo and Hint are free. Every picture is checked to have one answer that line logic alone reaches (gpLineSolve to a fixed
+   point), so she never has to guess. On a win the picture blooms into color, then the shared #win card (winSkin('gp')).
+   Shared systems ride along like TriPeaks: stars, wins (stats.gpWins, counted with the others in msValue), wanderlust, goals,
+   chest, album, postcards, trophies, letters, milestone letters, the fun question and its form rows (g:'gp').
+   Saves: each puzzle in progress has its own key, mfb.gp.<id> (this device); the last one opened is mfb.gpCur.
+   stats.gp {hi, solved:{id:date}, perfect, played, mist, hints, best:{size:secs}} and stats.gpWins travel with Copy/Paste.
+   Q is the puzzle in progress: {v, id, c (one char per cell: 0 open, 1 planted, 2 marked, 3 wilted mistake), mis, hints,
+   undos, el (seconds), paid, won, replay, w6, hist (undo snapshots of c), ts}. Cells are indexed r*W+c. */
+const GP_NAME='Bloom Grid';
+// Watercolor-ish colors for the bloom: each picture's letters (any filled letter is just "filled" for the logic).
+const GP_PAL={r:'#c8475a',p:'#e98aa0',m:'#9e2f4e',g:'#6f9a4f',d:'#3f6b3a',y:'#f2c14e',o:'#e8893a',b:'#8a5a3b',k:'#2f3438',w:'#ffffff',s:'#7fb3d5',t:'#c66b43',l:'#a58bc9',n:'#8f9a94',c:'#d2ad83'};
+// Garden beds open in order: the next one opens once `need` pictures are grown in the one before it.
+const GP_BEDS=[{name:'Seed Tray', icon:'🌱', size:5, need:0}, {name:'Herb Patch', icon:'🌿', size:8, need:4},
+  {name:'Rose Garden', icon:'🌹', size:10, need:4}, {name:'The Greenhouse', icon:'🪴', size:12, need:4}];
+// Stars by size, the no-wilt bonus (no mistakes), and wanderlust by size. A replay of a grown picture pays a quarter, quietly.
+const GP_STARS={5:300, 8:800, 10:1500, 12:2400}, GP_PERFECT=.4, GP_WANDER={5:1, 8:2, 10:2, 12:3}, GP_REPLAY=.25;
+// The pictures. n is the puzzle's number for the form and fun log: never renumber; add new ones at the end with the next n.
+const GP_PUZ=[
+  {n:1, id:'heart', bed:0, name:"Heart", rows:['.r.r.','rrrrr','rrrrr','.rrr.','..r..']},
+  {n:2, id:'sprout', bed:0, name:"Sprout", rows:['gg.gg','.ggg.','..g..','ttttt','.ttt.']},
+  {n:3, id:'tulip', bed:0, name:"Tulip", rows:['p.p.p','ppppp','.ppp.','g.g.g','.ggg.']},
+  {n:4, id:'mushroom5', bed:0, name:"Toadstool", rows:['.rrr.','rr.rr','rrrrr','.cc..','.ccc.']},
+  {n:5, id:'leaf', bed:0, name:"Leaf", rows:['..ggg','.gg.g','gg.gg','g.gg.','ggg..']},
+  {n:6, id:'daisy', bed:0, name:"Violet", rows:['.l.l.','llyll','.l.l.','..g..','.gg..']},
+  {n:7, id:'carrot', bed:1, name:"Carrot", rows:['.....g.g','....gggg','...oooo.','..oooo..','.oo.oo..','.oooo...','ooo.....','o.......']},
+  {n:8, id:'cactus', bed:1, name:"Cactus", rows:['...gg...','g..gg...','g..gg..g','gg.gg.gg','.gggggg.','...gg...','.tttttt.','..tttt..']},
+  {n:9, id:'birdhouse', bed:1, name:"Birdhouse", rows:['...rr...','..rrrr..','.rrrrrr.','rrrrrrrr','.bbbbbb.','.bb..bb.','.bb..bb.','.bbbbbb.']},
+  {n:10, id:'bee', bed:1, name:"Bee", rows:['..ss.ss.','.s..s..s','..ss.ss.','.yykyyk.','kyykyykk','kyykyyk.','.yykyyk.','........']},
+  {n:11, id:'teacup', bed:1, name:"Teacup", rows:['.ss.ss..','.s..s...','........','pppppp..','p.p.pppp','pppppp.p','.pppp.p.','tttttt..']},
+  {n:12, id:'strawberry', bed:1, name:"Strawberry", rows:['..g.g...','.ggggg..','rrrrrrr.','rwrrrwr.','rrrwrrr.','.rrrrr..','..rwr...','...r....']},
+  {n:13, id:'rose', bed:2, name:"Rose", rows:['...rrrr...','..rrmmrr..','.rrm..mrr.','.rm.mm.mr.','.rrm..mrr.','..rrrrrr..','....g.....','.gg.g.gg..','..ggggg...','....g.....']},
+  {n:14, id:'sunflower', bed:2, name:"Sunflower", rows:['...y.y....','.yyyyyyy..','.yybbbyy..','yybbbbbyy.','.yybbbyy..','.yyyyyyy..','...y.gy...','.gg..g....','..ggg.....','.....g....']},
+  {n:15, id:'snail', bed:2, name:"Snail", rows:['..........','.....bbbb.','k.k.b....b','k.kb..bb.b','y.yb.b..bb','y.yb.b.b.b','yyyb..b..b','yyyybbbbb.','.yyyyyyyyy','..........']},
+  {n:16, id:'butterfly', bed:2, name:"Butterfly", rows:['.k......k.','..k....k..','ooo.kk.ooo','oyyokkoyyo','oyyokkoyyo','.oookkooo.','..oykkyo..','.oyyokoyyo','.ooo.k.ooo','..........']},
+  {n:17, id:'teapot', bed:2, name:"Teapot", rows:['....tt....','..tttttt..','..........','t.tttttt..','ttt.tt.ttt','.tttttttt.','..t.tt.ttt','..tttttt..','...tttt...','..tttttt..']},
+  {n:18, id:'can', bed:2, name:"Watering Can", rows:['..ssss..ss','.s....s.ss','.ssssss.s.','.sssssss..','.ss.sss...','.ssssss...','.sss.ss...','.ssssss...','..ssss....','..........']},
+  {n:19, id:'penguin', bed:2, name:"Penguin", rows:['...kkkk...','..kkkkkk..','..k.kk.k..','..kkookk..','.kk....kk.','kk......kk','kk......kk','.k......k.','..k....k..','..oo..oo..']},
+  {n:20, id:'ship', bed:2, name:"Lukas's Ship", proper:1, rows:['....k.....','....kc....','...ckcc...','..cckccc..','.ccckcccc.','....k.....','bbbbbbbbbb','.bbbbbbbb.','..bbbbbb..','s.s..s..ss']},
+  {n:21, id:'waddles', bed:3, name:"Waddles", proper:1, rows:['....kkkk....','..kkkkkkkk..','.kkkkkkkkkk.','.kk..kk..kk.','kk........kk','kk.k....k.kk','kk.k....k.kk','kp...oo...pk','kpp..oo..ppk','kk........kk','.kk......kk.','..kkkkkkkk..']},
+  {n:22, id:'tatrose', bed:3, name:"Watercolor Rose", rows:['............','......pppp..','....ppmmppp.','..gpmmppmmpp','g.gpmpmmpmpp','gggggppmmppp','g.gpmpppmpp.','...pmmmmmpp.','....pppppp..','..gg........','.gggg.......','............']},
+  {n:23, id:'mushhouse', bed:3, name:"Mushroom Cottage", rows:['....rrrr....','..rr.rrrrr..','.rrrrrr.rrr.','r.rrrrrrrr.r','rrrr.rrrrrrr','rrrrrrrrrrrr','..cccccccc..','..c..ccbbc..','..c..ccbbc..','..cccccbbc..','.gggcccbbggg','gggggggggggg']},
+  {n:24, id:'hedgehog', bed:3, name:"Hedgehog", rows:['....b.b.b...','..b.bbbbbb..','...bbbbbbbb.','.bbbbbbbbbbb','bbbbbbbbbbb.','.bbbbbbbbbbb','cccbbbbbbbbb','kcccbbbbbbbb','.cccccbbbbb.','..cccccccc..','...c..c.c...','gggggggggggg']},
+  {n:25, id:'pot', bed:3, name:"Potted Fern", rows:['.....g......','.gg..g..gg..','..g.ggg.g...','g..ggggg..g.','.gg.ggg.gg..','...ggggg....','..tttttttt..','..tttttttt..','...tttttt...','...tcccct...','....tttt....','....tttt....']}
+];
+const gpById = id => GP_PUZ.find(p=>p.id===id);
+// "It's a Rose", "It's Waddles", "It's Lukas's ship" (names of someone's own thing take no article).
+const gpIts = p => p.proper ? ["It's", p.name.replace(/ (\w)/g, (m,c)=>' '+c.toLowerCase())] : [/^[AEIOU]/.test(p.name) ? "It's an" : "It's a", p.name];
+// Each puzzle's solution bits and clues, worked out once.
+function gpInfo(p){ if(p._i) return p._i;
+  const H=p.rows.length, W=p.rows[0].length, bits=new Uint8Array(W*H);
+  p.rows.forEach((row,r)=>[...row].forEach((ch,c)=>{ if(ch!=='.') bits[r*W+c]=1 }));
+  const runs=a=>{ const o=[]; let k=0; a.forEach(v=>{ if(v) k++; else if(k){ o.push(k); k=0 } }); if(k) o.push(k); return o };
+  const rc=[], cc=[]; for(let r=0;r<H;r++) rc.push(runs([...bits.slice(r*W, r*W+W)])); for(let c=0;c<W;c++){ const a=[]; for(let r=0;r<H;r++) a.push(bits[r*W+c]); cc.push(runs(a)) }
+  const need=bits.reduce((s,v)=>s+v,0);
+  return p._i={W, H, bits, rc, cc, need} }
+// The line solver: cells -1 open, 0 empty, 1 filled. Returns what every placement of the runs that fits the known cells agrees on
+// (null if none fits). gpLogic repeats it over rows and columns until nothing changes; a puzzle is fair if that fills it all in.
+function gpLineSolve(clue, cells){
+  const n=cells.length, k=clue.length, f=[];
+  for(let i=0;i<=n;i++) f.push(new Int8Array(k+1).fill(-1));
+  const fits=(i,L)=>{ if(i+L>n) return false; for(let x=i;x<i+L;x++) if(cells[x]===0) return false; return i+L===n || cells[i+L]!==1 };
+  const can=(i,j)=>{ if(i>n) i=n; if(f[i][j]>=0) return f[i][j]; let ok=0;
+    if(j===k){ ok=1; for(let x=i;x<n;x++) if(cells[x]===1){ ok=0; break } }
+    else { if(i<n && cells[i]!==1 && can(i+1,j)) ok=1; if(!ok && fits(i,clue[j]) && can(i+clue[j]+1,j+1)) ok=1 }
+    return f[i][j]=ok };
+  if(!can(0,0)) return null;
+  const c0=new Uint8Array(n), c1=new Uint8Array(n), seen=new Set(['0,0']), st=[[0,0]];
+  while(st.length){ const [i,j]=st.pop(); if(i>=n) continue;
+    if(j===k){ for(let x=i;x<n;x++) c0[x]=1; continue }
+    if(cells[i]!==1 && can(i+1,j)){ c0[i]=1; const key=(i+1)+','+j; if(!seen.has(key)){ seen.add(key); st.push([i+1,j]) } }
+    const L=clue[j]; if(fits(i,L) && can(i+L+1,j+1)){ for(let x=i;x<i+L;x++) c1[x]=1; if(i+L<n) c0[i+L]=1; const ni=Math.min(n,i+L+1), key=ni+','+(j+1); if(!seen.has(key)){ seen.add(key); st.push([ni,j+1]) } } }
+  const out=cells.slice(); for(let x=0;x<n;x++){ if(c0[x] && !c1[x]) out[x]=0; else if(c1[x] && !c0[x]) out[x]=1; else if(!c0[x] && !c1[x]) return null }
+  return out }
+function gpLogic(p){ const I=gpInfo(p), {W,H}=I, g=new Array(W*H).fill(-1); let ch=true, passes=0;
+  const line=(idx, clue)=>{ const o=gpLineSolve(clue, idx.map(i=>g[i])); if(!o) return false; idx.forEach((i,x)=>{ if(o[x]!==g[i]){ g[i]=o[x]; ch=true } }); return true };
+  while(ch){ ch=false; passes++;
+    for(let r=0;r<H;r++) if(!line([...Array(W).keys()].map(c=>r*W+c), I.rc[r])) return {ok:false};
+    for(let c=0;c<W;c++) if(!line([...Array(H).keys()].map(r=>r*W+c), I.cc[c])) return {ok:false} }
+  return {ok:g.every((v,i)=>v===I.bits[i]), passes, grid:g} }
+
+const gpStats = () => { stats.gp=Object.assign({hi:0, solved:{}, perfect:0, played:0, mist:0, hints:0, best:{}}, stats.gp||{}); if(!stats.gp.solved) stats.gp.solved={}; if(!stats.gp.best) stats.gp.best={}; return stats.gp };
+const gpSolvedIn = b => GP_PUZ.filter(p=>p.bed===b && gpStats().solved[p.id]).length;
+const gpBedOpen = b => b===0 || gpSolvedIn(b-1)>=GP_BEDS[b].need;
+const gpGrown = () => GP_PUZ.filter(p=>gpStats().solved[p.id]).length;
+const gpKey = id => 'mfb.gp.'+id;
+let Q=null, gpUp=false, gpView='garden', gpTool=1, gpWinInfo=null, gpGeo=null;
+const gpP = () => Q && gpById(Q.id);
+const gpSave = () => { if(Q && !statsHold){ store.set(gpKey(Q.id), Q); store.set('mfb.gpCur', Q.id) } };
+const gpMid = () => !!(Q && !Q.won && /[123]/.test(Q.c));
+function gpFresh(p, replay){ const I=gpInfo(p); return {v:1, id:p.id, c:'0'.repeat(I.W*I.H), mis:0, hints:0, undos:0, el:0, paid:false, won:false, replay:!!replay, hist:[], ts:Date.now()} }
+function gpLoad(id){ const p=gpById(id), s=store.get(gpKey(id), null), I=p && gpInfo(p);
+  return s && s.v===1 && I && typeof s.c==='string' && s.c.length===I.W*I.H ? s : null }
+// The next picture to grow: the rest of this bed first, then the first open bed with one left.
+function gpNextId(from){ const st=gpStats(), p=from && gpById(from);
+  const left=GP_PUZ.filter(q=>!st.solved[q.id] && gpBedOpen(q.bed));
+  return ((p && left.find(q=>q.bed===p.bed && q.n>p.n)) || (p && left.find(q=>q.bed===p.bed)) || left[0] || {}).id || null }
+
+/* ---------- drawing the greenhouse ---------- */
+// Soft watercolor washes: each leaf or petal is a few translucent copies, slightly offset, filled with gradients that fade to clear
+// at the edges (the way the rose tile is painted). No filters anywhere.
+function gpWash(id, c1, c2){ return `<radialGradient id="${id}" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="${c1}" stop-opacity=".75"/><stop offset=".55" stop-color="${c2}" stop-opacity=".45"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>` }
+// The washes live in the page's shared hidden defs (#tileDefs), so the hub card's little pot can use them too.
+const GP_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${gpWash('gpWashG','#8fb07a','#a9c398')}${gpWash('gpWashG2','#5f8a52','#9fbc8a')}${gpWash('gpWashP','#f2b8c0','#efc6c4')}</defs></svg>`;
+function gpLeafPath(x, y, len, w, rot){ return `<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 C${w} ${-len*.25} ${w*.8} ${-len*.75} 0 ${-len} C${-w*.8} ${-len*.75} ${-w} ${-len*.25} 0 0Z"/>` }
+function gpSpray(seed, x0, y0, flip){
+  const r=mulberry32(seed); let leaves='', stems='', blooms='';
+  for(let k=0;k<7;k++){ const a=(flip?-1:1)*(-70+k*22+r()*10), len=60+r()*70, x=x0+(flip?-1:1)*k*6, y=y0-k*4;
+    stems+=`M${x0} ${y0} Q${(x0+x)/2+(flip?-12:12)} ${y-len*.4} ${(x+Math.sin(a*Math.PI/180)*len*.9).toFixed(0)} ${(y-Math.cos(a*Math.PI/180)*len*.9).toFixed(0)} `;
+    leaves+=gpLeafPath(x, y, len, 14+r()*12, a.toFixed(0)) }
+  for(let k=0;k<3;k++){ const bx=x0+(flip?-1:1)*(30+r()*90), by=y0-90-r()*80, rr=11+r()*8;
+    blooms+=[0,72,144,216,288].map(d=>`<ellipse cx="${bx}" cy="${by-rr*.7}" rx="${rr*.55}" ry="${rr}" transform="rotate(${d+r()*20} ${bx} ${by})"/>`).join('')+`<circle cx="${bx}" cy="${by}" r="${rr*.35}" fill="#f3d27c" opacity=".8"/>` }
+  return `<path d="${stems}" stroke="#7d9a6a" stroke-width="2" fill="none" opacity=".45"/>
+    <g fill="url(#gpWashG)">${leaves}</g><g fill="url(#gpWashG2)" transform="translate(${flip?-5:5} 4)">${leaves}</g>
+    <g fill="url(#gpWashP)">${blooms}</g>` }
+function gpGlassSVG(){
+  // The glass house: an arched roof of panes, white-painted mullions, a slanting sunbeam, botanicals in the corners.
+  let m='';
+  for(let x=0;x<=400;x+=50) m+=`M${x} 600 V${(140-Math.sqrt(Math.max(0,1-Math.pow((x-200)/220,2)))*110).toFixed(0)} `;
+  [250,370,490].forEach(y=>{ m+=`M0 ${y} H400 ` });
+  m+=`M-20 140 Q200 -80 420 140 `;
+  return `<svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+    <linearGradient id="gpSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe5ec"/><stop offset=".45" stop-color="#e6f0e6"/><stop offset="1" stop-color="#f4efdf"/></linearGradient>
+    <linearGradient id="gpBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc" stop-opacity=".75"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gpSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/><stop offset=".4" stop-color="#ffefb3" stop-opacity=".4"/><stop offset="1" stop-color="#ffefb3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="600" fill="url(#gpSkyG)"/>
+    <circle cx="330" cy="40" r="150" fill="url(#gpSun)"/>
+    <path d="M250 -10 L400 -10 L400 160 L60 600 L-40 600Z" fill="url(#gpBeam)" opacity=".5"/>
+    <path d="M60 140 Q200 30 340 140" fill="none" stroke="#fff" stroke-width="14" opacity=".35"/>
+    <path d="${m}" fill="none" stroke="#fdfcf6" stroke-width="5" opacity=".75"/>
+    <path d="${m}" fill="none" stroke="#a8b9a4" stroke-width="1.2" opacity=".5" transform="translate(2 2)"/>
+    <g opacity=".85">${gpSpray(5, 10, 610, false)}${gpSpray(9, 390, 610, true)}</g>
+    <g opacity=".55" transform="translate(0 -330) scale(.7)">${gpSpray(13, 0, 600, false)}</g>
+  </svg>` }
+// The potting bench along the bottom: a plank with two terracotta pots of herbs at the ends.
+function gpPotSVG(seed, kind){ const r=mulberry32(seed); let lv='';
+  for(let k=0;k<9;k++) lv+=gpLeafPath(40+(r()-.5)*24, 44, 22+r()*20, 7+r()*5, (-60+k*15+r()*8).toFixed(0));
+  const bloom = kind ? [0,72,144,216,288].map(d=>`<ellipse cx="${46}" cy="${10}" rx="4" ry="7" transform="rotate(${d} 46 16)"/>`).join('') : '';
+  return `<svg viewBox="0 0 80 100" aria-hidden="true"><g fill="url(#gpWashG2)">${lv}</g>${bloom?`<g fill="#e98aa0" opacity=".85">${bloom}</g><circle cx="46" cy="16" r="2.6" fill="#f2c14e"/>`:''}
+    <path d="M14 46 H66 L60 96 H20Z" fill="#c66b43"/><path d="M10 40 H70 V52 H10Z" fill="#d98059"/><path d="M10 40 H70 V43 H10Z" fill="#eba07f"/><path d="M24 58 L28 92" stroke="#e39a76" stroke-width="3" opacity=".6" stroke-linecap="round"/></svg>` }
+// The watering can Waddles carries here (his flipper holds it; same box as the closet's held items).
+const GP_CAN_SVG=`<path d="M140 156 h34 v30 q0 6 -6 6 h-22 q-6 0 -6 -6Z" fill="#7fb3d5"/><path d="M146 156 q11 -16 22 0" stroke="#5d8fb0" stroke-width="4" fill="none"/><path d="M174 166 l16 -14" stroke="#7fb3d5" stroke-width="5" stroke-linecap="round"/><ellipse cx="191" cy="150" rx="5" ry="3.5" transform="rotate(-40 191 150)" fill="#5d8fb0"/><path d="M144 164 h26" stroke="#a9d0e8" stroke-width="3" opacity=".8"/>`;
+let gpSceneDone=false;
+function gpScene(){
+  if(gpSceneDone) return; gpSceneDone=true;
+  $('#gpGlass').innerHTML=gpGlassSVG();
+  $('#gpPotL').innerHTML=gpPotSVG(3, 0); $('#gpPotR').innerHTML=gpPotSVG(8, 1);
+  const r=mulberry32(31);
+  $('#gpPetals').innerHTML=Array.from({length:7},(_,k)=>`<i class="gpPetal" style="left:${(r()*100).toFixed(1)}%;--dx:${(40+r()*80).toFixed(0)}px;--rt:${(200+r()*300).toFixed(0)}deg;animation-duration:${(16+r()*12).toFixed(1)}s;animation-delay:-${(r()*24).toFixed(1)}s;background:${['#f3c0c8','#f7d9de','#fbe3c4','#e9b8c9'][k%4]}"></i>`).join('')+
+    `<i class="gpFly"><svg viewBox="0 0 46 40"><path d="M23 20 C19 8 4 4 4 14 C4 20 14 22 23 20Z M23 20 C27 8 42 4 42 14 C42 20 32 22 23 20Z" fill="#f2b8c0"/><path d="M23 21 C20 28 10 34 10 27 C10 23 17 22 23 21Z M23 21 C26 28 36 34 36 27 C36 23 29 22 23 21Z" fill="#f6d27a"/><ellipse cx="23" cy="21" rx="1.6" ry="7" fill="#5a4a3a"/></svg></i>`;
+}
+// A small picture of a puzzle: colors where grown, moss where planted so far, a seed packet when it's not started.
+function gpMiniSVG(p, c, color){ const I=gpInfo(p); let d='';
+  for(let i=0;i<I.W*I.H;i++){ const on = color ? I.bits[i] : c && c[i]==='1'; if(!on) continue;
+    const x=i%I.W, y=Math.floor(i/I.W), f = color ? GP_PAL[p.rows[y][x]]||'#4e7a43' : '#5b8a4c';
+    d+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>` }
+  return `<svg viewBox="0 0 ${I.W} ${I.H}" shape-rendering="crispEdges" aria-hidden="true">${d}</svg>` }
+
+/* ---------- the garden (choosing a picture) ---------- */
+function gpGardenRender(){
+  const st=gpStats(), cur=store.get('mfb.gpCur', null);
+  $('#gpGStars').textContent='⭐ '+num(stats.stars);
+  $('#gpGCount').textContent=`${gpGrown()} of ${GP_PUZ.length} pictures grown`;
+  $('#gpBeds').innerHTML=GP_BEDS.map((b,bi)=>{ const open=gpBedOpen(bi), list=GP_PUZ.filter(p=>p.bed===bi), got=gpSolvedIn(bi);
+    const tiles=list.map(p=>{ const done=!!st.solved[p.id], s=!done && open ? gpLoad(p.id) : null, mid=s && /[123]/.test(s.c);
+      const inner = done ? gpMiniSVG(p, null, true) : mid ? gpMiniSVG(p, s.c, false) : `<span class="gpSeed">${p.rows.length}×${p.rows.length}</span>`;
+      return `<button class="gpTile${done?' done':''}${mid?' mid':''}${p.id===cur && !done?' cur':''}" data-gp="${p.id}" ${open?'':'disabled'} aria-label="${done?p.name:'A new picture'}, ${p.rows.length} by ${p.rows.length}"><span class="gpTArt">${inner}</span><span class="gpTName">${done?p.name:mid?'Growing':''}</span></button>` }).join('');
+    const lock = open ? '' : `<div class="gpLock">Grow ${b.need} in the ${GP_BEDS[bi-1].name} to open this bed (${gpSolvedIn(bi-1)} so far)</div>`;
+    return `<section class="gpBed${open?'':' locked'}"><h3><span>${b.icon} ${b.name}</span><small>${got} of ${list.length} grown</small></h3><div class="gpTiles">${tiles}</div>${lock}</section>` }).join('');
+}
+function gpGarden(){ gpView='garden'; $('#gp').classList.add('garden'); gpHintClear(); gpGardenRender(); gpPengRefresh();
+  const g=$('#gpGarden'); g.scrollTop=0 }
+
+/* ---------- the puzzle view ---------- */
+// Sizes: square cells as big as the stage allows (at most 64px), with the row tags on the left and the plant markers on top.
+// Clue numbers scale with the cells but never go below a readable 12px.
+function gpLayout(){
+  const p=gpP(); if(!p) return; const I=gpInfo(p), st=$('#gpStage'), sw=Math.min(st.clientWidth, 760)-11, sh=st.clientHeight-10;
+  // The widest seed tag and the tallest marker, measured the way the CSS draws them (digits about .62em wide in Fraunces).
+  const tagW=fs=>Math.max(...I.rc.map(cl=>{ const a=cl.length?cl:[0]; return a.reduce((w,n)=>w+String(n).length*fs*.62,0)+(a.length-1)*fs*.3+fs*.45+15 }));
+  const mkH=fs=>Math.max(...I.cc.map(cl=>(cl.length||1)*(fs*1.02+1)+fs*.55+13));
+  let s=64;
+  for(let k=0;k<4;k++){ const fs=Math.max(12, Math.min(20, s*.46)); s=Math.floor(Math.min(64, (sw-tagW(fs))/I.W, (sh-mkH(fs))/I.H)) }
+  const fs=Math.max(12, Math.min(20, s*.46)), rw=Math.ceil(tagW(fs)), ch=Math.ceil(mkH(fs));
+  const bw=rw+s*I.W, bh=ch+s*I.H, left=Math.round((st.clientWidth-bw)/2), top=Math.round(Math.max(4, (sh-bh)*.45));
+  gpGeo={s, fs, rw, ch, left, top, W:I.W, H:I.H};
+  const b=$('#gpBoard'); b.style.cssText=`left:${left}px;top:${top}px;width:${bw}px;height:${bh}px;--s:${s}px;--fs:${fs.toFixed(1)}px;--rw:${rw}px;--ch:${ch}px`;
+}
+function gpBuild(){
+  const p=gpP(), I=gpInfo(p), g=gpGeo, {W,H}=I;
+  const cells=[]; for(let i=0;i<W*H;i++){ const r=Math.floor(i/W), c=i%W;
+    cells.push(`<i class="${c%5===4 && c<W-1?'r5 ':''}${r%5===4 && r<H-1?'b5':''}"></i>`) }
+  $('#gpGrid').style.cssText=`grid-template-columns:repeat(${W},var(--s));grid-template-rows:repeat(${H},var(--s))`;
+  $('#gpGrid').innerHTML=cells.join('');
+  $('#gpCols').innerHTML=I.cc.map((cl,c)=>`<div class="gpMk${c%5===4 && c<W-1?' r5':''}" data-c="${c}"><span>${(cl.length?cl:[0]).map(n=>`<b>${n}</b>`).join('')}</span></div>`).join('');
+  $('#gpRows').innerHTML=I.rc.map((cl,r)=>`<div class="gpTag${r%5===4 && r<H-1?' b5':''}" data-r="${r}"><span>${(cl.length?cl:[0]).map(n=>`<b>${n}</b>`).join('')}</span></div>`).join('');
+  $('#gpBloomL').innerHTML=''; $('#gpBoard').classList.remove('bloom','bloomed');
+  gpEls=[...$('#gpGrid').children]; gpLastC='';
+  gpRender();
+}
+let gpEls=[], gpLastC='';
+const gpRowDone = (I,c,r) => { for(let x=0;x<I.W;x++){ const i=r*I.W+x; if(I.bits[i] && c[i]!=='1') return false } return true };
+const gpColDone = (I,c,x) => { for(let r=0;r<I.H;r++){ const i=r*I.W+x; if(I.bits[i] && c[i]!=='1') return false } return true };
+// Only what changed is touched: each cell's class comes from its state plus a dot if its whole line is done.
+function gpRender(){
+  if(!Q) return; const p=gpP(), I=gpInfo(p), c=Q.c;
+  const rd=[], cd=[]; for(let r=0;r<I.H;r++) rd.push(gpRowDone(I,c,r)); for(let x=0;x<I.W;x++) cd.push(gpColDone(I,c,x));
+  for(let i=0;i<I.W*I.H;i++){ const el=gpEls[i]; if(!el) continue; const v=c[i], r=Math.floor(i/I.W), x=i%I.W;
+    const k=v==='1'?'gf':v==='2'?'gx':v==='3'?'gx gmx':(rd[r]||cd[x])?'gd':'';
+    if(el._k!==k){ el._k=k; el.className=(x%5===4 && x<I.W-1?'r5 ':'')+(r%5===4 && r<I.H-1?'b5 ':'')+k } }
+  $('#gpRows').querySelectorAll('.gpTag').forEach((e,r)=>e.classList.toggle('done', rd[r]));
+  $('#gpCols').querySelectorAll('.gpMk').forEach((e,x)=>e.classList.toggle('done', cd[x]));
+  $('#gpTitleT').textContent=GP_BEDS[p.bed].name;
+  $('#gpSizeT').textContent=`${I.W}×${I.H}${Q.replay?', growing again':''}`;
+  const left=I.need-[...c].filter((v,i)=>v==='1').length;
+  $('#gpLeft').textContent=`${left} to plant`;
+  $('#gpMis').textContent = Q.mis ? `🥀 ${Q.mis}` : '🌸 0';
+  $('#gpMis').setAttribute('aria-label', Q.mis ? `${Q.mis} wilted` : 'No wilts yet');
+  gpLastC=c;
+  gpPengRefresh();
+}
+function gpToolSet(t){ gpTool=t; $('#gpFill').classList.toggle('on', t===1); $('#gpMark').classList.toggle('on', t===2);
+  $('#gpFill').setAttribute('aria-pressed', t===1); $('#gpMark').setAttribute('aria-pressed', t===2) }
+let gpPengKey='';
+function gpPengRefresh(){
+  if(!P()) return; const w=pengWear(), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===gpPengKey) return; gpPengKey=k;
+  // In the greenhouse he wears a sun hat and carries a watering can, if his own hat and flipper are free.
+  const hat=itemById('sunhat'), svg=adopted() ? pengSVG(w, ' calm', {hat: w.hat ? null : hat && hat.svg, hold: w.hold ? null : GP_CAN_SVG}) : pengSVG({},' shadow');
+  $('#gpPengIcon').innerHTML=svg; $('#gpGPeng').innerHTML=svg;
+}
+
+/* ---------- playing: strokes ----------
+   A stroke starts on pointer down and paints every cell it crosses, locked to the first row or column it moves along.
+   Plant mode plants open squares (it never removes a planted one, since every planted square is right). Mark mode marks
+   open squares, or clears marks when it starts on a mark. A wrong plant wilts into a mark, counts once, and ends the
+   planting for that stroke, so one swipe can't wilt a whole row. */
+let gpStroke=null, gpPluckAt=0;
+const GP_PENTA=[0,2,4,7,9,12,14,16,19,21,24,26];
+function gpPluck(x){ const t=performance.now(); if(t-gpPluckAt<45) return; gpPluckAt=t;
+  const f=330*Math.pow(2, GP_PENTA[x%GP_PENTA.length]/12); tone(f,0.09,'triangle',0.07); tone(f*2,0.05,'sine',0.02,0.01) }
+function gpCellAt(x, y){ const g=gpGeo, r=gpStroke.rect; const c=Math.floor((x-r.left)/g.s), rr=Math.floor((y-r.top)/g.s);
+  return {r:Math.max(0,Math.min(g.H-1,rr)), c:Math.max(0,Math.min(g.W-1,c)), inside: c>=0 && c<g.W && rr>=0 && rr<g.H} }
+function gpPaint(r, c){
+  const S=gpStroke, I=gpInfo(gpP()), i=r*I.W+c; if(S.done.has(i)) return; S.done.add(i);
+  const v=Q.c[i]; let nv=v;
+  if(S.act==='fill'){ if(v!=='0' || S.dead) return; nv = I.bits[i] ? '1' : '3' }
+  else if(S.act==='x'){ if(v!=='0') return; nv='2' }
+  else if(S.act==='unx'){ if(v!=='2') return; nv='0' }
+  if(nv===v) return;
+  if(!S.snap){ S.snap=true; Q.hist.push(Q.c); if(Q.hist.length>40) Q.hist.shift() }
+  Q.c=Q.c.slice(0,i)+nv+Q.c.slice(i+1); S.changed=true;
+  if(nv==='1'){ S.planted++; gpPluck(c+(I.H-1-r)); buzz(4) }
+  else if(nv==='3'){ S.dead=true; Q.mis++; gpWilt(i); }
+  else if(nv==='2') tone(520,0.04,'sine',0.03);
+  else tone(440,0.04,'sine',0.025);
+}
+// Paint from the start cell to (r,c) along the locked axis, so a fast swipe never skips a square.
+function gpPaintTo(r, c){
+  const S=gpStroke;
+  if(!S.axis && (r!==S.r0 || c!==S.c0)) S.axis = Math.abs(r-S.r0)>Math.abs(c-S.c0) ? 'v' : 'h';
+  if(S.axis==='h') r=S.r0; else if(S.axis==='v') c=S.c0;
+  const lr=S.lr, lc=S.lc; S.lr=r; S.lc=c;
+  const steps=Math.max(Math.abs(r-lr), Math.abs(c-lc));
+  for(let k=1;k<=steps;k++) gpPaint(Math.round(lr+(r-lr)*k/steps), Math.round(lc+(c-lc)*k/steps));
+  gpRender(); gpLineFx();
+}
+function gpDown(e){
+  if(!Q || Q.won || !gpUp || gpView!=='puzzle' || document.querySelector('.overlay.open') || gpStroke) return;
+  if(e.pointerType==='mouse' && e.button!==0) return;
+  e.preventDefault(); stir();
+  const grid=$('#gpGrid'); try{ grid.setPointerCapture(e.pointerId) }catch(x){}
+  gpStroke={id:e.pointerId, rect:grid.getBoundingClientRect(), done:new Set(), planted:0, dead:false, snap:false, changed:false, axis:null};
+  const at=gpCellAt(e.clientX, e.clientY); if(!at.inside){ gpStroke=null; return }
+  const I=gpInfo(gpP()), v=Q.c[at.r*I.W+at.c];
+  gpStroke.act = gpTool===1 ? 'fill' : v==='2' ? 'unx' : 'x';
+  gpStroke.r0=gpStroke.lr=at.r; gpStroke.c0=gpStroke.lc=at.c;
+  gpHintClear(); gpLineSnap();
+  gpPaint(at.r, at.c); gpRender(); gpLineFx(); gpPress(at.r*I.W+at.c);
+}
+function gpMove(e){ const S=gpStroke; if(!S || e.pointerId!==S.id) return; e.preventDefault();
+  const at=gpCellAt(e.clientX, e.clientY); if(at.r!==S.lr || at.c!==S.lc) gpPaintTo(at.r, at.c) }
+function gpUpEv(e){ const S=gpStroke; if(!S || e.pointerId!==S.id) return; gpStroke=null;
+  if(e.type==='pointerup' && S.changed) hapTick();   // the iPhone tick only works inside the tap itself
+  if(!S.changed) return;
+  if(S.dead) gpWiltSay();
+  gpSave(); gpCheck();
+}
+function gpPress(i){ const el=gpEls[i]; if(!el || reduceMotion()) return; try{ el.animate([{transform:'scale(.86)'},{transform:'scale(1)'}], {duration:160, easing:'ease-out'}) }catch(x){} }
+// A wrong plant: a little sprout droops and fades on the square, leaving the soft terracotta mark.
+function gpWilt(i){ const el=gpEls[i]; if(!el) return; tone(196,0.16,'sine',0.06); tone(147,0.2,'sine',0.04,0.05);
+  if(reduceMotion()) return;
+  const w=document.createElement('span'); w.className='gpWilt'; w.innerHTML='<svg viewBox="0 0 20 20"><path d="M10 18 V9" stroke="#6f8a4f" stroke-width="2" stroke-linecap="round"/><path d="M10 10 C5 9 4 5 6 3 C9 4 11 7 10 10Z" fill="#8aa86a"/><path d="M10 11 C15 10 16 6 14 4 C11 5 9 8 10 11Z" fill="#9db97e"/></svg>';
+  el.appendChild(w); setTimeout(()=>w.remove(), 900) }
+function gpWiltSay(){ const st=gpStats(); st.wiltTold=(st.wiltTold||0)+1;
+  if(st.wiltTold<=3) toast(pick(["That one stays empty. I marked it for you 🌿","Oops, no seed there. It's marked now 🌿"]), 2400, true);
+  else wadReact('undo'); saveStats() }
+// Lines that just finished get a shimmer and a little chime. gpLineSnap remembers which were done before the stroke.
+let gpDoneBefore=null;
+function gpLineSnap(){ const I=gpInfo(gpP()), c=Q.c; gpDoneBefore={r:[...Array(I.H).keys()].map(r=>gpRowDone(I,c,r)), c:[...Array(I.W).keys()].map(x=>gpColDone(I,c,x))} }
+function gpLineFx(){
+  if(!gpDoneBefore) return; const I=gpInfo(gpP()), c=Q.c, g=gpGeo; let n=0;
+  for(let r=0;r<I.H;r++) if(!gpDoneBefore.r[r] && gpRowDone(I,c,r)){ gpDoneBefore.r[r]=true; gpShimmer('h', r); n++ }
+  for(let x=0;x<I.W;x++) if(!gpDoneBefore.c[x] && gpColDone(I,c,x)){ gpDoneBefore.c[x]=true; gpShimmer('v', x); n++ }
+  if(n){ tone(880,0.12,'sine',0.05); tone(1320,0.16,'sine',0.035,0.06) }
+}
+function gpShimmer(axis, k){ if(reduceMotion() || !gpGeo) return; const g=gpGeo, d=document.createElement('i'); d.className='gpShim '+axis;
+  if(axis==='h') d.style.cssText=`left:${g.rw}px;top:${g.ch+k*g.s}px;width:${g.W*g.s}px;height:${g.s}px`;
+  else d.style.cssText=`left:${g.rw+k*g.s}px;top:${g.ch}px;width:${g.s}px;height:${g.H*g.s}px`;
+  $('#gpBoard').appendChild(d); setTimeout(()=>d.remove(), 800) }
+function gpCheck(){
+  const I=gpInfo(gpP()), c=Q.c, left=I.need-[...c].filter(v=>v==='1').length;
+  if(left===0){ gpWinNow(); return }
+  if(left<=6 && !Q.w6 && I.need>=20){ if(wadReact('last6')){ Q.w6=1; gpSave() } }
+}
+function gpUndo(){
+  if(!Q || Q.won || !gpUp || gpView!=='puzzle') return;
+  if(!Q.hist.length){ toast('Nothing to undo yet', 1200, true); return }
+  hapTick(); gpHintClear(); Q.c=Q.hist.pop(); Q.undos++;
+  tone(520,0.06,'triangle',0.06); wadReact('undo'); gpSave(); gpRender();
+}
+// Hint: first a mark she put on a square that wants a seed (cleared), else the line with the most squares logic can settle
+// from what's on the board right now, and one square in it: a plant if there is one, else a mark.
+function gpHintPick(){
+  const p=gpP(), I=gpInfo(p), c=Q.c;
+  for(let i=0;i<c.length;i++) if(c[i]==='2' && I.bits[i]) return {i, v:'0', wrong:true};
+  const known=[...c].map(v=>v==='1'?1:(v==='2'||v==='3')?0:-1); let best=null;
+  const look=(idx, clue, axis, k)=>{ const o=gpLineSolve(clue, idx.map(i=>known[i])); if(!o) return;
+    const nf=idx.filter((i,x)=>known[i]<0 && o[x]===1), ne=idx.filter((i,x)=>known[i]<0 && o[x]===0), sc=nf.length*2+ne.length;
+    if(sc && (!best || sc>best.sc)) best={sc, nf, ne, axis, k} };
+  for(let r=0;r<I.H;r++) look([...Array(I.W).keys()].map(x=>r*I.W+x), I.rc[r], 'h', r);
+  for(let x=0;x<I.W;x++) look([...Array(I.H).keys()].map(r=>r*I.W+x), I.cc[x], 'v', x);
+  if(!best){ const i=[...c].findIndex((v,k)=>v==='0' && I.bits[k]); return i<0 ? null : {i, v:'1'} }
+  return best.nf.length ? {i:best.nf[0], v:'1', axis:best.axis, k:best.k} : {i:best.ne[0], v:'2', axis:best.axis, k:best.k};
+}
+function gpHint(){
+  if(!Q || Q.won || !gpUp || gpView!=='puzzle') return;
+  const h=gpHintPick(); if(!h) return;
+  hapTick(); gpHintClear(); Q.hints++; gpLineSnap();
+  Q.hist.push(Q.c); if(Q.hist.length>40) Q.hist.shift();
+  Q.c=Q.c.slice(0,h.i)+h.v+Q.c.slice(h.i+1);
+  const st=gpStats(); st.hints++; saveStats();
+  tone(880,0.08,'sine',0.07); tone(1175,0.1,'sine',0.05,0.07);
+  gpRender(); gpLineFx();
+  const el=gpEls[h.i]; if(el) el.classList.add('gh');
+  if(h.axis && gpGeo){ const g=gpGeo, d=document.createElement('i'); d.className='gpHintLine';
+    d.style.cssText = h.axis==='h' ? `left:${g.rw}px;top:${g.ch+h.k*g.s}px;width:${g.W*g.s}px;height:${g.s}px` : `left:${g.rw+h.k*g.s}px;top:${g.ch}px;width:${g.s}px;height:${g.H*g.s}px`;
+    $('#gpBoard').appendChild(d); gpHint.line=d }
+  if(h.wrong) toast('This square wants a seed, so I cleared the mark 🌱', 2400, true);
+  else if(st.hints<=2) toast(h.v==='1' ? 'This row or column says that square gets a seed 🌱' : 'This line says that square stays empty', 2400, true);
+  gpSave(); if(h.v==='1') gpCheck();
+}
+gpHint.line=null;
+function gpHintClear(){ document.querySelectorAll('#gpGrid .gh').forEach(e=>e.classList.remove('gh')); if(gpHint.line){ gpHint.line.remove(); gpHint.line=null } }
+
+/* ---------- solved: the bloom, the stars, the win card ---------- */
+function gpFunCtx(){ const p=gpP(), I=gpInfo(p);
+  return {ts:Date.now(), p:settings.player||'Beth', d:today(), g:'gp', l:p.n, nm:p.name, sz:I.W, dl:0, t:p.bed, b:GP_NAME,
+    k:Q.mis ? `${Q.mis} wilted` : 'no wilts', s:Math.round(Q.el||0), h:(Q.hints||0)+(Q.undos||0), v:APP_VERSION} }
+function gpRecord(p, I, prev){
+  const st=gpStats();
+  if(stats.gpWins===1) return '🌱 Your very first picture! The garden has begun.';
+  if(!Q.mis && st.perfect===1) return '🌸 Your first picture with no wilts at all!';
+  if(prev && Q.el<prev) return `⏱️ Your fastest ${I.W}×${I.H} yet! (old best ${fmt(prev)})`;
+  if(p.bed>0 && gpSolvedIn(p.bed)===1) return `${GP_BEDS[p.bed].icon} Your first picture in the ${GP_BEDS[p.bed].name}!`;
+  return `🌷 Picture ${num(gpGrown())} of ${GP_PUZ.length} grown. Keep it going!`;
+}
+// The win: paid once (Q.paid is saved before any stars move, so a reload or Undo can't pay twice), then the bloom, then the card.
+function gpWinNow(){
+  const p=gpP(), I=gpInfo(p); if(Q.won && Q.paid) return;
+  Q.won=true; gpHintClear(); gpStroke=null;
+  const st=gpStats(), first=!st.solved[p.id] && !Q.replay, perfect=!Q.mis;
+  const base=GP_STARS[I.W]||GP_STARS[10], bonus=perfect ? Math.round(base*GP_PERFECT) : 0, earned=Math.round((base+bonus)*(first?1:GP_REPLAY));
+  if(Q.paid) return;
+  Q.paid=true; Q.earned=earned; gpSave();
+  stats.stars+=earned;
+  if(!first){ saveStats(true); gpBloom(p, ()=>{ toast(`🌱 ${p.name} grown again! +${num(earned)} ⭐`, 2600); setTimeout(()=>{ if(gpUp) gpGarden() }, 1400) }); return }
+  const prev=st.best[I.W]||0;
+  stats.gpWins=(stats.gpWins||0)+1; st.solved[p.id]=today(); st.mist+=Q.mis; if(perfect){ st.perfect++; if(I.W>=10) st.bigPerfect=(st.bigPerfect||0)+1 }
+  if(!prev || Q.el<prev) st.best[I.W]=Q.el;
+  const hr=now().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
+  playDay();
+  funReset(Object.assign(gpFunCtx(), {st:earned}));
+  const mine=gpRecord(p, I, prev), opened=GP_BEDS.findIndex((b,bi)=>bi===p.bed+1 && gpSolvedIn(p.bed)===b.need);
+  const extra=winExtras({game:'gp', earned, perfect:perfect && !Q.undos, noHelp:!Q.hints && !Q.undos, tiles:0, tier:0, daily:false, elapsed:Q.el, combo:0, level:p.n, wander:GP_WANDER[I.W]||2});
+  if(opened>0) extra.unshift(`${GP_BEDS[opened].icon} The ${GP_BEDS[opened].name} is open!`);
+  const fromWaddles=adopted() && Math.random()<.2, note=fromWaddles ? waddlesNote(p.n) : nextNote(p.n, 'gp');
+  saveStats(true); settings.lastGame='gp'; saveSettings();
+  gpWinInfo={earned, base, bonus, perfect, mine, extra, note, fromWaddles, p, el:Q.el, mis:Q.mis};
+  sfx.win(); buzz([30,60,30]);
+  gpBloom(p, ()=>setTimeout(gpWinCard, 700));
+}
+// The bloom: every planted square turns its own color, rippling out from the middle, the grid lines melt into paper,
+// a watercolor wash spreads behind, and the picture's name comes up on a seed packet. Transform and opacity only.
+function gpBloom(p, after){
+  const I=gpInfo(p), g=gpGeo, b=$('#gpBoard'), L=$('#gpBloomL'); if(!g){ after(); return }
+  const cx=(I.W-1)/2, cy=(I.H-1)/2, md=Math.hypot(cx,cy)||1; let h='';
+  for(let i=0;i<I.W*I.H;i++){ if(!I.bits[i]) continue; const x=i%I.W, y=Math.floor(i/I.W), d=Math.hypot(x-cx,y-cy)/md;
+    h+=`<i style="left:${x*g.s}px;top:${y*g.s}px;background:${GP_PAL[p.rows[y][x]]||'#4e7a43'};animation-delay:${(.15+d*.75).toFixed(2)}s"></i>` }
+  L.style.cssText=`left:${g.rw}px;top:${g.ch}px;width:${I.W*g.s}px;height:${I.H*g.s}px`;
+  L.innerHTML=`<b class="gpWashBg"></b><b class="gpPaper"></b>${h}<div class="gpNameTag"><small>${gpIts(p)[0]}</small>${gpIts(p)[1]}</div>`;
+  b.classList.remove('bloom','bloomed'); void b.offsetWidth; b.classList.add('bloom');
+  [523,659,784,988,1175].forEach((f,k)=>tone(f,0.3,'sine',0.06,0.15+k*0.12));
+  setTimeout(()=>{ praise(pick(['It bloomed! 🌸','Look at that! 🌷','So pretty! 🌼','Green thumb! 🌿'])) }, 900);
+  setTimeout(()=>{ b.classList.add('bloomed'); after() }, reduceMotion() ? 600 : 1900);
+}
+function gpWinCard(){
+  const I=gpWinInfo; if(!I) return;
+  winSkin('gp');
+  $('#gpWinArt').innerHTML=gpMiniSVG(I.p, null, true);
+  $('#winTitle').textContent = Math.random()<.5 ? pick(['In full bloom!','Look what you grew!','A little garden miracle!']) : pick(PRAISE_TITLES);
+  const bare=t=>String(t).toLowerCase().replace(/[^a-z ]/g,'').trim();
+  $('#winPraise').textContent=gpIts(I.p).join(' ')+'! '+pick(PRAISE_LINES.filter(l=>bare(l)!==bare(I.note)));
+  $('#mine').textContent=I.mine;
+  $('#stTime').textContent=fmt(I.el); $('#stStars').textContent='+'+num(I.earned); $('#stCombo').textContent = I.mis ? I.mis : '🌸';
+  const chips=[`🪴 ${gpInfo(I.p).W}×${gpInfo(I.p).H} picture +${num(I.base)}`];
+  if(I.perfect) chips.push(`🌸 No wilts! +${num(I.bonus)}`);
+  chips.push(...I.extra);
+  const ask = !adopted() ? (stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Tap Waddles' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`)
+    : (c=>c?`🐧 You can buy the ${c.name} for ${P().name}!`:'')(affordableItem());
+  $('#winChips').innerHTML=winChipsHTML(chips, ask);
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy f-love')}</span>`:'')+(I.fromWaddles ? `“${I.note}”<small>Love, ${P().name} 🐧</small>` : `“${I.note}”<div class="lFoot">${reactsHTML()}<small>Love, Lukas</small></div>`);
+  noteReact=null; noteText=I.fromWaddles ? '' : I.note;
+  $('#winMsg').textContent=''; $('#winMsg').style.display='none';
+  const spicy=SPICY.test($('#winTitle').textContent+' '+$('#winPraise').textContent+' '+(I.fromWaddles?'':I.note));
+  const nx=gpNextId(I.p.id);
+  $('#nextBtn').textContent = spicy ? 'Yes Sir' : nx ? 'Next picture 🌱' : 'Back to the garden';
+  winNext=()=>showNotices(()=>{ if(!gpUp) return; const n=gpNextId(I.p.id); if(n) gpOpen(n); else gpGarden() });
+  gpWinInfo=null;
+  playWinEntrance(I.earned); open('#win');
+}
+function gpOpen(id){
+  const p=gpById(id); if(!p || !gpBedOpen(p.bed)) return;
+  closeAll(); gpHintClear(); gpStroke=null;
+  if(Q && Q.id!==id) gpSave();
+  const st=gpStats(), s=gpLoad(id), done=!!st.solved[id];
+  if(s && !s.won) Q=s;
+  else { Q=gpFresh(p, done); st.played++; saveStats() }
+  gpView='puzzle'; $('#gp').classList.remove('garden'); store.set('mfb.gpCur', id); gpSave();
+  gpLayout(); gpBuild();
+  if(done && !s) toast(`Growing the ${p.name} again for fun 🌱`, 2000, true);
+}
+function gpAgain(){ if(!Q) return; const p=gpP(); closeAll(); gpHintClear(); Q=gpFresh(p, !!gpStats().solved[p.id] || Q.replay); gpSave(); gpLayout(); gpBuild() }
+function gpShow(){
+  gpScene(); hideHome(); closeAll(); if(tpUp) tpHide();
+  gpUp=true; document.body.classList.add('gpOn'); settings.lastGame='gp'; saveSettings();
+  const cur=store.get('mfb.gpCur', null), s=cur && gpLoad(cur);
+  if(s && !s.won && /[123]/.test(s.c) && gpBedOpen(gpById(cur).bed)){ gpOpen(cur); toast(`Welcome back! ${GP_BEDS[gpById(cur).bed].icon} ${GP_BEDS[gpById(cur).bed].name}`, 1800) }
+  else gpGarden();
+  gpToolSet(gpTool); stir();
+  const st=gpStats(); if(!st.hi){ st.hi=1; saveStats(); setTimeout(()=>{ if(gpUp && !document.querySelector('.overlay.open')) gpHowOpen() }, 650) }
+}
+function gpHide(){ if(!gpUp) return; gpUp=false; gpStroke=null; gpHintClear(); document.body.classList.remove('gpOn'); gpSave() }
+function gpHowOpen(){ const p=GP_PUZ[0]; $('#gpHowArt').innerHTML=`<div class="gpHowMini">${[...gpInfo(p).bits].map(v=>`<i class="${v?'f':''}"></i>`).join('')}</div>`; open('#gpHow') }
+function gpHome(){ tone(700,0.05,'triangle',0.06); gpHide(); showHome() }
+// Taps. Strokes use pointer events on the grid (touch-action:none there, so a drag paints instead of scrolling).
+{ const gr=$('#gpGrid'); gr.addEventListener('pointerdown', gpDown); gr.addEventListener('pointermove', gpMove);
+  gr.addEventListener('pointerup', gpUpEv); gr.addEventListener('pointercancel', gpUpEv); gr.addEventListener('lostpointercapture', gpUpEv);
+  gr.addEventListener('contextmenu', e=>e.preventDefault()) }
+$('#gpFill').addEventListener('click', ()=>{ hapTick(); gpToolSet(1); tone(660,0.05,'triangle',0.05) });
+$('#gpMark').addEventListener('click', ()=>{ hapTick(); gpToolSet(2); tone(500,0.05,'triangle',0.05) });
+$('#gpUndo').addEventListener('click', gpUndo);
+$('#gpHintB').addEventListener('click', gpHint);
+$('#gpPengB').addEventListener('click', ()=>{ tone(880,0.05,'triangle',0.06); openCloset() });
+$('#gpGPengB').addEventListener('click', ()=>{ tone(880,0.05,'triangle',0.06); openCloset() });
+$('#gpHome').addEventListener('click', gpHome);
+$('#gpGHome').addEventListener('click', gpHome);
+$('#gpMenuB').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); open('#gpMenu') });
+$('#gpGardenB').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); gpSave(); gpGarden() });
+$('#gpBeds').addEventListener('click', e=>{ const t=e.target.closest('[data-gp]'); if(!t || t.disabled) return; hapTick(); tone(784,0.08,'triangle',0.07); gpOpen(t.dataset.gp) });
+let gpNewArm=0;
+$('#gpAgainB').addEventListener('click', ()=>{
+  if(gpMid() && Date.now()-gpNewArm>2500){ gpNewArm=Date.now(); $('#gpAgainB').textContent='Tap again to start over'; setTimeout(()=>{ $('#gpAgainB').textContent='↺ Start this picture over' }, 2500); return }
+  $('#gpAgainB').textContent='↺ Start this picture over'; gpNewArm=0; gpAgain() });
+$('#gpBedsB').addEventListener('click', ()=>{ closeAll(); gpSave(); gpGarden() });
+$('#gpHowB').addEventListener('click', gpHowOpen);
+$('#gpOptB').addEventListener('click', ()=>{ buildOptions(); open('#options') });
+$('#gpHubB').addEventListener('click', ()=>{ closeAll(); gpHide(); showHome() });
+// The clock runs only while she's on a puzzle she has started.
+setInterval(()=>{
+  if(!gpUp || gpView!=='puzzle' || !Q || Q.won || !/[123]/.test(Q.c) || document.hidden || document.querySelector('.overlay.open')) return;
+  Q.el++; if(Q.el%5===0) gpSave();
+}, 1000);
+window.addEventListener('resize', ()=>{ if(!gpUp || gpView!=='puzzle' || !Q) return; clearTimeout(gpLayout._t); gpLayout._t=setTimeout(()=>{ gpLayout(); if(Q.won){ gpBuild(); gpBloom(gpP(), ()=>{}) } else gpBuild() }, 120) });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) gpSave() });
+// The hub card's little picture: a seedling tray with a half-grown heart.
+function gpHubArt(){ const p=GP_PUZ[0], I=gpInfo(p), part=[1,3,5,6,7,8,9,11,12,13];
+  return `<span class="gpHubTray">${[...I.bits].map((v,i)=>`<i class="${v && part.includes(i)?'f':!v && (i===0||i===4||i===20)?'x':''}"></i>`).join('')}</span>${gpPotSVG(8,1)}` }
+
 /* ---------- the hub: a card per game, the one she played last first ---------- */
 function hubFill(){
-  const last=settings.lastGame==='tp' ? 'tp' : 'mj', tp=stats.tp||{}, tw=stats.tpWins||0;
-  $('#hmGo').classList.toggle('fav', last==='mj'); $('#hmTp').classList.toggle('fav', last==='tp');
+  const last=['tp','gp'].includes(settings.lastGame) ? settings.lastGame : 'mj', tp=stats.tp||{}, tw=stats.tpWins||0;
+  $('#hmGo').classList.toggle('fav', last==='mj'); $('#hmTp').classList.toggle('fav', last==='tp'); $('#hmGp').classList.toggle('fav', last==='gp');
+  $('#home').classList.add('three');
+  { const gw=gpGrown(), cur=store.get('mfb.gpCur', null), s=cur && gpLoad(cur), pz=cur && gpById(cur), nx=gpById(gpNextId(cur)||'');
+    const bed = s && !s.won && /[123]/.test(s.c) && pz ? pz.bed : nx ? nx.bed : GP_BEDS.length-1;
+    $('#hmGpLevel').textContent = s && !s.won && /[123]/.test(s.c) && pz ? `${GP_BEDS[bed].icon} ${pz.rows.length}×${pz.rows.length} growing` : `${GP_BEDS[bed].icon} ${GP_BEDS[bed].name}`;
+    $('#hmGpP').textContent = gw ? `${num(gw)} of ${GP_PUZ.length} pictures grown` : 'Little pictures to grow' }
   $('#hmMjP').textContent=`${num(stats.wins||0)} win${stats.wins===1?'':'s'}`;
   const sv=T || store.get('mfb.tp', null), cur = sv && !sv.won ? sv.n : (tp.deal||0)+1;
   $('#hmTpLevel').textContent=`Deal ${num(cur)}`;
   $('#hmTpP').textContent = tw ? `${num(tw)} win${tw===1?'':'s'}, best streak ${tp.best||0}` : 'Solitaire in the pines';
 }
-$('#hmTp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); tpShow() });
+$('#hmTp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); if(gpUp) gpHide(); tpShow() });
+$('#hmGp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); gpShow() });
 
 /* ---------- start ---------- */
-$('#tileDefs').innerHTML=TILE_DEFS+PENG_DEFS;
+$('#tileDefs').innerHTML=TILE_DEFS+PENG_DEFS+GP_DEFS;
 // Every player gets a penguin with a free red beanie.
 const newPenguin = !stats.penguin; let relocked=false;
 if(newPenguin){ stats.penguin={name:'Waddles', owned:[], wear:{}, adopted:false}; saveStats() }
