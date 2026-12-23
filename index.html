@@ -1546,7 +1546,7 @@ body.idle #gp .gpPetal,body.idle #gp .gpFly,body.idle #gp .gpFly svg{animation-p
 }
 body.gpOn #options .mjOnly{display:none}
 body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,.9)}
-/* ---------- Leaf Sweep: a rainy fall yard at dusk, seen from a cozy porch ----------
+/* ---------- Storm Sweeper: a rainy fall yard at dusk, seen from a cozy porch ----------
    Palette: storm slate, storm plum, maple red, pumpkin, mustard, damp moss, and warm porch-light cream.
    Type: Caprasimo (a soft, chunky harvest-fair serif) for names and the numbers in the yard; Cooper Black or Georgia offline.
    Everything static is painted once; only transform and opacity animate (rain, leaves, the far-off flash, the clouds parting). */
@@ -1624,7 +1624,9 @@ body.lfOn .praise{top:22%;text-shadow:0 3px 0 #5a3d2b,0 0 24px rgba(255,214,140,
 .lfc.h::before,.lfc.o.b::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--lfL0) center/100% 100% no-repeat}
 .lfc.v1::before{background-image:var(--lfL1)}.lfc.v2::before{background-image:var(--lfL2)}.lfc.v3::before{background-image:var(--lfL3)}.lfc.v4::before{background-image:var(--lfL4)}
 .lfc.h.mx::before{transform:scaleX(-1)}
-.lfc.f::after{content:'';position:absolute;inset:0;background:var(--lfStake) center/88% no-repeat;z-index:2}
+.lfc.f::after{content:'';position:absolute;inset:0;background:var(--lfStake) center/100% no-repeat;z-index:2}
+.lfc.h.f{background:#33425a;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.55)}
+.lfc.h.f::before{opacity:.28}
 .lfc.fp::after{animation:lfStakeIn .38s cubic-bezier(.3,1.6,.5,1)}
 @keyframes lfStakeIn{from{opacity:0;transform:translateY(-35%) scale(.5)}}
 .lfc.o{background:radial-gradient(circle at 35% 28%,#e2e2bb,#cacd9d 72%,#bcc08e);box-shadow:inset 0 1px 2px rgba(40,50,20,.28)}
@@ -1843,7 +1845,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
   <div class="hmGames"><button class="hmGame mj" id="hmGo"><span class="gArt" id="hmMjArt"></span><span class="gTxt"><span class="t">Mahjong</span><span class="s" id="hmLevel">Level 1</span><span class="p" id="hmMjP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
   <button class="hmGame tp" id="hmTp"><span class="gArt" id="hmTpArt"></span><span class="gTxt"><span class="t">TriPeaks</span><span class="s" id="hmTpLevel">Deal 1</span><span class="p" id="hmTpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
   <button class="hmGame gp" id="hmGp"><span class="gArt" id="hmGpArt"></span><span class="gTxt"><span class="t">Bloom Grid</span><span class="s" id="hmGpLevel">Seed Tray</span><span class="p" id="hmGpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
-  <button class="hmGame lf" id="hmLf"><span class="gArt" id="hmLfArt"></span><span class="gTxt"><span class="t">Leaf Sweep</span><span class="s" id="hmLfLevel">Drizzle</span><span class="p" id="hmLfP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
+  <button class="hmGame lf" id="hmLf"><span class="gArt" id="hmLfArt"></span><span class="gTxt"><span class="t">Storm Sweeper</span><span class="s" id="hmLfLevel">Drizzle</span><span class="p" id="hmLfP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
   <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Waddles</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
 
@@ -1971,7 +1973,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
   <p>Every picture can be solved with clue logic alone. No guessing needed! 🌸</p>
 </div></div>
 
-<div id="lfRoot" aria-label="Leaf Sweep">
+<div id="lfRoot" aria-label="Storm Sweeper">
   <div class="lfSky" id="lfSky"></div>
   <div class="lfSkyB"></div>
   <div class="lfSun"></div>
@@ -2001,7 +2003,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
   </div>
   <div id="lfPick">
     <div class="lfPHead"><button class="lfBtn" id="lfPHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
-      <div class="lfPTitle"><b>Leaf Sweep</b><span id="lfPCount"></span></div><span class="lfPStars" id="lfPStars"></span></div>
+      <div class="lfPTitle"><b>Storm Sweeper</b><span id="lfPCount"></span></div><span class="lfPStars" id="lfPStars"></span></div>
     <div id="lfResume"></div>
     <button class="lfPStage" id="lfPPengB" aria-label="Waddles"><span class="lfPPeng" id="lfPPeng"></span></button>
     <div id="lfCards"></div>
@@ -2011,7 +2013,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
 
 <div class="overlay" id="lfMenu"><div class="panel lfPanel">
   <button class="close" data-close>&times;</button>
-  <h2>Leaf Sweep</h2>
+  <h2>Storm Sweeper</h2>
   <button class="btn big lfG" id="lfPickB">🍂 Choose a yard</button>
   <button class="btn wood" id="lfAgainB">↺ Start this yard again</button>
   <button class="btn wood" id="lfHowB">How to play</button>
@@ -2021,7 +2023,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
 
 <div class="overlay" id="lfHow"><div class="panel lfPanel howto">
   <button class="close" data-close>&times;</button>
-  <h2>How to Play Leaf Sweep</h2>
+  <h2>How to Play Storm Sweeper</h2>
   <div class="lfHowArt"><i class="lfc o n1">1</i><i class="lfc o n2">2</i><i class="lfc h v1 f"></i><i class="lfc o n0"></i><i class="lfc o n1">1</i><i class="lfc h v3"></i></div>
   <p><b>Rake the leaves off the yard.</b> A few piles hide a puddle.</p>
   <p>A number says how many puddles touch that square, counting all 8 around it (corners too).</p>
@@ -2204,7 +2206,7 @@ body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.23.82';
+const APP_VERSION = '2026.12.23.83';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -2409,8 +2411,8 @@ const TROPHIES = [
   {id:'gp10',     icon:'🪴', name:'Green Thumb',      desc:'Grow 10 Bloom Grid pictures',               goal:s=>[s.gpWins||0,10]},
   {id:'gpNoWilt', icon:'🌸', name:'Not a Single Wilt', desc:'Grow a 10×10 or bigger picture with no wilts', goal:s=>[(s.gp&&s.gp.bigPerfect)||0,1]},
   {id:'gpAll',    icon:'💐', name:'Full Bloom',       desc:'Grow every picture in the garden',          goal:s=>[Object.keys((s.gp&&s.gp.solved)||{}).filter(id=>GP_PUZ.some(p=>p.id===id)).length,GP_PUZ.length]},
-  {id:'lf1',      icon:'🍂', name:'First Rake',       desc:'Rake your first Leaf Sweep yard',           goal:s=>[s.lfWins||0,1]},
-  {id:'lf10',     icon:'🍁', name:'Yard Keeper',      desc:'Rake 10 Leaf Sweep yards',                  goal:s=>[s.lfWins||0,10]},
+  {id:'lf1',      icon:'🍂', name:'First Rake',       desc:'Rake your first Storm Sweeper yard',           goal:s=>[s.lfWins||0,1]},
+  {id:'lf10',     icon:'🍁', name:'Yard Keeper',      desc:'Rake 10 Storm Sweeper yards',                  goal:s=>[s.lfWins||0,10]},
   {id:'lfDry',    icon:'☂️', name:'Not a Drop',       desc:'Rake a Thunderstorm yard with no splashes', goal:s=>[(s.lf&&s.lf.bigClean)||0,1]},
   {id:'lfStorm',  icon:'⛈️', name:'Storm Chaser',     desc:'Rake 5 Thunderstorm yards',                 goal:s=>[+((s.lf&&s.lf.w&&s.lf.w[2])||0),5]},
   {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
@@ -4643,7 +4645,7 @@ function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   if(dd.size) lines.push(['☀️',`You did ${pl(dd.size,'Daily Challenge')}`]);
   if(tpw.length) lines.push(['🃏',`You won ${pl(tpw.length,'TriPeaks deal')}`+(Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))>=8 ? `, best streak <b>${Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))}</b>` : '')]);
   if(gpw.length) lines.push(['🌷',`You grew ${pl(gpw.length,'Bloom Grid picture')}`+(gpw.some(r=>r.k==='no wilts') ? `, ${pl(gpw.filter(r=>r.k==='no wilts').length,'with no wilts','with no wilts')}` : '')]);
-  if(lfw.length) lines.push(['🍂',`You raked ${pl(lfw.length,'Leaf Sweep yard')}`+(lfw.some(r=>r.k==='no splashes') ? `, ${pl(lfw.filter(r=>r.k==='no splashes').length,'with no splashes','with no splashes')}` : '')]);
+  if(lfw.length) lines.push(['🍂',`You raked ${pl(lfw.length,'Storm Sweeper yard')}`+(lfw.some(r=>r.k==='no splashes') ? `, ${pl(lfw.filter(r=>r.k==='no splashes').length,'with no splashes','with no splashes')}` : '')]);
   const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d), ...gpw.map(r=>r.d), ...lfw.map(r=>r.d)]).size;
   if(days>=2) lines.push(['🔥', days===7 ? 'You played <b>every single day</b>' : `You played <b>${days} of 7 days</b>`]);
   const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0)+gpw.reduce((a,r)=>a+(+r.st||0),0)+lfw.reduce((a,r)=>a+(+r.st||0),0);
@@ -5517,7 +5519,7 @@ function showTitle(){
   const el=document.createElement('div'); el.id='titleCard';
   el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
     <div class="tcTiles four">${t('F4')}${card}${grid}${yard}</div>
-    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong, TriPeaks, Bloom Grid and Leaf Sweep 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
+    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong, TriPeaks, Bloom Grid and Storm Sweeper 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
   document.body.appendChild(el); titleUp=true;
   if(audioUnlocked()) [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));   // the chime only once she's touched the page
   const go=()=>{ if(!titleUp) return; showHome(); titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
@@ -6087,7 +6089,7 @@ function openPing(how){
   if(!FUN_FORM || !FUN_ENTRY || !navigator.onLine || Date.now()-pingAt<10*60e3) return;
   pingAt=Date.now();
   const lv=(G && !G.daily && G.level) || store.get('mfb.level', START_LEVEL);
-  const line=[settings.player||'Beth', '📱 '+how, lfUp ? LF_NAME+': '+(lfView==='pick' || !LF ? 'choosing a yard' : lfLV().name+' yard') : gpUp && Q && gpP() ? GP_NAME+': '+(gpView==='garden' ? 'the garden' : gpP().name) : tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : '')+(stats.gpWins ? ', '+num(stats.gpWins)+' Bloom Grid' : '')+(stats.lfWins ? ', '+num(stats.lfWins)+' Leaf Sweep' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+  const line=[settings.player||'Beth', '📱 '+how, lfUp ? LF_NAME+': '+(lfView==='pick' || !LF ? 'choosing a yard' : lfLV().name+' yard') : gpUp && Q && gpP() ? GP_NAME+': '+(gpView==='garden' ? 'the garden' : gpP().name) : tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : '')+(stats.gpWins ? ', '+num(stats.gpWins)+' Bloom Grid' : '')+(stats.lfWins ? ', '+num(stats.lfWins)+' Storm Sweeper' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
   try{ fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
 }
 setTimeout(()=>openPing('Opened the game'), 3000);
@@ -7753,7 +7755,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) gpSave()
 function gpHubArt(){ const p=GP_PUZ[0], I=gpInfo(p), part=[1,3,5,6,7,8,9,11,12,13];
   return `<span class="gpHubTray">${[...I.bits].map((v,i)=>`<i class="${v && part.includes(i)?'f':!v && (i===0||i===4||i===20)?'x':''}"></i>`).join('')}</span>${gpPotSVG(8,1)}` }
 
-/* ---------- Beth's Games: Leaf Sweep (a rainy-day logic game in a fall yard) ----------
+/* ---------- Beth's Games: Storm Sweeper (a rainy-day logic game in a fall yard) ----------
    The fourth game. The yard is a lawn under piles of fallen leaves, and some piles hide a puddle. A raked square shows how
    many puddles touch it (all 8 around, corners too). Rake every dry square to clear the yard; flags mark the puddles.
    Tap rakes (or flags, with the Rake/Flag switch); a long press flags; tapping a number whose flags are all down rakes the
@@ -7769,7 +7771,7 @@ function gpHubArt(){ const p=GP_PUZ[0], I=gpInfo(p), part=[1,3,5,6,7,8,9,11,12,1
    LF is the yard in progress: {v, lv, n, W, H, N, m (puddles, '0'/'1' per cell; null until the first tap), f (first tap),
    s (per cell: 0 leaves, 1 raked, 2 flagged), hits, hitAt (the puddle just stepped in, else -1), prev (s before that tap),
    undos, hints, el (seconds), logged (its splash row went to the form), paid, won, w6, ts}. */
-const LF_NAME='Leaf Sweep';
+const LF_NAME='Storm Sweeper';
 // Sizes, opened in order: the next one opens after `need` wins on the one before. Stars by size, plus LF_CLEAN for no splashes.
 const LF_LEVELS=[{name:'Drizzle', icon:'🌦️', W:8, H:8, N:10, stars:400, wander:1, need:0},
   {name:'Downpour', icon:'🌧️', W:9, H:12, N:18, stars:900, wander:2, need:3},
@@ -7779,7 +7781,7 @@ const LF_CLEAN=.4;
 // splashes count for more. When they run out, the splash card only offers starting the yard again.
 const LF_FREE_UNDOS=Infinity;
 const LF_HOLD_MS=350;
-/* ---------- Leaf Sweep logic: neighbors, the deduction step, the no-guess generator ---------- */
+/* ---------- Storm Sweeper logic: neighbors, the deduction step, the no-guess generator ---------- */
 // Cells are r*W+c. lfNbrs(W,H) lists each cell's up-to-8 neighbors, worked out once per size.
 const LF_NB={};
 function lfNbrs(W, H){ const k=W+'x'+H; if(LF_NB[k]) return LF_NB[k];
@@ -7877,7 +7879,7 @@ function lfPileSVG(k){ const r=mulberry32(101+k*37), P=LF_LEAF_PALS[k]; let g=''
       : `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 -7 C4 -4 4 3 0 7 C-4 3 -4 -4 0 -7Z" fill="${c}"/><path d="M0 -6 V7" stroke="rgba(60,30,15,.45)" stroke-width=".8"/></g>` }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><radialGradient id="m" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#4e3220"/></radialGradient></defs><rect x="1" y="1" width="38" height="38" rx="9" fill="url(#m)"/>${g}<rect x="1" y="1" width="38" height="38" rx="9" fill="none" stroke="rgba(255,230,190,.18)" stroke-width="1.2"/></svg>` }
 // The flag: a little garden stake with a mustard pennant. The puddle: a slate pool with a ripple, on wet soil.
-const LF_STAKE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><ellipse cx="17" cy="34" rx="7" ry="2.4" fill="rgba(0,0,0,.3)"/><path d="M16 34 V8" stroke="#7a5233" stroke-width="3" stroke-linecap="round"/><path d="M16.6 8 L31 13 L16.6 19Z" fill="#e8b23a"/><path d="M16.6 8 L31 13 L16.6 13Z" fill="#f4cf6a"/><circle cx="16" cy="7.5" r="2" fill="#5a3d2b"/></svg>`;
+const LF_STAKE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><ellipse cx="15" cy="35" rx="8" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M14 35 V6" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M14 35 V6" stroke="#3a2a1e" stroke-width="2.6" stroke-linecap="round"/><path d="M15 5.5 L35 13.5 L15 21.5Z" fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M15 5.5 L35 13.5 L15 21.5Z" fill="#e3241b"/><path d="M15 5.5 L35 13.5 L15 13.5Z" fill="#ff5a44"/></svg>`;
 const LF_PUDDLE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#5b4a3a"/><ellipse cx="20" cy="21" rx="15" ry="11" fill="#3e5a72"/><ellipse cx="20" cy="21" rx="15" ry="11" fill="none" stroke="#2b4155" stroke-width="1.5"/><ellipse cx="16" cy="17" rx="6" ry="2.2" fill="#9cc0d6" opacity=".55"/><ellipse cx="23" cy="23" rx="5" ry="3" fill="none" stroke="#86a9c0" stroke-width="1" opacity=".7"/><path d="M8 30 q3 -2 5 0" stroke="#7a8f4a" stroke-width="1.6" fill="none"/><path d="M29 9 q2 2 4 0" stroke="#7a8f4a" stroke-width="1.6" fill="none"/></svg>`;
 const lfURI = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 { const ds=document.documentElement.style; for(let k=0;k<5;k++) ds.setProperty('--lfL'+k, lfURI(lfPileSVG(k))); ds.setProperty('--lfStake', lfURI(LF_STAKE)); ds.setProperty('--lfPud', lfURI(LF_PUDDLE));
