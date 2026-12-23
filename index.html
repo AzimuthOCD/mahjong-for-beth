@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" media="print" onload="this.media='all'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Beth's Games">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -1545,6 +1546,265 @@ body.idle #gp .gpPetal,body.idle #gp .gpFly,body.idle #gp .gpFly svg{animation-p
 }
 body.gpOn #options .mjOnly{display:none}
 body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,.9)}
+/* ---------- Leaf Sweep: a rainy fall yard at dusk, seen from a cozy porch ----------
+   Palette: storm slate, storm plum, maple red, pumpkin, mustard, damp moss, and warm porch-light cream.
+   Type: Caprasimo (a soft, chunky harvest-fair serif) for names and the numbers in the yard; Cooper Black or Georgia offline.
+   Everything static is painted once; only transform and opacity animate (rain, leaves, the far-off flash, the clouds parting). */
+#lfRoot{--slate:#2b3645;--slate2:#3e4c60;--plum:#4d3a58;--maple:#b5382a;--pumpkin:#e0782c;--mustard:#d8a23a;--ochre:#c08a3e;--moss:#5d7240;--bark:#5a3d2b;--cream:#f5e9d3;
+  --lfFont:"Caprasimo","Cooper Black","Cooper Std","Rockwell",Georgia,serif;--skyH:calc(env(safe-area-inset-top) + 200px);
+  position:fixed;inset:0;z-index:12000;display:none;overflow:hidden;color:var(--cream);background:#26331f}
+body.lfOn #lfRoot{display:block}
+body.lfOn #app,body.lfOn #scenery,body.lfOn #festive{visibility:hidden}
+body.lfOn #pengPop{z-index:13000;bottom:calc(env(safe-area-inset-bottom) + 104px);background:#f5e9d3;color:#5a3d2b}
+body.lfOn #options .mjOnly{display:none}
+body.lfOn .praise{top:22%;text-shadow:0 3px 0 #5a3d2b,0 0 24px rgba(255,214,140,.9)}
+/* the sky and what drifts across it */
+#lfRoot .lfSky{position:absolute;left:0;right:0;top:0;height:var(--skyH);pointer-events:none}
+#lfRoot .lfSky svg{display:block;width:100%;height:100%}
+#lfRoot .lfSkyB{position:absolute;left:0;right:0;top:0;height:var(--skyH);pointer-events:none;opacity:0;transition:opacity 2s ease .3s;
+  background:linear-gradient(#86a9c8,#c9b6c0 60%,#e8c08f)}
+#lfRoot .lfSun{position:absolute;right:8%;top:calc(env(safe-area-inset-top) + 6px);width:190px;height:190px;margin-right:-60px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.7);
+  background:radial-gradient(circle,rgba(255,244,200,.95) 0 18%,rgba(255,214,120,.45) 38%,rgba(255,214,120,0) 68%);transition:opacity 1.6s ease .5s,transform 2s ease .5s}
+#lfRoot .lfBow{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 18px);width:min(116vw,560px);margin-left:calc(min(116vw,560px) / -2);pointer-events:none;opacity:0;transform:translateY(30px) scale(.9);transform-origin:50% 100%;
+  transition:opacity 1.8s ease 1s,transform 2.2s cubic-bezier(.2,.8,.3,1) 1s}
+#lfRoot .lfBow svg{display:block;width:100%}
+#lfRoot .lfCloud{position:absolute;top:calc(env(safe-area-inset-top) - 10px);width:72%;height:180px;pointer-events:none;transition:transform 2.6s cubic-bezier(.4,0,.2,1),opacity 2.4s ease}
+#lfRoot .lfCloud.l{left:-14%}#lfRoot .lfCloud.r{right:-14%}
+#lfRoot .lfCloud svg{display:block;width:100%;height:100%}
+#lfRoot.clear .lfCloud.l{transform:translateX(-78%);opacity:.35}#lfRoot.clear .lfCloud.r{transform:translateX(78%);opacity:.35}
+#lfRoot.clear .lfSkyB{opacity:.85}#lfRoot.clear .lfSun{opacity:1;transform:none}#lfRoot.clear .lfBow{opacity:.9;transform:none}
+#lfRoot.clear .lfRain{opacity:0}#lfRoot.clear .lfBolt{visibility:hidden}
+/* a far-off flash: one soft swell now and then, never a flicker */
+#lfRoot .lfBolt{position:absolute;left:24%;top:calc(env(safe-area-inset-top) + 40px);width:22px;height:44px;pointer-events:none;opacity:0;animation:lfBolt 19s ease-in-out 7s infinite}
+#lfRoot .lfBolt::before{content:'';position:absolute;left:-150px;top:-90px;width:320px;height:230px;border-radius:50%;background:radial-gradient(ellipse,rgba(225,220,255,.45),rgba(225,220,255,0) 65%)}
+#lfRoot .lfBolt svg{position:relative;display:block;width:100%;height:100%;opacity:.8}
+@keyframes lfBolt{0%,91%{opacity:0}92.5%{opacity:.85}97%,100%{opacity:0}}
+/* the lawn: wet, dark grass from the ridge down */
+#lfRoot .lfLawn{position:absolute;left:0;right:0;top:calc(var(--skyH) - 4px);bottom:0;pointer-events:none;
+  background:linear-gradient(rgba(20,24,18,.0),rgba(20,24,18,.35)),repeating-linear-gradient(100deg,rgba(255,255,255,.025) 0 18px,rgba(0,0,0,.035) 18px 36px),linear-gradient(#3a4a2c,#2a3820 55%,#232e1b)}
+/* rain: two big striped layers sliding along the slant, each by exactly its stripe period so the loop never jumps */
+#lfRoot .lfRain{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity 1.2s ease}
+#lfRoot .lfRain i{position:absolute;left:-40%;top:-480px;width:180%;height:calc(100% + 960px);opacity:.32;will-change:transform;
+  background-image:var(--lfRainA);background-size:120px 160px;animation:lfRainA .62s linear infinite}
+#lfRoot .lfRain i+i{opacity:.2;background-image:var(--lfRainB);background-size:90px 120px;animation:lfRainB 1s linear infinite}
+@keyframes lfRainA{from{transform:rotate(13deg) translateY(0)}to{transform:rotate(13deg) translateY(320px)}}
+@keyframes lfRainB{from{transform:rotate(9deg) translateY(0)}to{transform:rotate(9deg) translateY(240px)}}
+#lfRoot .lfLeaves{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.lfLeaf{position:absolute;top:-24px;width:16px;height:17px;opacity:0;animation:lfFall 12s linear infinite;will-change:transform}
+.lfLeaf svg{display:block;width:100%;height:100%}
+@keyframes lfFall{0%{opacity:0;transform:translate(0,0) rotate(0)}6%{opacity:.9}50%{transform:translate(calc(var(--dx) * .4),52vh) rotate(calc(var(--rt) * .5))}88%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),104vh) rotate(var(--rt))}}
+#lfRoot .lfFlash{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at 30% 8%,rgba(236,240,255,.8),rgba(200,210,240,.35) 45%,rgba(200,210,240,.12) 80%)}
+#lfRoot .lfFlash.go{animation:lfFlash .8s ease-out}
+@keyframes lfFlash{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
+/* the playing screen */
+#lfRoot .lfUi{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);z-index:3}
+#lfRoot .lfHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 0;position:relative;z-index:3}
+.lfBtn{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;color:#f5e9d3;flex:0 0 auto;
+  background:radial-gradient(circle at 38% 30%,#56657c,#2b3645 72%);box-shadow:0 0 0 2px #d8a23a,0 3px 0 2px #1b222c,0 6px 12px rgba(0,0,0,.3)}
+.lfBtn svg{width:23px;height:23px}
+.lfBtn:active{transform:translateY(2px)}
+/* the size's name on a little wooden sign, hung on two strings */
+#lfRoot .lfTitle{position:relative;text-align:center;line-height:1.05;padding:6px 18px 7px;border-radius:7px;transform:rotate(.8deg);
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 5px,rgba(0,0,0,.06) 5px 6px),linear-gradient(#80583a,#5f402c);box-shadow:0 0 0 1.5px #3d2a1c,inset 0 1px 0 rgba(255,220,170,.25),0 5px 10px rgba(0,0,0,.35)}
+#lfRoot .lfTitle::before,#lfRoot .lfTitle::after{content:'';position:absolute;top:-10px;left:22%;width:2px;height:10px;background:#c9b9a0;opacity:.7}
+#lfRoot .lfTitle::after{left:auto;right:22%}
+#lfRoot .lfTitle b{display:block;font-family:var(--lfFont);font-weight:400;font-size:21px;color:#f5e9d3;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#lfRoot .lfTitle span{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:#e8cfa4}
+#lfRoot .lfInfo{display:flex;align-items:center;justify-content:center;gap:9px;margin:9px 0 0;font-size:13.5px;font-weight:800;position:relative;z-index:3}
+#lfRoot .lfInfo>span{min-width:92px;text-align:center;padding:4px 10px;border-radius:12px;background:rgba(27,32,44,.62);color:#f5e9d3}
+#lfRoot .lfChip{border:none;font:inherit;font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:14px;background:#e0782c;color:#fff6e6;cursor:pointer;box-shadow:0 2px 0 #a8501c}
+#lfStage{position:relative;flex:1;min-height:0}
+#lfBoard{position:absolute;left:0;top:0}
+/* the yard: leaf piles on a dark lawn, a wet wooden fence rail around it */
+#lfGrid{position:absolute;left:0;top:0;display:grid;touch-action:none;cursor:pointer;background:#24301c;border-radius:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  box-shadow:0 0 0 5px #24301c,0 0 0 8px #6b4a2e,0 0 0 11px #4a3220,0 14px 28px rgba(0,0,0,.5)}
+.lfc{position:relative;display:grid;place-items:center;width:var(--s,40px);height:var(--s,40px);border-radius:24%;font-family:var(--lfFont,Georgia,serif);font-style:normal;font-weight:400;
+  font-size:calc(var(--s,40px) * .6);line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:scale .08s}
+.lfc.h{background:#4e3220;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lfc.h::before,.lfc.o.b::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--lfL0) center/100% 100% no-repeat}
+.lfc.v1::before{background-image:var(--lfL1)}.lfc.v2::before{background-image:var(--lfL2)}.lfc.v3::before{background-image:var(--lfL3)}.lfc.v4::before{background-image:var(--lfL4)}
+.lfc.h.mx::before{transform:scaleX(-1)}
+.lfc.f::after{content:'';position:absolute;inset:0;background:var(--lfStake) center/88% no-repeat;z-index:2}
+.lfc.fp::after{animation:lfStakeIn .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lfStakeIn{from{opacity:0;transform:translateY(-35%) scale(.5)}}
+.lfc.o{background:radial-gradient(circle at 35% 28%,#e2e2bb,#cacd9d 72%,#bcc08e);box-shadow:inset 0 1px 2px rgba(40,50,20,.28)}
+.lfc.o.b::before{z-index:1;animation:lfBlow .5s ease-in var(--d,0ms) both}
+.lfc.o.b{animation:lfSettle .28s ease-out calc(var(--d,0ms) + .3s)}
+@keyframes lfBlow{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--bx,0),-34%) rotate(28deg) scale(.55)}}
+@keyframes lfSettle{0%{transform:scale(.88)}100%{transform:none}}
+.lfc.n1{color:#2f5873}.lfc.n2{color:#3c6326}.lfc.n3{color:#a8281e}.lfc.n4{color:#5e2a5c}.lfc.n5{color:#8a4511}.lfc.n6{color:#1f5f5e}.lfc.n7{color:#4a3426}.lfc.n8{color:#55504a}
+.lfc.o.p{background:var(--lfPud) center/100% 100% no-repeat;box-shadow:none}
+.lfc.o.p::after{content:'';position:absolute;left:14%;top:20%;width:72%;height:56%;border-radius:50%;border:2px solid rgba(200,222,238,.85);opacity:0;animation:lfRipple 1.4s ease-out 2}
+@keyframes lfRipple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.15)}}
+.lfc .lfSplashFx{position:absolute;left:-40%;top:-40%;width:180%;height:180%;border-radius:50%;pointer-events:none;z-index:4;
+  background:radial-gradient(circle,rgba(170,205,230,0) 40%,rgba(170,205,230,.85) 52%,rgba(170,205,230,0) 64%);animation:lfSplash .8s ease-out forwards}
+@keyframes lfSplash{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(1.1)}}
+.lfc.pr{scale:.9}
+.lfRing{position:absolute;pointer-events:none;z-index:6;border-radius:24%}
+.lfRing::after{content:'';position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 3px #f2c14e,0 0 14px 4px rgba(242,193,78,.85);opacity:.55;animation:glowH .8s ease-in-out infinite alternate}
+.lfRing.why::after{box-shadow:0 0 0 3px #fff3d6,0 0 14px 4px rgba(255,243,214,.75)}
+.lfRing.soft::after{box-shadow:0 0 0 2px rgba(255,243,214,.8),0 0 10px 2px rgba(255,243,214,.5);animation:lfSoft .9s ease-out forwards}
+@keyframes lfSoft{0%{opacity:0}30%{opacity:.9}100%{opacity:0}}
+/* the porch along the bottom: planks, a rail, a lantern and a pumpkin */
+#lfRoot .lfPorch{position:relative;z-index:2;padding:12px 10px 8px;
+  background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,0) 10px),repeating-linear-gradient(180deg,#6b4a2e 0 15px,#4f3522 15px 17px,#74502f 17px 31px,#4f3522 31px 33px);box-shadow:0 -10px 22px rgba(0,0,0,.35)}
+#lfRoot .lfPorch::before{content:'';position:absolute;left:0;right:0;top:-11px;height:11px;background:linear-gradient(#8a6440,#5f402c);box-shadow:inset 0 1px 0 rgba(255,220,170,.3),0 2px 3px rgba(0,0,0,.3)}
+#lfRoot .lfLamp{position:absolute;left:8px;top:6px;width:24px;height:36px;pointer-events:none}
+#lfRoot .lfLamp::before{content:'';position:absolute;left:-36px;top:-30px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,110,.55),rgba(255,206,110,0) 65%);animation:lfGlowL 5s ease-in-out infinite alternate}
+@keyframes lfGlowL{from{opacity:.75}to{opacity:1}}
+#lfRoot .lfLamp svg,#lfRoot .lfPumpkin svg{position:relative;display:block;width:100%;height:100%}
+#lfRoot .lfPumpkin{position:absolute;right:6px;bottom:8px;width:44px;height:32px;pointer-events:none}
+#lfRoot .lfTools{display:flex;justify-content:center;align-items:flex-end;gap:12px;position:relative}
+.lfSwitch{display:flex;padding:3px;border-radius:30px;background:rgba(27,32,44,.72);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 0 0 2px #d8a23a;align-self:center}
+.lfSwitch button{display:flex;align-items:center;gap:5px;border:none;background:none;font:inherit;font-size:15px;font-weight:800;color:#e8d8bc;padding:9px 12px;border-radius:26px;cursor:pointer;transition:background-color .15s,color .15s}
+.lfSwitch button svg{width:18px;height:18px}
+.lfSwitch button.on{background:#e0782c;color:#fff6e6;box-shadow:0 2px 0 #a8501c}
+.lfTool{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#f5e9d3;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.lfTool .lfR{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#5a3d2b;background:radial-gradient(circle at 38% 30%,#fbf1de,#e2cfa9 72%);box-shadow:0 3px 0 #3d2a1c,0 0 0 2px #f5e9d3,0 5px 9px rgba(0,0,0,.3)}
+.lfTool .lfR svg{width:22px;height:22px}
+.lfTool:active .lfR{transform:translateY(2px)}
+.lfTool .lfPengI{overflow:visible;background:radial-gradient(circle at 50% 35%,#9fb3c8,#617590)}
+.lfTool .lfPengI svg{width:54px;height:61px;margin-top:-13px}
+/* the yard picker */
+#lfPick{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 16px);z-index:4}
+#lfRoot.picking #lfPick{display:flex}
+#lfRoot.picking .lfUi{visibility:hidden}
+.lfPHead{display:flex;align-items:center;gap:12px}
+.lfPTitle{flex:1;min-width:0;line-height:1.1}
+.lfPTitle b{display:block;font-family:var(--lfFont);font-weight:400;font-size:32px;color:#f5e9d3;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.lfPTitle span{font-size:13.5px;font-weight:800;color:#e8cfa4}
+.lfPStars{font-size:13px;font-weight:900;padding:4px 10px;border-radius:12px;background:rgba(27,32,44,.7);color:#f5e9d3}
+#lfResume:empty{display:none}
+.lfResumeB{width:100%;border:none;font:inherit;font-size:17px;font-weight:900;padding:13px 14px;border-radius:18px;color:#fff6e6;cursor:pointer;background:linear-gradient(#ec8a3c,#c9611f);box-shadow:0 4px 0 #8f4316,0 8px 16px rgba(0,0,0,.3)}
+#lfCards{display:flex;flex-direction:column;gap:12px}
+.lfCard{display:flex;align-items:center;gap:12px;width:100%;border:none;font:inherit;text-align:left;cursor:pointer;color:#f5e9d3;padding:10px 14px 10px 10px;border-radius:20px;
+  background:linear-gradient(150deg,#56607a,#343f53 80%);box-shadow:0 5px 0 #1b222c,0 10px 18px rgba(0,0,0,.3),inset 0 0 0 2px rgba(216,162,58,.35)}
+.lfCard[data-lv="1"]{background:linear-gradient(150deg,#5e4d6e,#3a3350 80%)}
+.lfCard[data-lv="2"]{background:linear-gradient(150deg,#4b3a58,#241f33 80%)}
+.lfCard:active{transform:translateY(3px)}
+.lfCard.cur{box-shadow:0 5px 0 #1b222c,0 10px 18px rgba(0,0,0,.3),inset 0 0 0 3px #d8a23a}
+.lfCard.locked{opacity:.55;cursor:default}
+.lfCArt{flex:0 0 auto;width:84px;height:62px;border-radius:12px;background:linear-gradient(#2b3645,#4d3a58);display:grid;place-items:center}
+.lfCArt svg{width:78px;height:58px}
+.lfCTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lfCTxt b{font-family:var(--lfFont);font-weight:400;font-size:25px}
+.lfCTxt span{font-size:14px;font-weight:800;color:#e8cfa4}
+.lfCTxt small{font-size:12.5px;font-weight:700;color:#cbbfae;margin-top:1px}
+.lfPStage{flex:1;min-height:120px;display:flex;align-items:flex-end;justify-content:center;border:none;background:none;padding:0;cursor:pointer}
+.lfPPeng{display:block;width:min(46vw,190px);height:min(50vw,210px);max-height:100%}
+.lfPPeng svg{width:100%;height:100%;display:block}
+/* panels */
+.lfPanel{background:linear-gradient(#f7ecd8,#ead8b6);color:#3b2d24;box-shadow:0 0 0 3px #d8a23a,0 0 0 6px #5a3d2b,0 12px 30px rgba(0,0,0,.45)}
+.lfPanel h2{font-family:"Caprasimo","Cooper Black",Georgia,serif;font-weight:400;color:#8e2a22}
+.lfPanel .btn{width:100%;margin:6px 0}
+.lfPanel .btn.lfG{background:linear-gradient(#ec8a3c,#c9611f);box-shadow:0 4px 0 #8f4316}
+.lfPanel p{line-height:1.45}
+.lfHowArt{display:grid;grid-template-columns:repeat(3,40px);gap:3px;width:max-content;margin:4px auto 12px;padding:4px;border-radius:8px;background:#24301c;box-shadow:0 0 0 3px #6b4a2e;--s:40px;--lfFont:"Caprasimo","Cooper Black",Georgia,serif}
+#lfHit .panel{text-align:center;max-width:340px}
+.lfHitScene{position:relative;width:170px;height:150px;margin:-4px auto 4px;border-radius:22px;overflow:hidden;background:linear-gradient(#3f3550,#2b3645)}
+.lfHitRain{position:absolute;left:-40%;top:-320px;width:180%;height:calc(100% + 640px);opacity:.35;background-image:var(--lfRainA);background-size:120px 160px;animation:lfRainA .62s linear infinite}
+.lfHitPeng{position:absolute;left:50%;bottom:4px;width:140px;height:142px;margin-left:-70px}
+.lfHitPeng svg{width:100%;height:100%}
+#lfHit h2{margin:6px 0 4px}
+#lfHit p{margin:0 0 6px;font-weight:700}
+#lfHit small{display:block;margin-bottom:8px;color:#7a5a3e;font-weight:700}
+/* win card skin */
+#win.lfWin .panel{background:linear-gradient(#f7ecd8,#ecd9b6);color:#3b2d24;box-shadow:0 0 0 3px #d8a23a,0 0 0 6px #5a3d2b,0 12px 30px rgba(0,0,0,.45)}
+#win.lfWin .bloom,#win.lfWin .rays{display:none}
+#win.lfWin .glow{opacity:.35}
+#win .lfWinArt{display:none}
+#win.lfWin .lfWinArt{display:block;width:150px;height:82px;margin:0 auto -6px;overflow:hidden}
+#win.lfWin .lfWinArt svg{width:100%;display:block}
+#win.lfWin .panel.play .lfWinArt{animation:lfBowIn .9s cubic-bezier(.2,1.3,.4,1) .15s backwards}
+@keyframes lfBowIn{from{opacity:0;transform:translateY(24px) scale(.8)}}
+#win.lfWin h2{font-family:"Caprasimo","Cooper Black",Georgia,serif;font-weight:400;font-size:31px;line-height:1.08;color:#a8281e;text-shadow:0 2px 0 rgba(216,162,58,.45)}
+#win.lfWin .winPraise{color:#6b4a2e;text-shadow:none}
+#win.lfWin .winGo{background:linear-gradient(rgba(236,217,182,0),#ecd9b6 34%)}
+#win.lfWin :is(#beat,#rankLine,#sceneProg){display:none}
+#win.lfWin .stat{background:rgba(181,56,42,.08);border-color:#dcbf8f}
+#win.lfWin .stat span{color:#7a5a3e}#win.lfWin .stat b{color:#8e2a22}
+#win.lfWin .chip{background:#f3e2c2;border-color:#d8a23a;color:#5a3d2b}
+#win.lfWin .chipLine{color:#7a5a3e}
+#win.lfWin .chip.chipMore{color:#5a3d2b}
+#win.lfWin .funAsk .q{color:#3b2d24}
+#win.lfWin .mine{color:#a8501c}
+#win.lfWin .spark{color:#e0782c}
+/* hub card and title tile */
+.hmGame.lf{background:linear-gradient(160deg,#5e4d6e,#2f3a4c 75%);box-shadow:0 5px 0 #1b222c,0 10px 20px rgba(0,0,0,.3),inset 0 0 0 2px rgba(224,120,44,.6)}
+.hmGame.lf .t{font-family:"Caprasimo","Cooper Black",Georgia,serif;font-weight:400;color:#f5e9d3}
+.hmGame.lf .gArt{background:linear-gradient(#3f4660,#5a5072 60%,#2e3a26 60%)}
+.lfHubYard{position:absolute;left:8px;bottom:6px;display:grid;grid-template-columns:repeat(3,15px);gap:2px;padding:2px;border-radius:4px;background:#24301c;box-shadow:0 0 0 2px #6b4a2e;--s:15px;--lfFont:"Caprasimo","Cooper Black",Georgia,serif}
+.lfHubYard .lfc{font-size:11px;box-shadow:none}
+.hmGame .gArt .lfHubCloud{position:absolute;right:2px;top:2px;width:46px;height:31px}
+.tcTile.tcLeaf{background:none;box-shadow:none}
+.tcTile.tcLeaf .lfHubYard{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%) scale(1.75)}
+@media (orientation:landscape) and (max-height:520px){
+  /* a phone on its side: sign and counts in a left column, the porch tools in a right column, the whole height for the yard */
+  #lfRoot .lfUi{display:grid;grid-template-columns:minmax(150px,22vw) 1fr 124px;grid-template-rows:auto 1fr;grid-template-areas:"head stage porch" "info stage porch";
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #lfRoot .lfHead{grid-area:head;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 10px 0}
+  #lfRoot .lfTitle{order:3;flex:1 1 100%;padding:4px 10px 5px}#lfRoot .lfTitle b{font-size:18px}#lfRoot .lfTitle span{font-size:11px}
+  .lfBtn{width:40px;height:40px}
+  #lfRoot .lfInfo{grid-area:info;position:static;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0;padding:10px 10px 0}
+  #lfRoot #lfStage{grid-area:stage;min-height:0;min-width:0}
+  #lfRoot .lfPorch{grid-area:porch;display:flex;align-items:center;justify-content:center;padding:8px 6px;
+    background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 10px),repeating-linear-gradient(90deg,#6b4a2e 0 15px,#4f3522 15px 17px,#74502f 17px 31px,#4f3522 31px 33px);box-shadow:-10px 0 22px rgba(0,0,0,.35)}
+  #lfRoot .lfPorch::before{left:-11px;right:auto;top:0;bottom:0;width:11px;height:auto;background:linear-gradient(90deg,#8a6440,#5f402c)}
+  #lfRoot .lfLamp{top:auto;bottom:8px;left:6px}
+  #lfRoot .lfTools{flex-direction:column;align-items:center;gap:10px}
+  .lfSwitch{flex-direction:column;border-radius:22px}.lfSwitch button{padding:7px 12px}
+  .lfTool .lfR{width:42px;height:42px}.lfTool .lfPengI svg{width:48px;height:54px;margin-top:-11px}
+  #lfCards{flex-direction:row}#lfCards .lfCard{flex-direction:column;align-items:flex-start}
+}
+body.idle #lfRoot .lfLeaf,body.idle #lfRoot .lfRain i,body.idle #lfRoot .lfBolt,body.idle #lfRoot .lfLamp::before,body.idle .lfHitRain{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #lfRoot .lfLeaves,#lfRoot .lfBolt,#lfRoot .lfFlash{display:none}
+  #lfRoot .lfRain i,.lfHitRain{animation:none}#lfRoot .lfLamp::before{animation:none}
+  .lfc.o.b::before{animation-duration:.01s;animation-delay:0s}.lfc.o.b{animation:none}.lfc.fp::after,.lfc.o.p::after{animation:none}
+  #lfRoot .lfCloud,#lfRoot .lfSun,#lfRoot .lfBow,#lfRoot .lfSkyB{transition-duration:.3s;transition-delay:0s}
+  .lfRing::after{animation:none}
+}
+/* four games: the hub's cards sit in a 2x2 grid, each with its picture on top. Waddles' stage shrinks a little to make room. */
+#home.four .hmGames{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(94vw,460px)}
+#home.four .hmGame,#home.four .hmGame.fav,#home.four .hmGame:not(.fav){flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:8px 8px 10px;border-radius:20px}
+#home.four .hmGame .gArt{width:100%;height:62px;border-radius:13px}
+#home.four .hmGame .gTxt{padding:0 4px}
+#home.four .hmGame .t,#home.four .hmGame:not(.fav) .t{font-size:21px;line-height:1.1;white-space:nowrap}
+#home.four .hmGame .s{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home.four .hmGame .p{font-size:12px;white-space:normal;line-height:1.2;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#home.four .hmGame .gGo{position:absolute;right:13px;top:13px;width:28px;height:28px;background:rgba(0,0,0,.28)}
+#home.four .hmGame.fav .gGo{background:rgba(0,0,0,.4)}
+#home.four .hmGame .gGo svg{width:14px;height:14px}
+#home.four .hmGame.fav{animation-name:hmPulse4}
+@keyframes hmPulse4{50%{transform:scale(1.03)}}
+/* each picture stays centered in its wider frame */
+#home.four .hmGame.mj .gArt i:nth-child(1){left:calc(50% - 39px)}#home.four .hmGame.mj .gArt i:nth-child(2){left:calc(50% - 15px)}#home.four .hmGame.mj .gArt i:nth-child(3){left:calc(50% + 9px)}
+#home.four .hmGame.mj .gArt i{top:8px}
+#home.four .hmGame.tp .gArt .tpc:nth-child(2){left:calc(50% - 32px)}#home.four .hmGame.tp .gArt .tpc:nth-child(3){left:calc(50% - 13px)}#home.four .hmGame.tp .gArt .tpc:nth-child(4){left:calc(50% + 6px)}
+#home.four .gpHubTray{left:calc(50% - 44px);top:7px}#home.four .hmGame.gp .gArt svg{right:calc(50% - 50px)}
+#home.four .lfHubYard{left:calc(50% - 44px);bottom:5px}#home.four .hmGame .gArt .lfHubCloud{right:calc(50% - 52px)}
+#home.four .hmPeng{height:min(25vh,200px);width:min(22vh,176px)}
+#home.four .hmIce{width:min(52vw,210px);height:28px;margin-top:-24px}
+#home.four .hmName{margin-top:10px}
+@media (max-height:760px) and (orientation:portrait){
+  #home.four .hmPeng{height:min(19vh,132px);width:min(17vh,116px)}#home.four .hmBubble{font-size:15px;padding:7px 13px;margin-bottom:4px}#home.four .hmIce{width:min(40vw,160px);height:22px;margin-top:-18px}
+  #home.four .hmName{margin-top:6px;font-size:14px}#home.four .hmTitle{margin-top:4px}#home.four .hmTitle .a{font-size:26px}#home.four .hmTitle .b{font-size:31px}
+  #home.four .hmGames{gap:8px}#home.four .hmGame .gArt{height:54px}#home.four .hmGame .t,#home.four .hmGame:not(.fav) .t{font-size:20px}#home.four .hmGame .s{font-size:13.5px}#home.four .hmGame .p{font-size:11.5px}
+  #home.four .hmGame.mj .gArt i{top:4px}#home.four .gpHubTray{top:4px}#home.four .hmGame .gArt .tpc{top:12px}
+  #home.four .hmRow button{width:min(56px,15vw);height:min(56px,15vw);font-size:24px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #home.four .hmGames{width:min(54vw,440px);gap:8px}
+  #home.four .hmGame,#home.four .hmGame.fav,#home.four .hmGame:not(.fav){padding:6px 6px 7px;gap:4px}
+  #home.four .hmGame .gArt{height:46px}#home.four .hmGame .t,#home.four .hmGame:not(.fav) .t{font-size:18px}#home.four .hmGame .s{font-size:12.5px}#home.four .hmGame .p{font-size:11px;min-height:0;-webkit-line-clamp:1}
+  #home.four .hmGame .gGo{right:10px;top:10px;width:24px;height:24px}
+  #home.four .hmGame.mj .gArt i{top:3px;width:24px;height:33px}#home.four .hmGame.mj .gArt i:nth-child(1){left:calc(50% - 33px)}#home.four .hmGame.mj .gArt i:nth-child(2){left:calc(50% - 12px)}#home.four .hmGame.mj .gArt i:nth-child(3){left:calc(50% + 9px)}
+  #home.four .hmGame .gArt .tpc{--w:22px;top:8px}#home.four .gpHubTray{transform:scale(.8);transform-origin:50% 0;top:2px}#home.four .hmGame.gp .gArt svg{width:30px;height:38px}
+  #home.four .lfHubYard{transform:scale(.8);transform-origin:50% 100%;bottom:3px}#home.four .hmGame .gArt .lfHubCloud{width:38px;height:26px}
+  #home.four .hmPeng{height:min(40vh,170px);width:min(34vh,150px)}
+}
+.tcTiles.four{width:280px}
+.tcTiles.four .tcTile:nth-child(1){--r:-18deg;--x:-90px}.tcTiles.four .tcTile:nth-child(2){--r:-6deg;--x:-30px;top:2px}.tcTiles.four .tcTile:nth-child(3){--r:6deg;--x:30px;top:2px;z-index:2}.tcTiles.four .tcTile:nth-child(4){--r:18deg;--x:90px;animation-delay:.75s}
 </style>
 </head>
 <body>
@@ -1582,7 +1842,8 @@ body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,
   <div class="hmStage"><div class="hmBubble" id="hmBubble"></div><div class="hmTree" aria-hidden="true"></div><div class="hmPeng" id="hmPeng"></div><div class="hmIce"></div><button class="hmGift" id="hmGift" aria-label="Open your Christmas present"></button><div class="hmName" id="hmName">Waddles</div></div>
   <div class="hmGames"><button class="hmGame mj" id="hmGo"><span class="gArt" id="hmMjArt"></span><span class="gTxt"><span class="t">Mahjong</span><span class="s" id="hmLevel">Level 1</span><span class="p" id="hmMjP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
   <button class="hmGame tp" id="hmTp"><span class="gArt" id="hmTpArt"></span><span class="gTxt"><span class="t">TriPeaks</span><span class="s" id="hmTpLevel">Deal 1</span><span class="p" id="hmTpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
-  <button class="hmGame gp" id="hmGp"><span class="gArt" id="hmGpArt"></span><span class="gTxt"><span class="t">Bloom Grid</span><span class="s" id="hmGpLevel">Seed Tray</span><span class="p" id="hmGpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
+  <button class="hmGame gp" id="hmGp"><span class="gArt" id="hmGpArt"></span><span class="gTxt"><span class="t">Bloom Grid</span><span class="s" id="hmGpLevel">Seed Tray</span><span class="p" id="hmGpP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button>
+  <button class="hmGame lf" id="hmLf"><span class="gArt" id="hmLfArt"></span><span class="gTxt"><span class="t">Leaf Sweep</span><span class="s" id="hmLfLevel">Drizzle</span><span class="p" id="hmLfP"></span></span><span class="gGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
   <div class="hmRow"><button data-hm="today">📅<small>Today</small></button><button data-hm="album">🧩<small>Album</small></button><button data-hm="closet">🐧<small>Waddles</small></button><button data-hm="trophies">🏆<small>Trophies</small></button><button data-hm="adv">🗺️<small>Adventure</small><span class="dot" id="advDot"></span></button></div>
 </div>
 
@@ -1710,6 +1971,76 @@ body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,
   <p>Every picture can be solved with clue logic alone. No guessing needed! 🌸</p>
 </div></div>
 
+<div id="lfRoot" aria-label="Leaf Sweep">
+  <div class="lfSky" id="lfSky"></div>
+  <div class="lfSkyB"></div>
+  <div class="lfSun"></div>
+  <div class="lfBow" id="lfBow"></div>
+  <div class="lfCloud l" id="lfCloudL"></div><div class="lfCloud r" id="lfCloudR"></div>
+  <div class="lfBolt"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M24 0 L8 38 H20 L12 80 L34 30 H22 L30 0Z" fill="#fff6d8"/></svg></div>
+  <div class="lfLawn"></div>
+  <div class="lfRain" aria-hidden="true"><i></i><i></i></div>
+  <div class="lfLeaves" id="lfLeaves"></div>
+  <div class="lfFlash" id="lfFlash"></div>
+  <div class="lfUi">
+    <div class="lfHead">
+      <button class="lfBtn" id="lfHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <div class="lfTitle"><b id="lfTitleT">Drizzle</b><span id="lfSizeT">8×8</span></div>
+      <button class="lfBtn" id="lfMenuB" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+    </div>
+    <div class="lfInfo"><span id="lfLeft" aria-live="polite"></span><button class="lfChip" id="lfYardsB">🍂 Yards</button><span id="lfHits"></span></div>
+    <div id="lfStage"><div id="lfBoard"><div id="lfGrid" role="grid" aria-label="The yard"></div></div></div>
+    <div class="lfPorch">
+      <div class="lfLamp" id="lfLamp"></div>
+      <div class="lfTools">
+        <div class="lfSwitch" role="group" aria-label="What a tap does"><button id="lfRake" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 L9 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 12 L12 18 M5 14.5 L3 17 M8 16.5 L6 19 M11 18.5 L9.5 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Rake</button><button id="lfFlagB" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21 V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 4 L19 8 L8.6 12Z" fill="currentColor"/></svg>Flag</button></div>
+        <button class="lfTool" id="lfHintB"><span class="lfR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Hint</button>
+        <button class="lfTool" id="lfPengB"><span class="lfR lfPengI" id="lfPengIcon"></span>Waddles</button>
+      </div>
+    </div>
+  </div>
+  <div id="lfPick">
+    <div class="lfPHead"><button class="lfBtn" id="lfPHome" aria-label="Beth's Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <div class="lfPTitle"><b>Leaf Sweep</b><span id="lfPCount"></span></div><span class="lfPStars" id="lfPStars"></span></div>
+    <div id="lfResume"></div>
+    <button class="lfPStage" id="lfPPengB" aria-label="Waddles"><span class="lfPPeng" id="lfPPeng"></span></button>
+    <div id="lfCards"></div>
+    
+  </div>
+</div>
+
+<div class="overlay" id="lfMenu"><div class="panel lfPanel">
+  <button class="close" data-close>&times;</button>
+  <h2>Leaf Sweep</h2>
+  <button class="btn big lfG" id="lfPickB">🍂 Choose a yard</button>
+  <button class="btn wood" id="lfAgainB">↺ Start this yard again</button>
+  <button class="btn wood" id="lfHowB">How to play</button>
+  <button class="btn wood" id="lfOptB">⚙️ Options</button>
+  <button class="btn soft" id="lfHubB">🏠 Beth's Games</button>
+</div></div>
+
+<div class="overlay" id="lfHow"><div class="panel lfPanel howto">
+  <button class="close" data-close>&times;</button>
+  <h2>How to Play Leaf Sweep</h2>
+  <div class="lfHowArt"><i class="lfc o n1">1</i><i class="lfc o n2">2</i><i class="lfc h v1 f"></i><i class="lfc o n0"></i><i class="lfc o n1">1</i><i class="lfc h v3"></i></div>
+  <p><b>Rake the leaves off the yard.</b> A few piles hide a puddle.</p>
+  <p>A number says how many puddles touch that square, counting all 8 around it (corners too).</p>
+  <p><b>Rake</b> clears a pile. <b>Flag</b> puts a little flag where you know a puddle is. Press and hold a pile to flag it in either mode.</p>
+  <p>Once a number has all its flags, tap it to rake the rest of its neighbors at once.</p>
+  <p>Your first tap is always dry, and every yard can be raked with logic alone. No guessing needed!</p>
+  <p>Step in a puddle? No harm done. Waddles brings his umbrella and you can undo that tap for free. Rake a whole yard with no splashes for bonus stars ☀️</p>
+  <p><b>💡 Hint</b> rakes or flags one pile you can work out right now, and lights up the numbers that prove it.</p>
+</div></div>
+
+<div class="overlay" id="lfHit"><div class="panel lfPanel lfHitP">
+  <div class="lfHitScene"><div class="lfHitRain"></div><div class="lfHitPeng" id="lfHitPeng"></div></div>
+  <h2>Splash!</h2>
+  <p id="lfHitSay"></p>
+  <small id="lfHitSub"></small>
+  <button class="btn big lfG" id="lfUndoB">↩️ Undo that tap</button>
+  <button class="btn soft" id="lfAgain2B">Start this yard again</button>
+</div></div>
+
 <div class="overlay" id="options"><div class="panel">
   <button class="close" data-close>&times;</button>
   <h2>Options</h2>
@@ -1785,7 +2116,7 @@ body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,
   <span class="spark" style="left:26%;top:96px;animation-delay:1.5s;font-size:11px">✦</span><span class="spark" style="right:24%;top:104px;animation-delay:.9s;font-size:12px">✦</span>
   <svg class="bloom" viewBox="0 0 110 80"><g transform="translate(55,62)"><g transform="rotate(100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(-100)"><g class="pt" style="animation-delay:1.0s"><ellipse cy="-15" rx="8" ry="15" fill="#f7b955"/></g></g><g transform="rotate(70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(-70)"><g class="pt" style="animation-delay:0.85s"><ellipse cy="-15" rx="9" ry="20" fill="#ffd27a"/></g></g><g transform="rotate(35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(-35)"><g class="pt" style="animation-delay:0.7s"><ellipse cy="-15" rx="10" ry="24" fill="#ffe2a0"/></g></g><g transform="rotate(0)"><g class="pt" style="animation-delay:0.55s"><ellipse cy="-15" rx="10" ry="26" fill="#fff0c8"/></g></g><g class="pt" style="animation-delay:1.1s"><circle r="6" fill="#ffb347"/></g></g></svg>
   <svg class="tpWinArt" viewBox="0 0 170 84" aria-hidden="true"><path d="M0 70 L40 40 L56 50 L85 10 L112 46 L128 34 L170 66 L170 84 L0 84Z" fill="#4a5f8c"/><path d="M85 10 L74 28 L84 25 L90 32 L97 26Z M40 40 L33 49 L41 47 L46 50Z M128 34 L122 42 L129 41 L134 44Z" fill="#eef2f6"/><path d="M0 76 Q85 64 170 76 L170 84 L0 84Z" fill="#10261d"/><path d="M22 84 L30 58 L38 84Z M140 84 L149 54 L158 84Z" fill="#1b3a2b"/><circle cx="150" cy="14" r="5" fill="#f6edd5"/><circle cx="20" cy="18" r="1.6" fill="#fff"/><circle cx="60" cy="8" r="1.2" fill="#fff"/><circle cx="118" cy="12" r="1.3" fill="#fff"/></svg>
-  <div class="gpWinArt" id="gpWinArt" aria-hidden="true"></div>
+  <div class="gpWinArt" id="gpWinArt" aria-hidden="true"></div><div class="lfWinArt" id="lfWinArt" aria-hidden="true"></div>
   <h2 id="winTitle">Wonderful!</h2>
   <div class="winPraise" id="winPraise"></div>
   <div class="note" id="note"></div>
@@ -1873,7 +2204,7 @@ body.gpOn .praise{top:24%;text-shadow:0 3px 0 #35592f,0 0 24px rgba(255,236,170,
 /* ---------- version ----------
    Bump APP_VERSION with every change that gets pushed. The game compares it with the copy on
    the server and offers a Refresh button when a newer one is out. */
-const APP_VERSION = '2026.12.22.81';
+const APP_VERSION = '2026.12.23.82';
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1986,15 +2317,17 @@ const LOVE_NOTES = [
 // TriPeaks wins skip the notes that are about tiles or levels, and add a few of their own.
 const TP_NOTES=["Three peaks, zero problems","Flagstaff would be proud of you bb","You and a deck of cards. Dangerous combo","Cozy cabin, warm cocoa, you winning. Perfect night","Clean sweep. Love you"];
 const GP_NOTES=["You grew that! So proud of you bb","Look at you and your green thumb 🌿","Every square in its place. Just like us 💛","Prettiest thing in the greenhouse? Still you","A little garden for my favorite girl 🌷"];
+const LF_NOTES=["Rainy days are my favorite when I spend them with you 🌧️","You cleared the whole yard! Cocoa's on me ☕","Storms don't scare you. Nothing does, bb ⛈️","Not one puddle got you. So smart 🍂","Cozy inside, rain outside, you winning. Perfect 💛"];
 const MJ_ONLY=/mahjong|tiles?\b|board|\{level\}|level/i;
 function nextNote(level, game){
   if(game==='tp' && Math.random()<.3) return pick(TP_NOTES);
   if(game==='gp' && Math.random()<.3) return pick(GP_NOTES);
-  const own = game==='gp' ? GP_NOTES : TP_NOTES;
+  if(game==='lf' && Math.random()<.3) return pick(LF_NOTES);
+  const own = game==='lf' ? LF_NOTES : game==='gp' ? GP_NOTES : TP_NOTES;
   // About half the time it's straight praise, from its own shuffled queue so nothing repeats too soon.
-  if(Math.random()<.5){ if(game==='tp'||game==='gp'){ const ok=PRAISE_NOTES.filter(t=>!MJ_ONLY.test(t)); if(ok.length) return pick(ok) } stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
+  if(Math.random()<.5){ if(game==='tp'||game==='gp'||game==='lf'){ const ok=PRAISE_NOTES.filter(t=>!MJ_ONLY.test(t)); if(ok.length) return pick(ok) } stats.praiseQueue=stats.praiseQueue&&stats.praiseQueue.length ? stats.praiseQueue : shuffle(PRAISE_NOTES.map((_,i)=>i)); return PRAISE_NOTES[stats.praiseQueue.pop()] }
   if(!stats.noteQueue.length) stats.noteQueue = shuffle(NOTES.map((_,i)=>i));
-  if(game==='tp'||game==='gp'){ const ok=stats.noteQueue.filter(i=>!MJ_ONLY.test(NOTES[i])); if(!ok.length) return pick(own); const i=ok[ok.length-1]; stats.noteQueue.splice(stats.noteQueue.lastIndexOf(i),1); return NOTES[i] }
+  if(game==='tp'||game==='gp'||game==='lf'){ const ok=stats.noteQueue.filter(i=>!MJ_ONLY.test(NOTES[i])); if(!ok.length) return pick(own); const i=ok[ok.length-1]; stats.noteQueue.splice(stats.noteQueue.lastIndexOf(i),1); return NOTES[i] }
   return NOTES[stats.noteQueue.pop()].replace('{level}', num(level));
 }
 
@@ -2076,6 +2409,10 @@ const TROPHIES = [
   {id:'gp10',     icon:'🪴', name:'Green Thumb',      desc:'Grow 10 Bloom Grid pictures',               goal:s=>[s.gpWins||0,10]},
   {id:'gpNoWilt', icon:'🌸', name:'Not a Single Wilt', desc:'Grow a 10×10 or bigger picture with no wilts', goal:s=>[(s.gp&&s.gp.bigPerfect)||0,1]},
   {id:'gpAll',    icon:'💐', name:'Full Bloom',       desc:'Grow every picture in the garden',          goal:s=>[Object.keys((s.gp&&s.gp.solved)||{}).filter(id=>GP_PUZ.some(p=>p.id===id)).length,GP_PUZ.length]},
+  {id:'lf1',      icon:'🍂', name:'First Rake',       desc:'Rake your first Leaf Sweep yard',           goal:s=>[s.lfWins||0,1]},
+  {id:'lf10',     icon:'🍁', name:'Yard Keeper',      desc:'Rake 10 Leaf Sweep yards',                  goal:s=>[s.lfWins||0,10]},
+  {id:'lfDry',    icon:'☂️', name:'Not a Drop',       desc:'Rake a Thunderstorm yard with no splashes', goal:s=>[(s.lf&&s.lf.bigClean)||0,1]},
+  {id:'lfStorm',  icon:'⛈️', name:'Storm Chaser',     desc:'Rake 5 Thunderstorm yards',                 goal:s=>[+((s.lf&&s.lf.w&&s.lf.w[2])||0),5]},
   {id:'mile',     icon:'🏁', name:'Milestone',        desc:'Reach a journey milestone',                 goal:s=>[Object.keys(s.milestones||{}).length,1]}
 ];
 function checkTrophies(){
@@ -3480,7 +3817,7 @@ function playWinEntrance(earned){
   let k=0;
   [...panel.children].forEach(el=>{
     if(el.matches('.winGo')){ el.classList.add('rise'); el.style.animationDelay='1.1s'; return }   // the pinned button comes in early, not after every chip
-    if(el.matches('.rays,.glow,.spark,.bloom,.tpWinArt,.gpWinArt,h2')) return;
+    if(el.matches('.rays,.glow,.spark,.bloom,.tpWinArt,.gpWinArt,.lfWinArt,h2')) return;
     const at=()=>{ const v=el.matches('.funAsk') ? 0.55 : k<7 ? 0.55+k*0.04 : 1+(k-7)*0.12; k++; return v.toFixed(2)+'s' };
     if(el.classList.contains('stats')) [...el.children].forEach(st=>{ st.classList.add('rise'); st.style.animationDelay=at() });
     else { el.classList.add('rise'); el.style.animationDelay=at() }
@@ -3526,7 +3863,7 @@ function sceneNotice(sc){
     btn:'Beautiful!', after:()=>{ applyScene(); confetti() }};
 }
 // She's partway through a level on the board (a tile moved, not won). Milestone letters wait for the win card's Next.
-const msMidLevel = () => !titleUp && !homeUp && (gpUp ? gpMid() : tpUp ? tpMid() : !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board')));
+const msMidLevel = () => !titleUp && !homeUp && (lfUp ? lfMid() : gpUp ? gpMid() : tpUp ? tpMid() : !!(G && G.tiles && !G.won && G.tiles.some(t=>t.where!=='board')));
 function showNotices(done){
   const was=navOpenId(); if(was) navHeld=was;   // a notice over a panel: reopening it (or a child) keeps the way back
   closeAll(true);
@@ -4103,7 +4440,7 @@ $('#cName').addEventListener('click', ()=>{ if(!adopted()) return; const n=promp
 $('#closetBtn').addEventListener('click', openCloset);
 // The footer button shows the penguin in its current outfit (without the background).
 let pengBtnKey='';
-function refreshPengBtn(){ if(!P()) return; try{ if(tpUp) tpPengRefresh(); if(gpUp) gpPengRefresh() }catch(e){} const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
+function refreshPengBtn(){ if(!P()) return; try{ if(tpUp) tpPengRefresh(); if(gpUp) gpPengRefresh(); if(lfUp) lfPengRefresh() }catch(e){} const w=Object.assign({}, P().wear, {bg:null}), k=JSON.stringify(w)+adopted()+'|'+advStage().i; if(k===pengBtnKey) return; pengBtnKey=k;
   $('#pengBtnIcon').innerHTML = adopted() ? pengSVG(w, ' calm') : pengSVG({},' shadow')+'<span class="lk">🔒</span>' }
 // The priciest thing she could buy right now, for a nudge on the win screen.
 function affordableItem(){ return ITEMS.filter(i=>!i.exclusive && !P().owned.includes(i.id) && i.price<=stats.stars && (!i.holiday || isDecember())).sort((a,b)=>b.price-a.price)[0] }
@@ -4293,8 +4630,8 @@ const WEEK_BYES=["I put this one on the fridge. 🧊","My flippers are tired jus
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   const inW = d => d && d>=from && d<to;
-  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && !r.g && inW(r.d)), tpw=(stats.winLog||[]).filter(r=>r.won && r.g==='tp' && inW(r.d)), gpw=(stats.winLog||[]).filter(r=>r.won && r.g==='gp' && inW(r.d));
-  if(!games.length && !tpw.length && !gpw.length) return null;
+  const games=(stats.games||[]).filter(g=>inW(g.d)), log=(stats.winLog||[]).filter(r=>r.won && !r.g && inW(r.d)), tpw=(stats.winLog||[]).filter(r=>r.won && r.g==='tp' && inW(r.d)), gpw=(stats.winLog||[]).filter(r=>r.won && r.g==='gp' && inW(r.d)), lfw=(stats.winLog||[]).filter(r=>r.won && r.g==='lf' && inW(r.d));
+  if(!games.length && !tpw.length && !gpw.length && !lfw.length) return null;
   const lines=[], n=games.length, lv=games.filter(g=>!g.dl).length, pl=(k,w,ws)=>`<b>${num(k)} ${k===1?w:(ws||w+'s')}</b>`;
   if(lv) lines.push(['🀄',`You cleared ${pl(lv,'level')}`]);   // Daily Challenges get their own line below
   if(log.length>=n){   // every win that week is in the log, so its tier facts are the whole story
@@ -4306,9 +4643,10 @@ function weekRecap(from, to){   // from <= d < to, both 'YYYY-MM-DD'
   if(dd.size) lines.push(['☀️',`You did ${pl(dd.size,'Daily Challenge')}`]);
   if(tpw.length) lines.push(['🃏',`You won ${pl(tpw.length,'TriPeaks deal')}`+(Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))>=8 ? `, best streak <b>${Math.max(...tpw.map(r=>+(String(r.k).match(/streak (\d+)/)||[0,0])[1]))}</b>` : '')]);
   if(gpw.length) lines.push(['🌷',`You grew ${pl(gpw.length,'Bloom Grid picture')}`+(gpw.some(r=>r.k==='no wilts') ? `, ${pl(gpw.filter(r=>r.k==='no wilts').length,'with no wilts','with no wilts')}` : '')]);
-  const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d), ...gpw.map(r=>r.d)]).size;
+  if(lfw.length) lines.push(['🍂',`You raked ${pl(lfw.length,'Leaf Sweep yard')}`+(lfw.some(r=>r.k==='no splashes') ? `, ${pl(lfw.filter(r=>r.k==='no splashes').length,'with no splashes','with no splashes')}` : '')]);
+  const days=new Set([...games.map(g=>g.d), ...tpw.map(r=>r.d), ...gpw.map(r=>r.d), ...lfw.map(r=>r.d)]).size;
   if(days>=2) lines.push(['🔥', days===7 ? 'You played <b>every single day</b>' : `You played <b>${days} of 7 days</b>`]);
-  const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0)+gpw.reduce((a,r)=>a+(+r.st||0),0);
+  const st=games.reduce((a,g)=>a+(+g.st||0),0)+tpw.reduce((a,r)=>a+(+r.st||0),0)+gpw.reduce((a,r)=>a+(+r.st||0),0)+lfw.reduce((a,r)=>a+(+r.st||0),0);
   if(st>0) lines.push(['⭐',`You earned ${pl(Math.round(st),'star')}`]);
   return lines;
 }
@@ -4561,7 +4899,7 @@ const msKey = p => p.k+' '+p.n;
 // years since stats.firstDay, the earliest day in her saved history (see msFirstDay).
 function msValue(k){
   switch(k){
-    case 'wins': return (stats.wins||0)+(stats.tpWins||0)+(stats.gpWins||0);   // every game counts
+    case 'wins': return (stats.wins||0)+(stats.tpWins||0)+(stats.gpWins||0)+(stats.lfWins||0);   // every game counts
     case 'level': return Math.max(0, (stats.maxLevel||0)-1);
     case 'unbeatable': return stats.unbeatWins||0;
     case 'daily': return Math.max(stats.dailyWins||0, Object.keys(stats.dailyDays||{}).length);
@@ -5175,11 +5513,11 @@ function showTitle(){
   const bf=(x,y,s,d)=>`<svg class="bfly" style="left:${x};top:${y};transform:scale(${s});animation-delay:-${d}s;animation-duration:${8+d}s" viewBox="0 0 46 40"><g class="w" fill="rgba(255,255,255,.9)" stroke="#173a2c" stroke-width="1.2">
     <path d="M23 20 C19 8 4 4 4 14 C4 20 14 22 23 20Z"/><path d="M23 20 C27 8 42 4 42 14 C42 20 32 22 23 20Z"/><path d="M23 21 C20 28 10 34 10 27 C10 23 17 22 23 21Z"/><path d="M23 21 C26 28 36 34 36 27 C36 23 29 22 23 21Z"/></g>
     <ellipse cx="23" cy="21" rx="1.6" ry="7" fill="#173a2c"/></svg>`;
-  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`, card=`<div class="tcTile tcCard">${tpCardHTML(13)}</div>`, grid=`<div class="tcTile tcGrid">${gpHubArt().replace(/<svg[\s\S]*$/,'')}</div>`;
+  const t=f=>`<div class="tcTile"><div class="f">${faceSVG(f)}</div></div>`, card=`<div class="tcTile tcCard">${tpCardHTML(13)}</div>`, grid=`<div class="tcTile tcGrid">${gpHubArt().replace(/<svg[\s\S]*$/,'')}</div>`, yard=`<div class="tcTile tcLeaf">${lfHubArt().replace(/<svg[\s\S]*$/,'')}</div>`;
   const el=document.createElement('div'); el.id='titleCard';
   el.innerHTML=`<div class="tcRays"></div>${bf('12%','18%',1,0)}${bf('74%','24%',.8,3)}${bf('20%','68%',.7,5)}${bf('70%','70%',.9,2)}
-    <div class="tcTiles">${t('F4')}${card}${grid}</div>
-    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong, TriPeaks and Bloom Grid 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
+    <div class="tcTiles four">${t('F4')}${card}${grid}${yard}</div>
+    <h1><span class="a">Beth's</span><span class="b">GAMES</span></h1><div class="for">Mahjong, TriPeaks, Bloom Grid and Leaf Sweep 💛</div><div class="tcPeng">${pengSVG(pengWear(), pengCls())}</div><div class="tap">Tap to play</div>`;
   document.body.appendChild(el); titleUp=true;
   if(audioUnlocked()) [0,1,2].forEach(i=>tone(523*Math.pow(1.26,i),0.5,'sine',0.07,0.25+i*0.2));   // the chime only once she's touched the page
   const go=()=>{ if(!titleUp) return; showHome(); titleUp=false; el.classList.add('out'); setTimeout(()=>el.remove(), 600) };
@@ -5225,6 +5563,11 @@ function mergeStats(a, b){
     if(k==='boosts'||k==='lossByTier'||k==='xmasGift'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ o[n]=Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
     if(k==='games' && Array.isArray(x) && Array.isArray(y)){ const seen=new Set(); out[k]=[...x,...y].filter(g=>{ const id=JSON.stringify(g); if(seen.has(id)) return false; seen.add(id); return true }).sort((p,q)=>(p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0).slice(-3000); return }
     if(k==='tp'){ const o=Object.assign({}, y, x); Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]= n==='fastest' ? ((+x[n]&&+y[n]) ? Math.min(x[n],y[n]) : (+x[n]||+y[n]||0)) : Math.max(+x[n]||0, +y[n]||0) }); out[k]=o; return }
+    if(k==='lf'){ const o=Object.assign({}, y, x);
+      Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]=Math.max(+x[n]||0, +y[n]||0) });
+      o.w=Object.assign({}, y.w||{}, x.w||{}); Object.keys(y.w||{}).forEach(z=>{ o.w[z]=Math.max(+(x.w||{})[z]||0, +y.w[z]||0) });
+      o.best=Object.assign({}, y.best||{}, x.best||{}); Object.keys(y.best||{}).forEach(z=>{ const a=+(x.best||{})[z]||0, b=+y.best[z]||0; o.best[z]= a&&b ? Math.min(a,b) : (a||b) });
+      out[k]=o; return }
     if(k==='gp'){ const o=Object.assign({}, y, x);
       Object.keys(y).forEach(n=>{ if(typeof y[n]==='number') o[n]=Math.max(+x[n]||0, +y[n]||0) });
       o.solved=Object.assign({}, y.solved||{}, x.solved||{}); Object.keys(y.solved||{}).forEach(id=>{ const a=(x.solved||{})[id], b=y.solved[id]; o.solved[id]= a && b ? (a<b?a:b) : (a||b) });   // the earlier day it was first grown
@@ -5644,7 +5987,7 @@ function itemReact(it){
 }
 
 // The Waddles at the bottom of whichever game is showing.
-const footPeng = () => gpUp ? $(gpView==='garden' ? '#gpGPeng svg' : '#gpPengIcon svg') : tpUp ? $('#tpPengIcon svg') : $('#pengBtnIcon svg');
+const footPeng = () => lfUp ? $(lfView==='pick' ? '#lfPPeng svg' : '#lfPengIcon svg') : gpUp ? $(gpView==='garden' ? '#gpGPeng svg' : '#gpPengIcon svg') : tpUp ? $('#tpPengIcon svg') : $('#pengBtnIcon svg');
 function pengCheer(){
   if(!adopted() || Date.now()-cheerAt<5000) return; cheerAt=Date.now();
   const s=footPeng(); if(s){ pengMove(s, pick(['hop','flap','dance'])); pengFace(s, pick(['happy','love','wow']), 1900) }
@@ -5659,7 +6002,7 @@ function wadReact(kind){
   if(!adopted() || !s || document.body.classList.contains('idle') || Date.now()-wadAt<WAD_GAP || Date.now()-cheerAt<1500) return false;
   wadAt=Date.now();
   if(kind==='save'){ pengFace(s, 'wow', 900); clearTimeout(s._wt); s._wt=setTimeout(()=>pengFace(s, 'love', 1700), 900) }
-  else if(kind==='last6'){ if(!tpUp && !gpUp && G) G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
+  else if(kind==='last6'){ if(!tpUp && !gpUp && !lfUp && G) G.w6=G.deal||G.level; pengMove(s, 'hop'); pengFace(s, 'happy', 1900) }   // once per deal
   else if(kind==='undo') pengFace(s, 'blush', 1100);
   return true;
 }
@@ -5691,14 +6034,14 @@ function showHome(){
   setTimeout(()=>{ const s=$('#hmPeng svg'); if(s && homeUp) pengMove(s,'wave') }, 900);
 }
 // The little pictures on the game cards, drawn once.
-function hubArt(){ const a=$('#hmMjArt'), b=$('#hmTpArt'), c=$('#hmGpArt'); if(c && !c.firstChild) c.innerHTML=gpHubArt(); if(a && !a.firstChild) a.innerHTML=['F4','F5','F3'].map(f=>`<i><b>${faceSVG(f)}</b></i>`).join('');
+function hubArt(){ const a=$('#hmMjArt'), b=$('#hmTpArt'), c=$('#hmGpArt'), d=$('#hmLfArt'); if(d && !d.firstChild) d.innerHTML=lfHubArt(); if(c && !c.firstChild) c.innerHTML=gpHubArt(); if(a && !a.firstChild) a.innerHTML=['F4','F5','F3'].map(f=>`<i><b>${faceSVG(f)}</b></i>`).join('');
   if(b && !b.firstChild){ document.documentElement.style.setProperty('--tpEmblem', TP_EMBLEM); b.innerHTML=tpMtnArt()+tpCardHTML(13+5)+tpCardHTML(6)+tpCardHTML(26+7) } }
 function hideHome(){ if(!homeUp) return; homeUp=false; const h=$('#home'); h.classList.add('out'); setTimeout(()=>{ if(!homeUp) h.classList.remove('show','out') }, 350) }
-$('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(); if(tpUp) tpHide(); if(gpUp) gpHide(); tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
+$('#hmGo').addEventListener('click', ()=>{ settings.lastGame='mj'; saveSettings(); if(tpUp) tpHide(); if(gpUp) gpHide(); if(lfUp) lfHide(); tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); hideHome();
   setTimeout(()=>{ const s=$('#pengBtnIcon svg'); if(s) pengMove(s,'wave') }, 700) });
 $('#home').addEventListener('click', e=>{ const b=e.target.closest('[data-hm]'); if(!b) return; tone(700,0.05,'triangle',0.06);
   ({today:openToday, album:()=>openAlbum(), closet:openCloset, trophies:openTrophies, adv:openAdventure})[b.dataset.hm]() });
-$('#homeBtn').addEventListener('click', ()=>{ closeAll(); if(tpUp) tpHide(); if(gpUp) gpHide(); showHome() });
+$('#homeBtn').addEventListener('click', ()=>{ closeAll(); if(tpUp) tpHide(); if(gpUp) gpHide(); if(lfUp) lfHide(); showHome() });
 $('#mjHome').addEventListener('click', ()=>{ closeAll(); showHome() });
 $('#advBtn').addEventListener('click', ()=>openAdventure());
 
@@ -5710,6 +6053,7 @@ let funCtx=null;
 // FUN_FORM is the form's id (the part after /forms/d/e/ in its link) and FUN_ENTRY the question's entry number.
 const FUN_FORM='1FAIpQLSdCMWFrAOo-36P0D2Pfg0olVti91FUuEFhcltznQ44dDNag5Q', FUN_ENTRY='38875501';
 function funLine(r){ if(r.say) return sayLine(r);
+  if(r.g==='lf') return [r.p||'Beth', r.hit?'💦 Splash':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), `${LF_NAME}: ${r.nm||'Yard'} ${r.sz||''}`.trim(), (LF_LEVELS[r.t]||{}).name||'', LF_NAME, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
   if(r.g==='gp') return [r.p||'Beth', r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), `${GP_NAME}: ${r.nm||'Picture '+num(r.l)} (${r.sz||'?'}x${r.sz||'?'})`, (GP_BEDS[r.t]||{}).name||'', GP_NAME, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
   if(r.g==='tp') return [r.p||'Beth', r.stuck?'🪨 Stuck':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), 'TriPeaks deal '+num(r.l), (TP_FEEL[r.t]||{}).name||'', 'TriPeaks', r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ');
   return [r.p||'Beth', r.bomb?'💥 Bomb went off':r.lost?'💔 Lost':r.won?'✅ Won':r.y?'👍 Yes':'👎 No'+(r.why?' ('+r.why+')':''), r.dl?'Daily Challenge':'Level '+num(r.l), (TIERS[r.t]||{}).name||'', r.b, r.k, r.s?fmt(r.s):'', (r.h||0)+' helps', r.d, 'v'+String(r.v||'').split('.').pop()].join(' | ') }
@@ -5743,7 +6087,7 @@ function openPing(how){
   if(!FUN_FORM || !FUN_ENTRY || !navigator.onLine || Date.now()-pingAt<10*60e3) return;
   pingAt=Date.now();
   const lv=(G && !G.daily && G.level) || store.get('mfb.level', START_LEVEL);
-  const line=[settings.player||'Beth', '📱 '+how, gpUp && Q && gpP() ? GP_NAME+': '+(gpView==='garden' ? 'the garden' : gpP().name) : tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : '')+(stats.gpWins ? ', '+num(stats.gpWins)+' Bloom Grid' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
+  const line=[settings.player||'Beth', '📱 '+how, lfUp ? LF_NAME+': '+(lfView==='pick' || !LF ? 'choosing a yard' : lfLV().name+' yard') : gpUp && Q && gpP() ? GP_NAME+': '+(gpView==='garden' ? 'the garden' : gpP().name) : tpUp && T ? 'TriPeaks deal '+num(T.n) : 'Level '+num(lv), num(stats.wins||0)+' wins'+(stats.tpWins ? ', '+num(stats.tpWins)+' TriPeaks' : '')+(stats.gpWins ? ', '+num(stats.gpWins)+' Bloom Grid' : '')+(stats.lfWins ? ', '+num(stats.lfWins)+' Leaf Sweep' : ''), isStandalone()?'Home Screen app':'Safari', today(), 'v'+APP_VERSION.split('.').pop()].join(' | ');
   try{ fetch(`https://docs.google.com/forms/d/e/${FUN_FORM}/formResponse`, {method:'POST', mode:'no-cors', body:new URLSearchParams({['entry.'+FUN_ENTRY]: line}), keepalive:true}).catch(()=>{}) }catch(e){}
 }
 setTimeout(()=>openPing('Opened the game'), 3000);
@@ -5798,20 +6142,20 @@ function openFunTrack(){
   let h;
   if(!f.length) h=`<p style="text-align:center">No answers yet. After each win, tap 👍 or 👎 under "Was this level fun?"</p>`;
   else {
-    const T=k=>String(k).startsWith('gp') ? `🌷 ${GP_NAME} ${(GP_BEDS[+String(k).slice(2)]||{}).name||''}` : String(k).startsWith('tp') ? `🃏 TriPeaks ${(TP_FEEL[+String(k).slice(2)]||{}).name||''}` : `${TIERS[k].icon} ${TIERS[k].name}`, tk=r=>r.g==='tp'||r.g==='gp' ? r.g+r.t : r.t;
+    const T=k=>String(k).startsWith('lf') ? `🍂 ${LF_NAME} ${(LF_LEVELS[+String(k).slice(2)]||{}).name||''}` : String(k).startsWith('gp') ? `🌷 ${GP_NAME} ${(GP_BEDS[+String(k).slice(2)]||{}).name||''}` : String(k).startsWith('tp') ? `🃏 TriPeaks ${(TP_FEEL[+String(k).slice(2)]||{}).name||''}` : `${TIERS[k].icon} ${TIERS[k].name}`, tk=r=>r.g==='tp'||r.g==='gp'||r.g==='lf' ? r.g+r.t : r.t;
     const lb=stats.lossByTier||{};
     h=`<div class="tSec"><div class="tHead">Overall <small>${f.length} answer${f.length>1?'s':''}</small></div><p style="font-size:20px;margin:0">👍 <b>${yes}</b> fun · 👎 <b>${f.length-yes}</b> not · <b>${Math.round(100*yes/f.length)}%</b> fun</p>${stats.losses?`<p style="margin:6px 0 0">💔 Levels lost: <b>${stats.losses}</b> (${[2,3,4].filter(t=>lb[t]).map(t=>`${TIERS[t].name} ${lb[t]}`).join(', ')})</p>`:''}</div>`+
       `<div class="tSec"><div class="tHead">By difficulty</div>${funRows(f, tk, T)}</div>`+
       `<div class="tSec"><div class="tHead">By kind of level</div>${funRows(f, r=>r.k)}</div>`+
       `<div class="tSec"><div class="tHead">By board</div>${funRows(f, r=>r.b)}</div>`+
       `<div class="tSec"><div class="tHead">By game version</div>${funRows(f, r=>r.v||'older')}</div>`+
-      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.g==='gp'?(r.nm||'Picture '+num(r.l)):r.g==='tp'?'TriPeaks deal '+num(r.l):r.dl?'Daily':'Level '+num(r.l)}</b> · ${r.g==='gp'?(GP_BEDS[r.t]||{}).icon||'':r.g==='tp'?(TP_FEEL[r.t]||{}).icon||'':TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
+      `<div class="tSec"><div class="tHead">Latest answers</div><div class="funList">${f.slice(-25).reverse().map(r=>`<div>${r.y?'👍':'👎'+(r.why?' '+r.why+' ·':'')} <b>${r.g==='lf'?LF_NAME+' '+(r.nm||''):r.g==='gp'?(r.nm||'Picture '+num(r.l)):r.g==='tp'?'TriPeaks deal '+num(r.l):r.dl?'Daily':'Level '+num(r.l)}</b> · ${r.g==='lf'?(LF_LEVELS[r.t]||{}).icon||'':r.g==='gp'?(GP_BEDS[r.t]||{}).icon||'':r.g==='tp'?(TP_FEEL[r.t]||{}).icon||'':TIERS[r.t].icon} ${r.b} · ${r.k}${r.s?` · ${fmt(r.s)}`:''} <small>${r.d}</small></div>`).join('')}</div></div>`+
       `<button class="btn wood big" id="funCopy" style="width:100%">📋 Copy as spreadsheet</button>`;
   }
   $('#funBody').innerHTML=h; open('#funTrack');
   const c=$('#funCopy'); if(c) c.onclick=async()=>{
     const head='date,game,level,daily,difficulty,board,kind,fun,seconds,helps,version,why';
-    const csv=[head, ...f.map(r=>[r.d, r.g==='gp'?GP_NAME:r.g==='tp'?'TriPeaks':'Mahjong', r.l, r.dl?'yes':'no', r.g==='gp'?(GP_BEDS[r.t]||{}).name:r.g==='tp'?(TP_FEEL[r.t]||{}).name:TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+    const csv=[head, ...f.map(r=>[r.d, r.g==='lf'?LF_NAME:r.g==='gp'?GP_NAME:r.g==='tp'?'TriPeaks':'Mahjong', r.l, r.dl?'yes':'no', r.g==='lf'?(LF_LEVELS[r.t]||{}).name:r.g==='gp'?(GP_BEDS[r.t]||{}).name:r.g==='tp'?(TP_FEEL[r.t]||{}).name:TIERS[r.t].name, r.b, r.k, r.y?'yes':'no', r.s, r.h, r.v||'', r.why||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
     try{ await navigator.clipboard.writeText(csv); toast('📋 Copied! Paste it into Google Sheets or Excel.', 3500) }
     catch(e){ pendingNotices.push({html:`<h2>Fun answers</h2><textarea id="funCsv" style="width:100%;height:160px;font-size:12px" readonly>${csv}</textarea>`, btn:'Done'}); showNotices(()=>openFunTrack()); setTimeout(()=>{ const t=$('#funCsv'); if(t){ t.focus(); t.select() } },100) }
   };
@@ -6233,11 +6577,11 @@ function reshuffle(force){
 let toastTimer=null;
 function toast(msg, ms=2200, mini=false){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('mini', !!mini);
   // On the game screen it sits in the gap between the tray and the board; anywhere else, a little below the top.
-  const tr=$('#tray'), bd=$('#board'), inGame=!tpUp && !gpUp && G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden'), inTp=(tpUp||gpUp) && !homeUp && !document.querySelector('.overlay.open');
+  const tr=$('#tray'), bd=$('#board'), inGame=!tpUp && !gpUp && !lfUp && G && !homeUp && !document.querySelector('.overlay.open') && tr && tr.offsetParent && !tr.classList.contains('hidden'), inTp=(tpUp||gpUp||lfUp) && !homeUp && !document.querySelector('.overlay.open');
   t.classList.remove('boxed'); t.classList.toggle('inGame', !!(inGame||inTp));
   if(inGame){ const tb=tr.getBoundingClientRect().bottom, bt=bd.getBoundingClientRect().top, h=t.offsetHeight, cs=getComputedStyle(t), ink=h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     // One line that fits the gap (a few px of slack): centered there, no box. Taller: tucked under the tray with the soft pill.
-    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else if(inTp && gpUp){ const ir=$('#gp .gpInfo').getBoundingClientRect(); t.classList.add('boxed'); t.style.top=Math.round(ir.top+ir.height/2-t.offsetHeight/2)+'px' } else if(inTp){ const sh=document.querySelector('#tp .tpShelf'); t.classList.add('boxed'); t.style.top=Math.round((sh ? sh.getBoundingClientRect().top : VH*.6)-t.offsetHeight-22)+'px' } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
+    if(ink<=bt-tb+8) t.style.top=Math.round((tb+bt)/2-h/2)+'px'; else { t.classList.add('boxed'); t.style.top=Math.round(tb+4)+'px' } } else if(inTp && lfUp){ const ir=$(lfView==='pick' ? '#lfPick .lfPHead' : '#lfRoot .lfInfo').getBoundingClientRect(); t.classList.add('boxed'); t.style.top=Math.round(ir.top+ir.height/2-t.offsetHeight/2)+'px' } else if(inTp && gpUp){ const ir=$('#gp .gpInfo').getBoundingClientRect(); t.classList.add('boxed'); t.style.top=Math.round(ir.top+ir.height/2-t.offsetHeight/2)+'px' } else if(inTp){ const sh=document.querySelector('#tp .tpShelf'); t.classList.add('boxed'); t.style.top=Math.round((sh ? sh.getBoundingClientRect().top : VH*.6)-t.offsetHeight-22)+'px' } else t.style.top=''; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), ms) }
 function pulse(sel){ const b=$(sel); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse') }
 function floatText(txt, el){
   const r=el.getBoundingClientRect ? el.getBoundingClientRect() : el, d=document.createElement('div');
@@ -6252,7 +6596,7 @@ function open(sel){ const o=$(sel);
 function closeAll(keep){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); if(keep!==true){ navStack=[]; navHeld=null } }
 /* Panels opened from another panel go back one step when closed: Today > Album > close shows Today again.
    The stack only holds these panels; notices, win, entry, lose and full cards stay outside it, and "go play" buttons use closeAll. */
-const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey', tpMenu:'Menu', tpHow:'How to Play', gpMenu:'Menu', gpHow:'How to Play'};
+const NAV_PANELS={options:'Options', album:'Album', how:'How to Play', funTrack:'Fun tracker', daily:'Today', trophyRoom:'Trophies', closet:'Waddles', adv:'Adventure', journey:'Journey', tpMenu:'Menu', tpHow:'How to Play', gpMenu:'Menu', gpHow:'How to Play', lfMenu:'Menu', lfHow:'How to Play'};
 let navStack=[], navHeld=null, navHeldT=null, navBacking=false;
 const navOpenId = skip => [...document.querySelectorAll('.overlay.open')].map(o=>o.id).filter(id=>id in NAV_PANELS && id!==skip).pop();
 function navEnter(o){
@@ -6279,7 +6623,7 @@ function navBack(){
   try{ (NAV_REOPEN[p] || (()=>open('#'+p)))() } finally{ navBacking=false }
   navStack=keep;
 }
-const isOpen = () => titleUp || homeUp || tpUp || gpUp || !!document.querySelector('.overlay.open');
+const isOpen = () => titleUp || homeUp || tpUp || gpUp || lfUp || !!document.querySelector('.overlay.open');
 // Nothing is covering play: a notice can pop up now (over Mahjong or TriPeaks alike).
 const noticeFree = () => !titleUp && !homeUp && !document.querySelector('.overlay.open');
 
@@ -6290,7 +6634,7 @@ const OPTS = [
   ['dimLocked','Shade locked tiles','Makes it easy to see which tiles are free']
 ];
 function buildOptions(){
-  $('#optRows').innerHTML = OPTS.filter(([k])=>(k!=='vibrate' || canVibrate()) && (!(tpUp||gpUp) || ['sound','music','vibrate'].includes(k))).map(([k,label,sub])=>
+  $('#optRows').innerHTML = OPTS.filter(([k])=>(k!=='vibrate' || canVibrate()) && (!(tpUp||gpUp||lfUp) || ['sound','music','vibrate'].includes(k))).map(([k,label,sub])=>
     `<div class="row"><span>${label}${sub?`<span class="sub">${sub}</span>`:''}</span><button class="switch ${settings[k]?'on':''}" data-k="${k}" aria-label="${label}"></button></div>`).join('');
   const cur=currentScene();
   $('#swatches').innerHTML = SCENES.map(sc=>{ const ok=sc.need<=sceneProgress();
@@ -6323,7 +6667,7 @@ $('#undoBtn').addEventListener('click', ()=>undo());
 $('#hintBtn').addEventListener('click', hint);
 $('#shuffleBtn').addEventListener('click', reshuffle);
 $('#menuBtn').addEventListener('click', ()=>{ buildOptions(); open('#options') });
-$('#howBtn').addEventListener('click', ()=>gpUp ? gpHowOpen() : tpUp ? tpHowOpen() : open('#how'));
+$('#howBtn').addEventListener('click', ()=>lfUp ? lfHowOpen() : gpUp ? gpHowOpen() : tpUp ? tpHowOpen() : open('#how'));
 $('#copySave').addEventListener('click', copyProgress);
 $('#pasteSave').addEventListener('click', pasteProgress);
 let restartWarn=0;
@@ -6342,7 +6686,7 @@ $('#levelLabel').addEventListener('click', openJourney);
 $('#spinBtn').addEventListener('click', spinWheel);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>navBack()));
 document.addEventListener('click', e=>{ if(e.target.closest('.navBk')) navBack() });
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose','tpStuck'].includes(o.id)) navBack() }));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click', e=>{ if(e.target===o && !['win','full','spin','notice','entry','lose','tpStuck','lfHit'].includes(o.id)) navBack() }));
 let resizeT=null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(!G) return; measure(); render() }, 120) });   // (start() measures for itself)
 setInterval(()=>{
@@ -6857,9 +7201,9 @@ function tpWinCard(){
 }
 // The shared win card wears the cabin look for TriPeaks and its own look for Mahjong.
 function winSkin(g){
-  const tp=g==='tp', gp=g==='gp', w=$('#win'); w.classList.toggle('tpWin', tp); w.classList.toggle('gpWin', gp);
-  $('#stComboL').textContent = gp ? 'Wilts' : tp ? 'Best Streak' : 'Best Combo';
-  $('#funAsk .q').textContent = gp ? 'Was this puzzle fun?' : tp ? 'Was this deal fun?' : 'Was this level fun?';
+  const tp=g==='tp', gp=g==='gp', lf=g==='lf', w=$('#win'); w.classList.toggle('tpWin', tp); w.classList.toggle('gpWin', gp); w.classList.toggle('lfWin', lf);
+  $('#stComboL').textContent = lf ? 'Splashes' : gp ? 'Wilts' : tp ? 'Best Streak' : 'Best Combo';
+  $('#funAsk .q').textContent = lf ? 'Was this yard fun?' : gp ? 'Was this puzzle fun?' : tp ? 'Was this deal fun?' : 'Was this level fun?';
 }
 function tpNewDeal(n){
   closeAll(); tpCancelFlights(); tpHintClear(); clearTimeout(tpBusyT);
@@ -6876,7 +7220,7 @@ function tpAgain(){ if(!T) return; const n=T.n; closeAll(); tpCancelFlights(); t
   const d={n, feel:T.feel, tab:T.tab, stock:T.stock}; T=tpFresh(d); tpSave();
   $('#tpMtn').querySelectorAll('.tpSum').forEach(e=>e.classList.remove('lit','done')); tpLayout(); tpBuild(true) }
 function tpShow(){
-  tpScene(); hideHome(); closeAll();
+  tpScene(); hideHome(); closeAll(); if(lfUp) lfHide();
   tpUp=true; document.body.classList.add('tpOn'); settings.lastGame='tp'; saveSettings();
   if(!T){ const s=store.get('mfb.tp', null); if(s && s.v===1 && Array.isArray(s.tab) && s.tab.length===28 && !s.won) T=s }
   if(!T || T.won){ tpNewDeal() } else { tpLayout(); tpBuild(false) }
@@ -7364,7 +7708,7 @@ function gpOpen(id){
 }
 function gpAgain(){ if(!Q) return; const p=gpP(); closeAll(); gpHintClear(); Q=gpFresh(p, !!gpStats().solved[p.id] || Q.replay); gpSave(); gpLayout(); gpBuild() }
 function gpShow(){
-  gpScene(); hideHome(); closeAll(); if(tpUp) tpHide();
+  gpScene(); hideHome(); closeAll(); if(tpUp) tpHide(); if(lfUp) lfHide();
   gpUp=true; document.body.classList.add('gpOn'); settings.lastGame='gp'; saveSettings();
   const cur=store.get('mfb.gpCur', null), s=cur && gpLoad(cur);
   if(s && !s.won && /[123]/.test(s.c) && gpBedOpen(gpById(cur).bed)){ gpOpen(cur); toast(`Welcome back! ${GP_BEDS[gpById(cur).bed].icon} ${GP_BEDS[gpById(cur).bed].name}`, 1800) }
@@ -7409,11 +7753,506 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) gpSave()
 function gpHubArt(){ const p=GP_PUZ[0], I=gpInfo(p), part=[1,3,5,6,7,8,9,11,12,13];
   return `<span class="gpHubTray">${[...I.bits].map((v,i)=>`<i class="${v && part.includes(i)?'f':!v && (i===0||i===4||i===20)?'x':''}"></i>`).join('')}</span>${gpPotSVG(8,1)}` }
 
+/* ---------- Beth's Games: Leaf Sweep (a rainy-day logic game in a fall yard) ----------
+   The fourth game. The yard is a lawn under piles of fallen leaves, and some piles hide a puddle. A raked square shows how
+   many puddles touch it (all 8 around, corners too). Rake every dry square to clear the yard; flags mark the puddles.
+   Tap rakes (or flags, with the Rake/Flag switch); a long press flags; tapping a number whose flags are all down rakes the
+   rest of its neighbors. The first tap is always safe and opens an area: the puddles are placed after it (lfGen), and only
+   yards that logic alone can clear from there are kept (lfSolvable, using lfStep), so she never has to guess.
+   Stepping in a puddle is gentle: the storm rumbles, Waddles opens his umbrella, and she can undo that tap for free
+   (LF_FREE_UNDOS) or start the yard again from its first opening. A splash only costs the no-splash bonus.
+   Shared systems ride along like Bloom Grid: stars, wins (stats.lfWins, counted with the others in msValue), wanderlust,
+   goals, chest, album, postcards, trophies, letters, milestone letters, the fun question and its form rows (g:'lf').
+   Saves: the yard in progress is mfb.lf (this device); the last size picked is mfb.lfLv.
+   stats.lf {hi, n (yards dealt), played, w:{0,1,2} wins per size, best:{0,1,2} secs, clean (no-splash wins), bigClean
+   (no-splash Thunderstorms), splash (yards with a splash), hits, hints, howTold} and stats.lfWins travel with Copy/Paste.
+   LF is the yard in progress: {v, lv, n, W, H, N, m (puddles, '0'/'1' per cell; null until the first tap), f (first tap),
+   s (per cell: 0 leaves, 1 raked, 2 flagged), hits, hitAt (the puddle just stepped in, else -1), prev (s before that tap),
+   undos, hints, el (seconds), logged (its splash row went to the form), paid, won, w6, ts}. */
+const LF_NAME='Leaf Sweep';
+// Sizes, opened in order: the next one opens after `need` wins on the one before. Stars by size, plus LF_CLEAN for no splashes.
+const LF_LEVELS=[{name:'Drizzle', icon:'🌦️', W:8, H:8, N:10, stars:400, wander:1, need:0},
+  {name:'Downpour', icon:'🌧️', W:9, H:12, N:18, stars:900, wander:2, need:3},
+  {name:'Thunderstorm', icon:'⛈️', W:10, H:14, N:28, stars:1600, wander:3, need:3}];
+const LF_CLEAN=.4;
+// How many free "Undo that tap"s a yard gets after a splash. Infinity keeps it relaxing; lower it (say 1) to make
+// splashes count for more. When they run out, the splash card only offers starting the yard again.
+const LF_FREE_UNDOS=Infinity;
+const LF_HOLD_MS=350;
+/* ---------- Leaf Sweep logic: neighbors, the deduction step, the no-guess generator ---------- */
+// Cells are r*W+c. lfNbrs(W,H) lists each cell's up-to-8 neighbors, worked out once per size.
+const LF_NB={};
+function lfNbrs(W, H){ const k=W+'x'+H; if(LF_NB[k]) return LF_NB[k];
+  const out=[]; for(let i=0;i<W*H;i++){ const r=Math.floor(i/W), c=i%W, a=[];
+    for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr && !dc) continue; const rr=r+dr, cc=c+dc; if(rr>=0 && rr<H && cc>=0 && cc<W) a.push(rr*W+cc) }
+    out.push(a) }
+  return LF_NB[k]=out }
+// One deduction from what is known. kn: Int8Array, -1 not known, 0 open (its number is cnt[i]), 1 known puddle.
+// Returns {safe:[...], mine:[...], why:[clue cells], rule} or null when logic is stuck. Three kinds of reasoning, tried in order:
+//   one clue: its puddles are all found (the rest are safe), or its hidden neighbors are exactly its puddles;
+//   two clues that share cells: what one says about the overlap settles the other's extra cells;
+//   the count: no puddles left (all safe), or as many puddles left as hidden piles (all puddles).
+function lfStep(W, H, N, cnt, kn){
+  const nb=lfNbrs(W,H), n=W*H, F=[];
+  for(let i=0;i<n;i++){ if(kn[i]!==0 || !cnt[i]) continue;
+    let f=0; const u=[]; for(const j of nb[i]){ if(kn[j]===1) f++; else if(kn[j]===-1) u.push(j) }
+    if(!u.length) continue; const need=cnt[i]-f;
+    if(need===0) return {safe:u, mine:[], why:[i], rule:'one'};
+    if(need===u.length) return {safe:[], mine:u, why:[i], rule:'one'};
+    F.push({i, u, need}) }
+  // pairs: only clues within two squares of each other can share a hidden cell
+  for(let a=0;a<F.length;a++){ const A=F[a], ar=Math.floor(A.i/W), ac=A.i%W, As=new Set(A.u);
+    for(let b=0;b<F.length;b++){ if(a===b) continue; const B=F[b];
+      if(Math.abs(Math.floor(B.i/W)-ar)>2 || Math.abs(B.i%W-ac)>2) continue;
+      let both=0; const bOnly=[]; for(const j of B.u){ if(As.has(j)) both++; else bOnly.push(j) }
+      if(!both || !bOnly.length) continue; const aOnly=A.u.length-both;
+      // puddles in B's extra cells: at least B.need - min(A.need, both), at most B.need - max(0, A.need - aOnly)
+      if(B.need-Math.min(A.need, both)>=bOnly.length) return {safe:[], mine:bOnly, why:[A.i, B.i], rule:'pair'};
+      if(B.need-Math.max(0, A.need-aOnly)<=0) return {safe:bOnly, mine:[], why:[A.i, B.i], rule:'pair'};
+    } }
+  let left=N, hid=[]; for(let i=0;i<n;i++){ if(kn[i]===1) left--; else if(kn[i]===-1) hid.push(i) }
+  if(hid.length && left===0) return {safe:hid, mine:[], why:[], rule:'count'};
+  if(hid.length && left===hid.length) return {safe:[], mine:hid, why:[], rule:'count'};
+  return null }
+// Open a cell for the solver (and flood its zeros). Returns how many opened.
+function lfOpenK(W, H, cnt, kn, i){ const nb=lfNbrs(W,H); let k=0; const st=[i];
+  while(st.length){ const j=st.pop(); if(kn[j]!==-1) continue; kn[j]=0; k++; if(!cnt[j]) for(const x of nb[j]) if(kn[x]===-1) st.push(x) }
+  return k }
+// Can logic alone clear the whole yard from the first tap? Plays it out with lfStep until done or stuck.
+function lfSolvable(W, H, N, mine, cnt, first){
+  const n=W*H, kn=new Int8Array(n).fill(-1); let open=lfOpenK(W,H,cnt,kn,first), found=0;
+  while(open<n-N){ const s=lfStep(W,H,N,cnt,kn); if(!s) return false;
+    for(const j of s.safe){ if(mine[j]) return false; open+=lfOpenK(W,H,cnt,kn,j) }
+    for(const j of s.mine){ if(kn[j]===-1){ kn[j]=1; found++ } } }
+  return true }
+function lfCounts(W, H, mine){ const nb=lfNbrs(W,H), cnt=new Uint8Array(W*H); for(let i=0;i<W*H;i++){ let k=0; for(const j of nb[i]) k+=mine[j]; cnt[i]=k } return cnt }
+// The yard: puddles placed after the first tap, never on it or its 8 neighbors (so it opens an area), then re-rolled until
+// lfSolvable says logic clears it all. Time-capped (LF_GEN_MS); past the cap it nudges a puddle at a time out of the stuck
+// spot (to a pile away from the open area) and tries again from there. Returns {mine (Uint8Array), tries, ms, ok}.
+const LF_GEN_MS=1500;
+function lfGen(W, H, N, first, rnd){
+  rnd=rnd||Math.random; const n=W*H, nb=lfNbrs(W,H), t0=performance.now(), ban=new Uint8Array(n); ban[first]=1; nb[first].forEach(j=>ban[j]=1);
+  const free=[]; for(let i=0;i<n;i++) if(!ban[i]) free.push(i);
+  const roll=()=>{ const m=new Uint8Array(n), a=free.slice(); for(let k=0;k<N;k++){ const j=k+Math.floor(rnd()*(a.length-k)); [a[k],a[j]]=[a[j],a[k]]; m[a[k]]=1 } return m };
+  let tries=0;
+  while(performance.now()-t0<LF_GEN_MS){ tries++; const m=roll(); if(lfSolvable(W,H,N,m,lfCounts(W,H,m),first)) return {mine:m, tries, ms:performance.now()-t0, ok:true} }
+  // fallback: repair one board by moving a puddle that logic got stuck beside to a pile nobody can see yet
+  for(let round=0; round<40; round++){ const m=roll();
+    for(let step=0; step<400; step++){ const cnt=lfCounts(W,H,m), kn=new Int8Array(n).fill(-1); let open=lfOpenK(W,H,cnt,kn,first), stuck=false;
+      while(open<n-N){ const s=lfStep(W,H,N,cnt,kn); if(!s){ stuck=true; break } for(const j of s.safe) open+=lfOpenK(W,H,cnt,kn,j); for(const j of s.mine) kn[j]=1 }
+      tries++; if(!stuck) return {mine:m, tries, ms:performance.now()-t0, ok:true};
+      const edge=[], far=[]; for(let i=0;i<n;i++){ if(kn[i]!==-1 || ban[i]) continue; const touch=nb[i].some(j=>kn[j]===0); if(touch){ if(m[i]) edge.push(i) } else if(!m[i]) far.push(i) }
+      if(!edge.length || !far.length) break;
+      const a=edge[Math.floor(rnd()*edge.length)], b=far[Math.floor(rnd()*far.length)]; m[a]=0; m[b]=1 } }
+  const m=roll(); return {mine:m, tries, ms:performance.now()-t0, ok:false} }
+// fills in missing fields on the saved object itself (never a copy, so a held reference keeps counting)
+const lfStats = () => { const o=stats.lf && typeof stats.lf==='object' ? stats.lf : (stats.lf={}); for(const k of ['hi','n','played','clean','bigClean','splash','hits','hints']) if(typeof o[k]!=='number') o[k]=0; stats.lf=o;
+  if(!stats.lf.w) stats.lf.w={}; if(!stats.lf.best) stats.lf.best={}; return stats.lf };
+const lfWinsAt = lv => +(lfStats().w[lv]||0);
+const lfOpenLv = lv => lv===0 || lfWinsAt(lv-1)>=LF_LEVELS[lv].need;
+const lfTopLv = () => { let k=0; LF_LEVELS.forEach((_,i)=>{ if(lfOpenLv(i)) k=i }); return k };
+let LF=null, lfUp=false, lfView='pick', lfTool=1, lfWinInfo=null, lfGeo=null, lfEls=[], lfCnt=null, lfMine=null;
+const lfLV = () => LF ? LF_LEVELS[LF.lv] : null;
+const lfSave = () => { if(LF && !statsHold) store.set('mfb.lf', LF) };
+const lfMid = () => !!(LF && LF.m && !LF.won && LF.s.includes('1'));
+function lfLoad(){ const s=store.get('mfb.lf', null), L=s && LF_LEVELS[s.lv];
+  return s && s.v===1 && L && s.W===L.W && s.H===L.H && typeof s.s==='string' && s.s.length===L.W*L.H && (!s.m || s.m.length===L.W*L.H) ? s : null }
+function lfFresh(lv){ const L=LF_LEVELS[lv], st=lfStats(); st.n++; st.played++; saveStats();
+  return {v:1, lv, n:st.n, W:L.W, H:L.H, N:L.N, m:null, f:-1, s:'0'.repeat(L.W*L.H), hits:0, hitAt:-1, prev:null, undos:0, hints:0, el:0, logged:false, paid:false, won:false, ts:Date.now()} }
+// The puddle map and its numbers, rebuilt whenever LF changes hands.
+function lfPrep(){ if(!LF || !LF.m){ lfMine=null; lfCnt=null; return } lfMine=Uint8Array.from(LF.m, ch=>ch==='1'); lfCnt=lfCounts(LF.W, LF.H, lfMine) }
+const lfSet = (i, v) => { LF.s=LF.s.slice(0,i)+v+LF.s.slice(i+1) };
+const lfFlags = () => { let k=0; for(const ch of LF.s) if(ch==='2') k++; return k };
+const lfOpened = () => { let k=0; for(let i=0;i<LF.s.length;i++) if(LF.s[i]==='1' && !(lfMine && lfMine[i])) k++; return k };
+
+/* ---------- drawing the yard ---------- */
+// Leaf piles: five little paintings (maple red, burnt orange, mustard, ochre, and a mixed one), each a mound of soil with
+// leaves scattered on it, drawn once as SVG data and shared by every cell through CSS variables. A mirror class doubles them.
+const LF_LEAF_PALS=[['#b5382a','#cf4f2f','#e0782c','#8e2a22','#d8a23a'],['#d0652a','#e0782c','#b5482a','#d8a23a','#c94a2a'],
+  ['#d8a23a','#e6b94a','#c08a3e','#b5653a','#e0782c'],['#c08a3e','#9c6430','#d8a23a','#7d4a26','#b5382a'],['#b5382a','#d8a23a','#e0782c','#8f8a3a','#c08a3e']];
+const LF_MAPLE='M0 -10 L1.6 -5.6 L4.6 -7.4 L4 -3.2 L8.8 -4.4 L7 -.6 L9.6 1 L5.4 2.6 L6.2 5.4 L1.2 4.2 L1 9 L-1 9 L-1.2 4.2 L-6.2 5.4 L-5.4 2.6 L-9.6 1 L-7 -.6 L-8.8 -4.4 L-4 -3.2 L-4.6 -7.4 L-1.6 -5.6Z';
+function lfPileSVG(k){ const r=mulberry32(101+k*37), P=LF_LEAF_PALS[k]; let g='';
+  for(let j=0;j<11;j++){ const x=(5+r()*30).toFixed(1), y=(6+r()*28).toFixed(1), a=(r()*360).toFixed(0), c=P[Math.floor(r()*P.length)], s=(.75+r()*.5).toFixed(2);
+    g += j%3===1 ? `<g transform="translate(${x} ${y}) rotate(${a}) scale(${(s*.62).toFixed(2)})"><path d="${LF_MAPLE}" fill="${c}"/><path d="M0 -6 V7 M0 1 L5 -3 M0 1 L-5 -3" stroke="rgba(60,30,15,.35)" stroke-width=".9" fill="none"/></g>`
+      : `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 -7 C4 -4 4 3 0 7 C-4 3 -4 -4 0 -7Z" fill="${c}"/><path d="M0 -6 V7" stroke="rgba(60,30,15,.45)" stroke-width=".8"/></g>` }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><radialGradient id="m" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#4e3220"/></radialGradient></defs><rect x="1" y="1" width="38" height="38" rx="9" fill="url(#m)"/>${g}<rect x="1" y="1" width="38" height="38" rx="9" fill="none" stroke="rgba(255,230,190,.18)" stroke-width="1.2"/></svg>` }
+// The flag: a little garden stake with a mustard pennant. The puddle: a slate pool with a ripple, on wet soil.
+const LF_STAKE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><ellipse cx="17" cy="34" rx="7" ry="2.4" fill="rgba(0,0,0,.3)"/><path d="M16 34 V8" stroke="#7a5233" stroke-width="3" stroke-linecap="round"/><path d="M16.6 8 L31 13 L16.6 19Z" fill="#e8b23a"/><path d="M16.6 8 L31 13 L16.6 13Z" fill="#f4cf6a"/><circle cx="16" cy="7.5" r="2" fill="#5a3d2b"/></svg>`;
+const LF_PUDDLE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#5b4a3a"/><ellipse cx="20" cy="21" rx="15" ry="11" fill="#3e5a72"/><ellipse cx="20" cy="21" rx="15" ry="11" fill="none" stroke="#2b4155" stroke-width="1.5"/><ellipse cx="16" cy="17" rx="6" ry="2.2" fill="#9cc0d6" opacity=".55"/><ellipse cx="23" cy="23" rx="5" ry="3" fill="none" stroke="#86a9c0" stroke-width="1" opacity=".7"/><path d="M8 30 q3 -2 5 0" stroke="#7a8f4a" stroke-width="1.6" fill="none"/><path d="M29 9 q2 2 4 0" stroke="#7a8f4a" stroke-width="1.6" fill="none"/></svg>`;
+const lfURI = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+{ const ds=document.documentElement.style; for(let k=0;k<5;k++) ds.setProperty('--lfL'+k, lfURI(lfPileSVG(k))); ds.setProperty('--lfStake', lfURI(LF_STAKE)); ds.setProperty('--lfPud', lfURI(LF_PUDDLE));
+  // rain streaks for the two sliding layers (each tile repeats exactly, so the slide loops without a jump)
+  const streaks=(w,h,k,seed)=>{ const r=mulberry32(seed); let p=''; for(let j=0;j<k;j++){ const x=(r()*w).toFixed(1), y=(r()*h).toFixed(1), L=(12+r()*14).toFixed(1); p+=`M${x} ${y} v${L} ` }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${p}" stroke="#d6e2f0" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></svg>` };
+  ds.setProperty('--lfRainA', lfURI(streaks(120,160,7,3))); ds.setProperty('--lfRainB', lfURI(streaks(90,120,5,9))) }
+// The storm: a slate-to-plum sky with cloud banks, a ridge, a lit farmhouse far off, and the wet lawn coming forward.
+function lfSkySVG(){ const r=mulberry32(77); let hills='', trees='';
+  // fall trees along the ridge: round canopies in muted maple, rust and ochre, darkened by the storm light
+  for(let k=0;k<8;k++){ const x=12+k*52+r()*22, y=212+r()*8, R=11+r()*9, c=['#5a3238','#6b4a2a','#4f3a3e','#6a3a2c'][k%4];
+    trees+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} v${(R*.9).toFixed(0)}" stroke="#2a2226" stroke-width="3"/><circle cx="${x.toFixed(0)}" cy="${(y-R*.3).toFixed(0)}" r="${R.toFixed(0)}" fill="${c}"/><circle cx="${(x-R*.6).toFixed(0)}" cy="${(y+R*.1).toFixed(0)}" r="${(R*.62).toFixed(0)}" fill="${c}"/><circle cx="${(x+R*.62).toFixed(0)}" cy="${(y+R*.05).toFixed(0)}" r="${(R*.66).toFixed(0)}" fill="${c}"/>` }
+  hills=`<path d="M-10 224 C60 196 120 206 180 214 C240 200 310 190 410 212 V260 H-10Z" fill="#2f3443"/>`+trees+`<path d="M-10 240 C80 222 160 236 230 230 C300 224 350 232 410 228 V260 H-10Z" fill="#33402f"/>
+    <g transform="translate(262 232)"><ellipse cx="9" cy="10" rx="9" ry="7" fill="#c9611f"/><ellipse cx="9" cy="10" rx="5" ry="7" fill="#e0782c"/><path d="M9 3 q1 -4 4 -4" stroke="#5f7444" stroke-width="2" fill="none"/><ellipse cx="24" cy="12" rx="6" ry="5" fill="#c9611f"/><ellipse cx="24" cy="12" rx="3.4" ry="5" fill="#d8873a"/></g>`;
+  trees='';
+  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <linearGradient id="lfSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232c3a"/><stop offset=".55" stop-color="#3f3550"/><stop offset="1" stop-color="#6a5068"/></linearGradient>
+    <radialGradient id="lfWin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="260" fill="url(#lfSk)"/>
+    <g opacity=".9"><ellipse cx="60" cy="150" rx="120" ry="34" fill="#4b4560"/><ellipse cx="300" cy="140" rx="150" ry="40" fill="#45405a"/><ellipse cx="200" cy="175" rx="190" ry="30" fill="#55496a" opacity=".7"/></g>
+    ${hills}${trees}
+    <g transform="translate(300 196)"><circle cx="14" cy="16" r="26" fill="url(#lfWin)" opacity=".7"/><path d="M-2 14 L14 2 L30 14 V32 H-2Z" fill="#2a2430"/><path d="M-5 15 L14 0 L33 15" stroke="#1d1a22" stroke-width="3" fill="none"/>
+      <rect x="4" y="16" width="7" height="7" fill="#ffcf6e"/><rect x="18" y="16" width="7" height="7" fill="#ffc35a"/><rect x="21" y="-2" width="4" height="8" fill="#2a2430"/></g>
+  </svg>` }
+// Cloud banks that drift apart when the yard is cleared.
+function lfCloudSVG(flip){ const r=mulberry32(flip?19:23); let c='';
+  for(let k=0;k<9;k++){ const x=(flip?400-k*44:k*44)+(r()-.5)*20, y=40+r()*70, rr=40+r()*36; c+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(0)}"/>` }
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#38364a" opacity=".92">${c}</g><g fill="#4a4660" opacity=".7" transform="translate(0 -18)">${c}</g></svg>` }
+const LF_BOW=`<svg viewBox="0 0 400 220" aria-hidden="true">${['#e57373','#f0a35c','#f2d16b','#9ccc8a','#7fb3d5','#8f86c9'].map((c,k)=>`<path d="M${30+k*9} 220 A${170-k*9} ${170-k*9} 0 0 1 ${370-k*9} 220" stroke="${c}" stroke-width="9" fill="none" opacity=".75"/>`).join('')}</svg>`;
+// Waddles here: a sou'wester rain hat and rain boots when his own hat and feet are free; an open umbrella after a splash.
+const LF_SOUWESTER=`<path d="M34 80 Q100 56 166 80 Q172 90 154 92 Q100 74 46 92 Q28 90 34 80Z" fill="#e2a92c"/><path d="M66 76 Q66 36 100 34 Q134 36 134 76Z" fill="#f2c443"/><path d="M68 66 Q100 57 132 66" stroke="#c9961f" stroke-width="3" fill="none"/><path d="M84 40 Q92 36 100 36" stroke="#fff3c2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
+const LF_UMBRELLA=`<path d="M112 12 L158 150" stroke="#5a3d2b" stroke-width="4" stroke-linecap="round"/><path d="M158 150 q4 12 -5 13 q-7 0 -7 -7" stroke="#5a3d2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M36 48 Q110 -24 184 48 Q165 38 147 48 Q128 38 110 48 Q92 38 73 48 Q55 38 36 48Z" fill="#e0782c"/><path d="M73 48 Q80 8 110 12 Q140 8 147 48 Q128 38 110 48 Q92 38 73 48Z" fill="#d8a23a"/>
+  <path d="M50 36 Q80 10 104 8" stroke="#f4b073" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="111" cy="9" r="3.5" fill="#5a3d2b"/>`;
+let lfSceneDone=false;
+function lfScene(){
+  if(lfSceneDone) return; lfSceneDone=true;
+  $('#lfSky').innerHTML=lfSkySVG(); $('#lfCloudL').innerHTML=lfCloudSVG(false); $('#lfCloudR').innerHTML=lfCloudSVG(true); $('#lfBow').innerHTML=LF_BOW;
+  const r=mulberry32(53), cols=['#b5382a','#e0782c','#d8a23a','#c08a3e','#cf4f2f'];
+  $('#lfLeaves').innerHTML=Array.from({length:9},(_,k)=>`<i class="lfLeaf" style="left:${(r()*96).toFixed(1)}%;--dx:${(-60-r()*120).toFixed(0)}px;--rt:${(240+r()*420).toFixed(0)}deg;animation-duration:${(9+r()*8).toFixed(1)}s;animation-delay:-${(r()*16).toFixed(1)}s"><svg viewBox="-10 -10 20 22"><path d="${LF_MAPLE}" fill="${cols[k%5]}"/><path d="M0 4 V11" stroke="#5a3d2b" stroke-width="1.2"/></svg></i>`).join('');
+  $('#lfLamp').innerHTML=`<svg viewBox="0 0 40 60" aria-hidden="true"><path d="M20 0 V8" stroke="#2a2420" stroke-width="2"/><path d="M11 10 H29 L26 16 H14Z" fill="#2a2420"/><rect x="13" y="16" width="14" height="22" rx="2" fill="#ffd27a"/><path d="M13 16 H27 M20 16 V38 M13 27 H27" stroke="#2a2420" stroke-width="1.6"/><path d="M11 38 H29 L27 43 H13Z" fill="#2a2420"/></svg>`;
+  if(0) $('#lfPumpkin').innerHTML=`<svg viewBox="0 0 60 44" aria-hidden="true"><ellipse cx="30" cy="40" rx="24" ry="4" fill="rgba(0,0,0,.3)"/><ellipse cx="18" cy="26" rx="12" ry="14" fill="#c9611f"/><ellipse cx="42" cy="26" rx="12" ry="14" fill="#c9611f"/><ellipse cx="30" cy="25" rx="13" ry="16" fill="#e0782c"/><path d="M30 10 q2 -7 7 -8" stroke="#5f7444" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M24 12 q-2 12 0 26 M36 12 q2 12 0 26" stroke="#b5561c" stroke-width="1.4" fill="none" opacity=".7"/></svg>`;
+}
+// Size: square cells as big as the stage allows (at most 52px). On a wide screen a tall yard turns on its side
+// (columns become rows), which keeps every number and neighbor the same and the cells bigger.
+function lfLayout(){
+  if(!LF) return; const st=$('#lfStage'), sw=Math.min(st.clientWidth, 900)-32, sh=st.clientHeight-30, {W,H}=LF;
+  const fit=(a,b)=>{ for(const g of [3,2]){ const s=Math.floor(Math.min(52, (sw-(a-1)*g)/a, (sh-(b-1)*g)/b)); if(s>=34 || g===2) return [s,g] } };
+  const f0=fit(W,H), f1=fit(H,W), tr=f1[0]>f0[0]+1 && H!==W, [s,gap]=tr ? f1 : f0;
+  const dw=tr ? H : W, dh=tr ? W : H, bw=dw*s+(dw-1)*gap, bh=dh*s+(dh-1)*gap;
+  lfGeo={s, gap, tr, dw, dh, bw, bh, left:Math.round((st.clientWidth-bw)/2), top:Math.round(Math.max(15,(st.clientHeight-bh)/2))};
+  $('#lfBoard').style.cssText=`left:${lfGeo.left}px;top:${lfGeo.top}px;width:${bw}px;height:${bh}px;--s:${s}px;--g:${gap}px`;
+}
+// Cells go in display order; lfEls[i] is logical cell i wherever it sits.
+function lfBuild(){
+  const g=lfGeo, {W,H}=LF, grid=$('#lfGrid'), out=[];
+  grid.style.cssText=`grid-template-columns:repeat(${g.dw},var(--s));grid-template-rows:repeat(${g.dh},var(--s));gap:var(--g)`;
+  for(let y=0;y<g.dh;y++) for(let x=0;x<g.dw;x++){ const i = g.tr ? x*W+y : y*W+x; out.push(`<i class="lfc" data-i="${i}"></i>`) }
+  grid.innerHTML=out.join(''); lfEls=[]; grid.querySelectorAll('.lfc').forEach(e=>{ lfEls[+e.dataset.i]=e });
+  $('#lfBoard').querySelectorAll('.lfRing').forEach(e=>e.remove());
+  lfRender();
+}
+const lfVar = i => { const h=Math.imul(i+1, 2654435761)>>>0; return 'v'+(h%5)+((h>>>7)&1?' mx':'') };
+function lfRender(){
+  if(!LF) return; const s=LF.s;
+  for(let i=0;i<s.length;i++){ const el=lfEls[i]; if(!el) continue; const v=s[i];
+    let k, t='';
+    if(v==='1'){ if(lfMine && lfMine[i]) k='lfc o p'; else { const n=lfCnt ? lfCnt[i] : 0; k='lfc o n'+n; if(n) t=String(n) } }
+    else k='lfc h '+lfVar(i)+(v==='2'?' f':'');
+    if(el._b && v==='1') k+=' b '+lfVar(i); if(el._fp && v==='2') k+=' fp';
+    if(el._k!==k){ el._k=k; el.className=k }
+    if(el._t!==t){ el._t=t; el.textContent=t } }
+  const L=lfLV(), left=LF.N-lfFlags();
+  $('#lfTitleT').textContent=L.name; $('#lfSizeT').textContent=`${L.W}×${L.H}, ${L.N} puddles`;
+  $('#lfLeft').textContent = `🚩 ${left} to flag`;
+  $('#lfHits').textContent = LF.hits ? `💦 ${LF.hits} splash${LF.hits>1?'es':''}` : '☀️ No splashes';
+  lfPengRefresh();
+}
+function lfToolSet(t){ lfTool=t; $('#lfRake').classList.toggle('on', t===1); $('#lfFlagB').classList.toggle('on', t===2);
+  $('#lfRake').setAttribute('aria-pressed', t===1); $('#lfFlagB').setAttribute('aria-pressed', t===2) }
+let lfPengKey='';
+function lfPengRefresh(){
+  if(!P()) return; const w=pengWear(), wet=!!(LF && LF.hitAt>=0), k=JSON.stringify(w)+adopted()+'|'+advStage().i+wet; if(k===lfPengKey) return; lfPengKey=k;
+  $('#lfPengIcon').innerHTML=lfPengSVG(wet, ' calm'); $('#lfPPeng').innerHTML=lfPengSVG(true, ' calm');
+}
+function lfPengSVG(umbrella, cls){
+  if(!adopted()) return pengSVG({},' shadow');
+  const w=pengWear(), wear = w.feet || !itemById('rainboots') ? w : Object.assign({}, w, {feet:'rainboots'});
+  return pengSVG(wear, cls, {hat: w.hat || umbrella ? null : LF_SOUWESTER, hold: umbrella ? LF_UMBRELLA : null}) }
+
+/* ---------- sounds ---------- */
+// A soft leaf rustle: a short burst of filtered noise. Everything goes through ac() (no sound before her first touch).
+function lfNoise(dur, freq, vol, when=0, q=.8){
+  if(!settings.sound) return;
+  try{ ac(); const t=actx.currentTime+when, len=Math.floor(actx.sampleRate*dur), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+    src.buffer=buf; f.type='bandpass'; f.frequency.value=freq; f.Q.value=q; g.gain.value=vol;
+    src.connect(f).connect(g).connect(actx.destination); src.start(t) }catch(e){} }
+const lfRustle = () => { lfNoise(.13, 2600+Math.random()*900, .22); lfNoise(.08, 5200, .08, .02) };
+function lfSweepSnd(n){ const k=Math.min(7, 2+Math.floor(n/6)); for(let j=0;j<k;j++){ lfNoise(.1, 2200+j*350, .12, j*.05); tone(523*Math.pow(2,j/6),0.08,'triangle',0.02,j*.05) } }
+const lfPlink = on => { if(on){ tone(1568,0.06,'sine',0.07); tone(2349,0.09,'sine',0.035,0.04) } else tone(880,0.05,'sine',0.04) };
+function lfThunder(){ lfNoise(1.6, 180, .5, 0, .5); lfNoise(1.1, 90, .4, .25, .6); tone(55,0.9,'sine',0.05,0.05); tone(41,1.2,'sine',0.04,0.3) }
+
+/* ---------- playing ---------- */
+// Pointer handling: a press that moves 10px is not a tap. Held LF_HOLD_MS, it flags (and lifting does nothing else).
+let lfPress=null;
+function lfDown(e){
+  if(!LF || LF.won || !lfUp || lfView!=='yard' || LF.hitAt>=0 || document.querySelector('.overlay.open')) return;
+  const c=e.target.closest('.lfc'); if(!c || lfPress) return; if(e.pointerType==='mouse' && e.button!==0) return;
+  e.preventDefault(); stir(); lfRingClear(); try{ $('#lfGrid').setPointerCapture(e.pointerId) }catch(x){}
+  const i=+c.dataset.i; lfPress={id:e.pointerId, i, x:e.clientX, y:e.clientY, long:false, el:c};
+  c.classList.add('pr');
+  if(LF.s[i]!=='1') lfPress.t=setTimeout(()=>{ const P0=lfPress; if(!P0 || P0.i!==i) return; P0.long=true; c.classList.remove('pr'); lfFlag(i, true); buzz(12) }, LF_HOLD_MS);
+}
+function lfMove(e){ const P0=lfPress; if(!P0 || e.pointerId!==P0.id) return; if(Math.hypot(e.clientX-P0.x, e.clientY-P0.y)>10){ clearTimeout(P0.t); P0.el.classList.remove('pr'); lfPress=null } }
+function lfUpEv(e){ const P0=lfPress; if(!P0 || e.pointerId!==P0.id) return; lfPress=null; clearTimeout(P0.t); P0.el.classList.remove('pr');
+  if(e.type!=='pointerup') return;
+  if(P0.long){ hapTick(); return }   // the iPhone tick only works inside the tap itself, so a long press ticks as she lifts
+  hapTick(); lfAct(P0.i) }
+function lfAct(i){
+  const v=LF.s[i];
+  if(v==='1'){ lfChord(i); return }
+  if(lfTool===2 || v==='2'){ if(lfTool===2) lfFlag(i, false); else { lfWiggle(i); if(!lfStats().flagTold){ lfStats().flagTold=1; saveStats(); toast('Flagged piles stay put. Press and hold to take the flag off 🚩', 2400, true) } } return }
+  lfRake(i);
+}
+function lfFlag(i, long){
+  if(!LF.m){ toast('Rake a pile first to start the yard 🍂', 1800, true); return }
+  const v=LF.s[i]; if(v==='1') return;
+  const on=v==='0'; lfSet(i, on?'2':'0'); const el=lfEls[i]; if(el){ el._fp=on }
+  lfPlink(on); lfRender(); lfSave();
+}
+function lfWiggle(i){ const el=lfEls[i]; if(!el || reduceMotion()) return; try{ el.animate([{transform:'rotate(0)'},{transform:'rotate(-7deg)'},{transform:'rotate(6deg)'},{transform:'rotate(0)'}], {duration:260}) }catch(x){} }
+// Rake one pile. The very first one places the puddles (around it, never on it or its neighbors) and opens an area.
+function lfRake(i){
+  if(!LF.m){ const g=lfGen(LF.W, LF.H, LF.N, i); LF.m=Array.from(g.mine, b=>b?'1':'0').join(''); LF.f=i; lfPrep(); lfStats().lastGen=Math.round(g.ms) }
+  const prev=LF.s;
+  if(lfMine[i]){ lfSplash(i, prev); return }
+  const n=lfOpenFrom([i]); lfAfterOpen(n);
+}
+// Open cells (flooding zeros), staggered by distance from where she tapped. Flags in the way stay (zeros never flood flags).
+function lfOpenFrom(starts){
+  const {W,H}=LF, nb=lfNbrs(W,H), q=[], seen=new Set(); let n=0;
+  starts.forEach(i=>{ if(LF.s[i]==='0'){ q.push([i,0]); seen.add(i) } });
+  while(q.length){ const [i,d]=q.shift(); if(LF.s[i]!=='0' || lfMine[i]) continue;
+    lfSet(i,'1'); n++; const el=lfEls[i]; if(el && !reduceMotion()){ el._b=true; el.style.setProperty('--d', Math.min(d,16)*34+'ms'); el.style.setProperty('--bx', ((lfVar(i).charCodeAt(1)%3)-1)*40+'%') }
+    if(!lfCnt[i]) for(const j of nb[i]) if(!seen.has(j) && LF.s[j]==='0'){ seen.add(j); q.push([j,d+1]) } }
+  return n }
+function lfAfterOpen(n){
+  if(!n) return;
+  if(n>3) lfSweepSnd(n); else lfRustle();
+  lfRender(); lfSave(); lfCheck();
+}
+// Tapping a number whose flags are all down rakes its other neighbors. If the flags don't add up yet, its piles glow softly.
+function lfChord(i){
+  const n=lfCnt ? lfCnt[i] : 0; if(!n) return; const nb=lfNbrs(LF.W,LF.H)[i];
+  const f=nb.filter(j=>LF.s[j]==='2').length, hid=nb.filter(j=>LF.s[j]==='0');
+  if(!hid.length) return;
+  if(f!==n){ hid.forEach(j=>lfRing(j,'soft')); tone(392,0.05,'triangle',0.04); return }
+  const prev=LF.s, bad=hid.find(j=>lfMine[j]);
+  if(bad!=null){ lfSplash(bad, prev); return }
+  lfAfterOpen(lfOpenFrom(hid));
+}
+// A splash: the storm rumbles, the sky flickers softly, and Waddles opens his umbrella. Nothing is lost but the bonus.
+function lfSplash(i, prev){
+  LF.hits++; LF.hitAt=i; LF.prev=prev; lfSet(i,'1');
+  const st=lfStats(); st.hits++;
+  if(!LF.logged){ LF.logged=true; st.splash++;
+    stats.lossLog=(stats.lossLog||[]).concat([Object.assign(lfFunCtx(), {hit:1})]).slice(-3000); setTimeout(funSync, 1500) }
+  saveStats(); lfSave(); lfRender(); lfThunder(); buzz([20,40,20]);
+  const el=lfEls[i];
+  if(!reduceMotion()){ const f=$('#lfFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    try{ $('#lfBoard').animate([{transform:'translate(0,0)'},{transform:'translate(-4px,1px)'},{transform:'translate(3px,-1px)'},{transform:'translate(-2px,0)'},{transform:'translate(0,0)'}], {duration:380, easing:'ease-out'}) }catch(x){}
+    if(el){ const s=document.createElement('b'); s.className='lfSplashFx'; el.appendChild(s); setTimeout(()=>s.remove(), 1000) } }
+  setTimeout(()=>{ if(lfUp && LF && LF.hitAt===i) lfHitCard() }, reduceMotion() ? 200 : 750);
+}
+function lfHitCard(){
+  const canUndo=LF.undos<LF_FREE_UNDOS;
+  $('#lfHitPeng').innerHTML=lfPengSVG(true, ' f-worried');
+  setTimeout(()=>{ const s=$('#lfHitPeng svg'); if(s) pengFace(s, 'happy', 2600) }, 1100);
+  $('#lfHitSay').textContent = canUndo ? pick(["That pile was hiding a puddle. No harm done, Waddles brought his umbrella.","Splash! Just a puddle. Waddles has you covered.","Oops, wet socks! Waddles opened his umbrella for you."])
+    : "That pile was hiding a puddle. Let's rake this yard again from the start.";
+  $('#lfHitSub').textContent = canUndo ? 'Undo is free. A splash only costs the no-splash bonus.' : '';
+  $('#lfUndoB').style.display = canUndo ? '' : 'none';
+  open('#lfHit');
+}
+function lfUndoHit(){ if(!LF || LF.hitAt<0) return; hapTick();
+  LF.s=LF.prev; LF.prev=null; LF.hitAt=-1; LF.undos++; lfEls.forEach(e=>{ if(e) e._b=false });
+  closeAll(); lfSave(); lfRender(); tone(520,0.06,'triangle',0.06); tone(660,0.08,'triangle',0.05,0.06); wadReact('undo');
+  toast(pick(['Back on dry ground 🍂','Phew. Dry socks again ☀️']), 1600, true) }
+// Start the yard again: same puddles, every pile back except the first opening (so the start stays safe). Splashes stay counted.
+function lfRestart(){ if(!LF) return; hapTick(); closeAll(); lfRingClear();
+  LF.s='0'.repeat(LF.W*LF.H); LF.prev=null; LF.hitAt=-1; lfBuild();
+  if(LF.m && LF.f>=0) lfOpenFrom([LF.f]); lfRender(); lfSave(); lfRustle() }
+function lfCheck(){
+  const left=LF.W*LF.H-LF.N-lfOpened();
+  if(left===0){ lfWinNow(); return }
+  if(left<=6 && !LF.w6 && LF.lv>0){ if(wadReact('last6')){ LF.w6=1; lfSave() } }
+}
+// Hint: a wrong flag first (taken off), else one deduction from what she can see: lfStep on her opened numbers plus the
+// flags that are right. It rakes a safe pile or flags a puddle, and rings the number (or two) that prove it.
+function lfHint(){
+  if(!LF || LF.won || !lfUp || lfView!=='yard' || LF.hitAt>=0) return;
+  hapTick(); lfRingClear();
+  if(!LF.m){ const L=lfLV(), i=Math.floor(L.H/2)*L.W+Math.floor(L.W/2); toast('Start anywhere! The first pile you rake is always dry 🍂', 2200, true); lfRing(i,'hint'); return }
+  const st=lfStats(); st.hints++; LF.hints++; saveStats();
+  for(let i=0;i<LF.s.length;i++) if(LF.s[i]==='2' && !lfMine[i]){ lfSet(i,'0'); lfRender(); lfRing(i,'hint'); lfSave(); toast("No puddle under that one, so I took the flag off 🍂", 2400, true); return }
+  const n=LF.W*LF.H, kn=new Int8Array(n);
+  for(let i=0;i<n;i++) kn[i] = LF.s[i]==='1' ? 0 : LF.s[i]==='2' ? 1 : -1;
+  const s=lfStep(LF.W, LF.H, LF.N, lfCnt, kn);
+  if(!s){ toast('Hmm, I need a moment. Try another pile 🍂', 2000, true); return }   // never on a fair yard, kept for safety
+  tone(880,0.08,'sine',0.07); tone(1175,0.1,'sine',0.05,0.07);
+  s.why.forEach(j=>lfRing(j,'why'));
+  if(s.safe.length){ const i=s.safe[0]; lfAfterOpen(lfOpenFrom([i])); lfRing(i,'hint');
+    if(st.hints<=3 || s.rule==='count') toast(s.rule==='count' ? 'All the puddles are flagged, so this pile is dry' : s.why.length>1 ? 'These two numbers together say this pile is dry' : 'This number says this pile is dry', 2600, true) }
+  else { const i=s.mine[0]; lfSet(i,'2'); if(lfEls[i]) lfEls[i]._fp=true; lfPlink(true); lfRender(); lfSave(); lfRing(i,'hint');
+    if(st.hints<=3 || s.rule==='count') toast(s.rule==='count' ? 'Every pile left is hiding a puddle' : s.why.length>1 ? 'These two numbers together say a puddle is here' : 'This number says a puddle is here', 2600, true) }
+}
+// Soft rings over cells: hint (gold), why (the clue that proves it), soft (a number's piles when its flags don't add up).
+function lfRing(i, kind){ const g=lfGeo, el=lfEls[i]; if(!g || !el) return; const d=document.createElement('i'); d.className='lfRing '+kind;
+  d.style.cssText=`left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${g.s}px;height:${g.s}px`;
+  $('#lfBoard').appendChild(d); setTimeout(()=>d.remove(), kind==='soft' ? 900 : 4000) }
+function lfRingClear(){ document.querySelectorAll('#lfBoard .lfRing').forEach(e=>e.remove()) }
+
+/* ---------- cleared: the clouds part, the stars, the win card ---------- */
+function lfFunCtx(){ const L=lfLV();
+  return {ts:Date.now(), p:settings.player||'Beth', d:today(), g:'lf', l:LF.n, nm:L.name, sz:`${L.W}x${L.H}`, dl:0, t:LF.lv, b:LF_NAME,
+    k:LF.hits ? `${LF.hits} splash${LF.hits>1?'es':''}` : 'no splashes', s:Math.round(LF.el||0), h:LF.hints||0, v:APP_VERSION} }
+function lfRecord(L, prev){
+  const st=lfStats();
+  if(stats.lfWins===1) return '🍂 Your very first yard! Waddles is so proud.';
+  if(!LF.hits && st.clean===1) return '☀️ Your first yard with no splashes at all!';
+  if(prev && LF.el<prev) return `⏱️ Your fastest ${L.name} yet! (old best ${fmt(prev)})`;
+  if(lfWinsAt(LF.lv)===1) return `${L.icon} Your first ${L.name} yard!`;
+  return `🍂 ${num(stats.lfWins)} yard${stats.lfWins===1?'':'s'} raked. Keep it going!`;
+}
+// The win: paid once (LF.paid is saved before any stars move, so a reload can't pay twice), then the sky clears, then the card.
+function lfWinNow(){
+  if(LF.won && LF.paid) return; const L=lfLV();
+  LF.won=true; lfRingClear(); lfPress=null;
+  for(let i=0;i<LF.s.length;i++) if(lfMine[i] && LF.s[i]==='0'){ lfSet(i,'2'); if(lfEls[i]) lfEls[i]._fp=true }   // the last puddles get their flags
+  const clean=!LF.hits, bonus=clean ? Math.round(L.stars*LF_CLEAN) : 0, earned=L.stars+bonus;
+  if(LF.paid) return;
+  LF.paid=true; LF.earned=earned; lfSave();
+  stats.stars+=earned;
+  const st=lfStats(), prev=+(st.best[LF.lv]||0);
+  stats.lfWins=(stats.lfWins||0)+1; st.w[LF.lv]=lfWinsAt(LF.lv)+1; if(clean){ st.clean++; if(LF.lv===2) st.bigClean++ }
+  if(!prev || LF.el<prev) st.best[LF.lv]=LF.el;
+  const hr=now().getHours(); if(hr>=22) stats.night++; if(hr<7) stats.early++;
+  playDay();
+  funReset(Object.assign(lfFunCtx(), {st:earned}));
+  const mine=lfRecord(L, prev), opened=LF_LEVELS.findIndex((b,bi)=>bi===LF.lv+1 && lfWinsAt(LF.lv)===b.need);
+  const extra=winExtras({game:'lf', earned, perfect:clean, noHelp:!LF.hints && !LF.hits, tiles:0, tier:LF.lv===2?2:0, daily:false, elapsed:LF.el, combo:0, level:LF.n, wander:L.wander});
+  if(opened>0) extra.unshift(`${LF_LEVELS[opened].icon} ${LF_LEVELS[opened].name} yards are open!`);
+  const fromWaddles=adopted() && Math.random()<.2, note=fromWaddles ? waddlesNote(LF.n) : nextNote(LF.n, 'lf');
+  saveStats(true); settings.lastGame='lf'; saveSettings();
+  lfWinInfo={earned, base:L.stars, bonus, clean, mine, extra, note, fromWaddles, L, el:LF.el, hits:LF.hits, opened};
+  lfRender(); sfx.win(); buzz([30,60,30]);
+  lfClear(()=>setTimeout(lfWinCard, 500));
+}
+// The sky clears: the cloud banks drift apart, the rain eases off, sun comes through and a rainbow rises over the yard.
+function lfClear(after){
+  const el=$('#lfRoot'); el.classList.add('clear');
+  [523,659,784,988,1175].forEach((f,k)=>tone(f,0.3,'sine',0.05,0.2+k*0.12));
+  setTimeout(()=>praise(pick(['All raked! 🍂','Sunshine! ☀️','Yard cleared! 🌈','So cozy! 🍁'])), 700);
+  setTimeout(after, reduceMotion() ? 500 : 1900);
+}
+function lfWinCard(){
+  const I=lfWinInfo; if(!I) return;
+  winSkin('lf');
+  $('#lfWinArt').innerHTML=LF_BOW;
+  $('#winTitle').textContent = Math.random()<.5 ? pick(['The sun came out!','Yard all raked!','Clear skies!']) : pick(PRAISE_TITLES);
+  const bare=t=>String(t).toLowerCase().replace(/[^a-z ]/g,'').trim();
+  $('#winPraise').textContent=`${I.L.icon} ${I.L.name}, all clear! `+pick(PRAISE_LINES.filter(l=>bare(l)!==bare(I.note)));
+  $('#mine').textContent=I.mine;
+  $('#stTime').textContent=fmt(I.el); $('#stStars').textContent='+'+num(I.earned); $('#stCombo').textContent = I.hits ? I.hits : '☀️';
+  const chips=[`🍂 ${I.L.name} yard +${num(I.base)}`];
+  if(I.clean) chips.push(`☀️ No splashes! +${num(I.bonus)}`);
+  chips.push(...I.extra);
+  const ask = !adopted() ? (stats.stars>=ADOPT_PRICE ? '🐧 You can adopt your new friend! Tap Waddles' : `🥚 ${num(ADOPT_PRICE-stats.stars)} more stars to adopt a little friend!`)
+    : (c=>c?`🐧 You can buy the ${c.name} for ${P().name}!`:'')(affordableItem());
+  $('#winChips').innerHTML=winChipsHTML(chips, ask);
+  $('#note').innerHTML=(adopted()?`<span class="notePeng">${pengSVG(Object.assign({},P().wear,{bg:null}),' happy f-love')}</span>`:'')+(I.fromWaddles ? `“${I.note}”<small>Love, ${P().name} 🐧</small>` : `“${I.note}”<div class="lFoot">${reactsHTML()}<small>Love, Lukas</small></div>`);
+  noteReact=null; noteText=I.fromWaddles ? '' : I.note;
+  $('#winMsg').textContent=''; $('#winMsg').style.display='none';
+  const spicy=SPICY.test($('#winTitle').textContent+' '+$('#winPraise').textContent+' '+(I.fromWaddles?'':I.note));
+  const nx = I.opened>0 ? I.opened : LF ? LF.lv : 0;
+  $('#nextBtn').textContent = spicy ? 'Yes Sir' : I.opened>0 ? `Try ${LF_LEVELS[I.opened].name} ${LF_LEVELS[I.opened].icon}` : 'Next yard 🍂';
+  winNext=()=>showNotices(()=>{ if(lfUp) lfNew(nx) });
+  lfWinInfo=null;
+  playWinEntrance(I.earned); open('#win');
+}
+
+/* ---------- the yard picker ---------- */
+function lfPickRender(){
+  const st=lfStats(), sv=lfLoad(), cur=+store.get('mfb.lfLv', 0)||0;
+  $('#lfPStars').textContent='⭐ '+num(stats.stars);
+  $('#lfPCount').textContent = stats.lfWins ? `${num(stats.lfWins)} yard${stats.lfWins===1?'':'s'} raked` : 'Rake the leaves, skip the puddles';
+  const resume = sv && !sv.won && sv.m && sv.s.includes('1') ? sv : null;
+  $('#lfResume').innerHTML = resume ? `<button class="lfResumeB" id="lfResumeB">${LF_LEVELS[resume.lv].icon} Keep raking your ${LF_LEVELS[resume.lv].name} yard</button>` : '';
+  $('#lfCards').innerHTML=LF_LEVELS.map((L,i)=>{ const open=lfOpenLv(i), w=lfWinsAt(i), b=+(st.best[i]||0);
+    const drops=[3,6,10][i];
+    const art=`<svg viewBox="0 0 80 60" aria-hidden="true"><g fill="#5d5874"><circle cx="28" cy="24" r="13"/><circle cx="44" cy="19" r="15"/><circle cx="58" cy="27" r="11"/><rect x="18" y="24" width="50" height="14" rx="7"/></g>
+      ${Array.from({length:drops},(_,k)=>`<path d="M${22+(k*37)%44} ${42+(k*13)%10} l-3 7" stroke="#9cc0d6" stroke-width="2.2" stroke-linecap="round"/>`).join('')}${i===2?'<path d="M46 34 L40 46 H46 L42 57 L54 42 H48 L52 34Z" fill="#f2d16b"/>':''}</svg>`;
+    const sub = open ? (w ? `${num(w)} raked${b?`, best ${fmt(b)}`:''}` : 'Not raked yet') : `Rake ${L.need} ${LF_LEVELS[i-1].name} yards to open (${lfWinsAt(i-1)} so far)`;
+    return `<button class="lfCard${open?'':' locked'}${i===cur && open?' cur':''}" data-lv="${i}" ${open?'':'disabled'}><span class="lfCArt">${art}</span><span class="lfCTxt"><b>${L.name}</b><span>${L.W}×${L.H} yard, ${L.N} puddles</span><small>${sub}</small></span></button>` }).join('');
+}
+function lfPick(){ lfView='pick'; $('#lfRoot').classList.add('picking'); lfRingClear(); lfPickRender(); lfPengRefresh() }
+function lfEnter(){ lfView='yard'; $('#lfRoot').classList.remove('picking','clear'); lfPrep(); lfLayout(); lfBuild();
+  if(LF.hitAt>=0) setTimeout(()=>{ if(lfUp && LF && LF.hitAt>=0 && !document.querySelector('.overlay.open')) lfHitCard() }, 300) }
+function lfNew(lv){
+  if(!lfOpenLv(lv)) lv=lfTopLv();
+  closeAll(); lfRingClear(); store.set('mfb.lfLv', lv);
+  if(!(LF && !LF.m && !LF.won && LF.lv===lv)) LF=lfFresh(lv);   // a yard not yet started is kept, not dealt again
+  lfSave(); lfEnter();
+  tone(392,0.06,'triangle',0.05); tone(523,0.08,'triangle',0.05,0.12);
+}
+function lfShow(){
+  lfScene(); hideHome(); closeAll(); if(tpUp) tpHide(); if(gpUp) gpHide();
+  lfUp=true; document.body.classList.add('lfOn'); settings.lastGame='lf'; saveSettings();
+  const s=lfLoad();
+  if(s && !s.won && s.m){ LF=s; lfEnter(); toast(`Welcome back! ${LF_LEVELS[s.lv].icon} ${LF_LEVELS[s.lv].name}`, 1800) }
+  else { LF = s && !s.won ? s : null; lfPick() }
+  lfToolSet(lfTool); stir();
+  const st=lfStats(); if(!st.hi){ st.hi=1; saveStats(); setTimeout(()=>{ if(lfUp && !document.querySelector('.overlay.open')) lfHowOpen() }, 650) }
+}
+function lfHide(){ if(!lfUp) return; lfUp=false; lfPress=null; lfRingClear(); document.body.classList.remove('lfOn'); lfSave() }
+function lfHowOpen(){ open('#lfHow') }
+function lfHome(){ tone(700,0.05,'triangle',0.06); lfHide(); showHome() }
+{ const gr=$('#lfGrid'); gr.addEventListener('pointerdown', lfDown); gr.addEventListener('pointermove', lfMove);
+  gr.addEventListener('pointerup', lfUpEv); gr.addEventListener('pointercancel', lfUpEv);
+  gr.addEventListener('contextmenu', e=>e.preventDefault()) }
+$('#lfRake').addEventListener('click', ()=>{ hapTick(); lfToolSet(1); lfRustle() });
+$('#lfFlagB').addEventListener('click', ()=>{ hapTick(); lfToolSet(2); lfPlink(true) });
+$('#lfHintB').addEventListener('click', lfHint);
+$('#lfPengB').addEventListener('click', ()=>{ tone(880,0.05,'triangle',0.06); openCloset() });
+$('#lfPPengB').addEventListener('click', ()=>{ tone(880,0.05,'triangle',0.06); openCloset() });
+$('#lfHome').addEventListener('click', lfHome);
+$('#lfPHome').addEventListener('click', lfHome);
+$('#lfMenuB').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); open('#lfMenu') });
+$('#lfYardsB').addEventListener('click', ()=>{ tone(700,0.05,'triangle',0.06); lfSave(); lfPick() });
+let lfLeaveArm=0;
+$('#lfCards').addEventListener('click', e=>{ const t=e.target.closest('[data-lv]'); if(!t || t.disabled) return; const lv=+t.dataset.lv;
+  if(lfMid() && Date.now()-lfLeaveArm>2500){ lfLeaveArm=Date.now(); const s=t.querySelector('small'), was=s.textContent; s.textContent='Tap again to start a new yard (this one goes back to leaves)'; setTimeout(()=>{ s.textContent=was }, 2500); return }
+  lfLeaveArm=0; hapTick(); tone(784,0.08,'triangle',0.07); lfNew(lv) });
+$('#lfResume').addEventListener('click', e=>{ if(!e.target.closest('#lfResumeB')) return; hapTick(); tone(784,0.08,'triangle',0.07); LF=lfLoad(); if(LF) lfEnter() });
+let lfAgainArm=0;
+$('#lfAgainB').addEventListener('click', ()=>{
+  if(lfMid() && Date.now()-lfAgainArm>2500){ lfAgainArm=Date.now(); $('#lfAgainB').textContent='Tap again to start over'; setTimeout(()=>{ $('#lfAgainB').textContent='↺ Start this yard again' }, 2500); return }
+  $('#lfAgainB').textContent='↺ Start this yard again'; lfAgainArm=0; lfRestart() });
+$('#lfPickB').addEventListener('click', ()=>{ closeAll(); lfSave(); lfPick() });
+$('#lfHowB').addEventListener('click', lfHowOpen);
+$('#lfOptB').addEventListener('click', ()=>{ buildOptions(); open('#options') });
+$('#lfHubB').addEventListener('click', ()=>{ closeAll(); lfHide(); showHome() });
+$('#lfUndoB').addEventListener('click', lfUndoHit);
+$('#lfAgain2B').addEventListener('click', lfRestart);
+// The clock runs only while she's raking a yard she has started.
+setInterval(()=>{
+  if(!lfUp || lfView!=='yard' || !LF || LF.won || !LF.m || LF.hitAt>=0 || document.hidden || document.querySelector('.overlay.open')) return;
+  LF.el++; if(LF.el%5===0) lfSave();
+}, 1000);
+window.addEventListener('resize', ()=>{ if(!lfUp || lfView!=='yard' || !LF) return; clearTimeout(lfLayout._t); lfLayout._t=setTimeout(()=>{ lfEls.forEach(e=>{ if(e) e._b=false }); lfLayout(); lfBuild() }, 120) });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) lfSave() });
+// The hub card's little picture: a corner of the yard under a raincloud, a number and a flag showing.
+function lfHubArt(){ const cells=['h v0','o n1','o n0','h v2 f','o n2','h v3','h v1','h v4','o n1'];
+  return `<span class="lfHubYard">${cells.map(c=>`<i class="lfc ${c}">${/n[1-9]/.test(c)?c.slice(-1):''}</i>`).join('')}</span><svg class="lfHubCloud" viewBox="0 0 60 40" aria-hidden="true"><g fill="#5d5874"><circle cx="20" cy="16" r="10"/><circle cx="33" cy="12" r="12"/><circle cx="45" cy="18" r="9"/><rect x="12" y="16" width="40" height="11" rx="5.5"/></g><path d="M20 31 l-2 5 M32 31 l-2 5 M44 31 l-2 5" stroke="#9cc0d6" stroke-width="2" stroke-linecap="round"/></svg>` }
+
 /* ---------- the hub: a card per game, the one she played last first ---------- */
 function hubFill(){
-  const last=['tp','gp'].includes(settings.lastGame) ? settings.lastGame : 'mj', tp=stats.tp||{}, tw=stats.tpWins||0;
-  $('#hmGo').classList.toggle('fav', last==='mj'); $('#hmTp').classList.toggle('fav', last==='tp'); $('#hmGp').classList.toggle('fav', last==='gp');
-  $('#home').classList.add('three');
+  const last=['tp','gp','lf'].includes(settings.lastGame) ? settings.lastGame : 'mj', tp=stats.tp||{}, tw=stats.tpWins||0;
+  $('#hmGo').classList.toggle('fav', last==='mj'); $('#hmTp').classList.toggle('fav', last==='tp'); $('#hmGp').classList.toggle('fav', last==='gp'); $('#hmLf').classList.toggle('fav', last==='lf');
+  $('#home').classList.remove('three'); $('#home').classList.add('four');
+  { const sv=lfLoad(), lv = sv && !sv.won && sv.m ? sv.lv : Math.min(+store.get('mfb.lfLv', 0)||0, lfTopLv()), L=LF_LEVELS[lv]||LF_LEVELS[0], w=stats.lfWins||0;
+    $('#hmLfLevel').textContent = sv && !sv.won && sv.m && sv.s.includes('1') ? `${L.icon} ${L.name}, raking` : `${L.icon} ${L.name}`;
+    $('#hmLfP').textContent = w ? `${num(w)} yard${w===1?'':'s'} raked` : 'Rainy day logic in the yard' }
   { const gw=gpGrown(), cur=store.get('mfb.gpCur', null), s=cur && gpLoad(cur), pz=cur && gpById(cur), nx=gpById(gpNextId(cur)||'');
     const bed = s && !s.won && /[123]/.test(s.c) && pz ? pz.bed : nx ? nx.bed : GP_BEDS.length-1;
     $('#hmGpLevel').textContent = s && !s.won && /[123]/.test(s.c) && pz ? `${GP_BEDS[bed].icon} ${pz.rows.length}×${pz.rows.length} growing` : `${GP_BEDS[bed].icon} ${GP_BEDS[bed].name}`;
@@ -7423,8 +8262,9 @@ function hubFill(){
   $('#hmTpLevel').textContent=`Deal ${num(cur)}`;
   $('#hmTpP').textContent = tw ? `${num(tw)} win${tw===1?'':'s'}, best streak ${tp.best||0}` : 'Solitaire in the pines';
 }
-$('#hmTp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); if(gpUp) gpHide(); tpShow() });
-$('#hmGp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); gpShow() });
+$('#hmTp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); if(gpUp) gpHide(); if(lfUp) lfHide(); tpShow() });
+$('#hmGp').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); if(lfUp) lfHide(); gpShow() });
+$('#hmLf').addEventListener('click', ()=>{ tone(784,0.1,'triangle',0.1); tone(1175,0.16,'sine',0.08,0.06); lfShow() });
 
 /* ---------- start ---------- */
 $('#tileDefs').innerHTML=TILE_DEFS+PENG_DEFS+GP_DEFS;

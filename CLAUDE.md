@@ -214,6 +214,19 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   bigPerfect, played, best per size...), merged in `mergeStats`. `Q.paid` is saved before paying. Wins use `funReset`, `winExtras({game:'gp'})`,
   `winSkin('gp')`, `nextNote(n,'gp')` with `GP_NOTES`; rows read "Bloom Grid: Rose (10x10)". `msValue('wins')` = wins + tpWins + gpWins.
   Look: glass panes, watercolor blooms from `GP_DEFS` gradients (no filters), plant-marker column clues, seed-tag row clues, Fraunces font.
+- Leaf Sweep (Dec 23 2026): the fourth game, minesweeper-style logic in a fall storm yard (rake leaf piles, skip hidden puddles; a hit
+  is a "splash"). Root layer is `#lfRoot` (NOT `#lf`: an SVG gradient already has id="lf"); `lfShow`/`lfHide`, `lfUp`, `body.lfOn`,
+  `lfView` picker (`#lfPick`) or yard; `lfRake`, `lfOpenFrom`, `lfChord`, `lfFlag`, `lfSplash`, `lfHitCard`, `lfUndoHit`, `lfRestart`,
+  `lfHint`, `lfWinNow`, `lfWinCard`. Hub card `#hmLf`; `#home.four` lays the four game cards out 2x2. Levels: Drizzle 8x8/10, Downpour
+  9x12/18, Thunderstorm 10x14/28 (3 wins open the next); stars 400/900/1,600, +40% with no splashes (`LF_CLEAN`). Puddles are placed after
+  the first tap (it and its neighbors stay dry) and re-rolled until `lfSolvable` clears the yard with no guessing (single clue, clue pairs,
+  global count; 1.5s cap, then a repair fallback); check generator changes with scratchpad ms2/t_gen.js. A splash is never a loss: free
+  "Undo that tap" (`LF_FREE_UNDOS`, Infinity) or "Start this yard again"; one Splash row per yard. Long-press (350ms) flags and never rakes.
+  Saves: `mfb.lf` (yard in progress, per device), `mfb.lfLv`, `stats.lfWins`, `stats.lf` (n, played, clean, bigClean, splash, hits, hints,
+  w per level, best per level...), merged in `mergeStats`; `LF.paid` saved before paying. Shared path: `funReset`, `winExtras({game:'lf'})`,
+  `winSkin('lf')`, `nextNote(n,'lf')` with `LF_NOTES`; rows read "Leaf Sweep: Drizzle 8x8". `msValue('wins')` counts all four games.
+  Look: slate/plum storm sky, two rain layers, rare soft lightning (opacity), farmhouse and pumpkins, fence-framed yard, Caprasimo font;
+  at the win the clouds part and a rainbow rises. Sources were built from scratchpad ms2/*.js (now inlined).
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
