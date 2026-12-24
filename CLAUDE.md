@@ -202,31 +202,41 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   `trayVer`; `fitTitle`'s key ignores digits; `VW`/`VH` cache the window size; slot glow and tray jolt are Web Animations
   (`LANDED_KF`, `JOLT_KF`), never forced reflow. `toTray` measures first and draws once. `start()` runs after `showTitle()` on the next
   frame (300ms fallback), so code that runs early must handle `G` being null. Audio waits for a first touch (`gestured`, `audioUnlocked`).
-- Beth's Games + TriPeaks (Dec 22 2026): the home page (`#home`) is a game picker: `#hmGo` Mahjong, `#hmTp` TriPeaks, filled by `hubFill`/`hubArt`; `settings.lastGame` puts the last game on top (`.fav`). Mahjong's header has a home button (`#mjHome`, first in `.hleft`); TriPeaks has `#tpHome`. TriPeaks lives in `#tp` (full-screen layer, z 12000; `tpShow`/`tpHide`, `body.tpOn`, `tpUp`) with a Flagstaff log cabin look (night sky, San Francisco Peaks over the three card peaks, pines, `tpWoodsSVG` cabin, log porch; Zilla Slab ranks, buffalo-plaid backs). Rules: 28-card layout (3/6/9/10), 24-card deck, +-1 rank with K-A wrap. Scoring: min(100, 5 x streak) per card, +100 per peak, +200 clear, +25 per deck card left, x feel mult (Easy Trail 1, Ridge Walk 1.25, Summit 1.6). `tpDeal(n)` is seeded by deal number and built around a clean path (`tpCleanDeal`: a removal order the covers allow plus a +-1 rank walk from the pile card, so all 28 clear without a draw; the other 23 cards are the deck); random no-draw play finds it about 3% of the time (`tpCleanPlayout`). Winning with no draws is a Clean sweep: `TP_SWEEP` (500 x mult), `stats.tp.sweeps`, the Trailblazer trophy, ", clean sweep" in the form row; the first draw shows a gentle note (`cleanHi`, 3 times) and `cleanTold` announces it once. Undo is free; Hint follows the clean path while it is open (`tpCleanFrom`), else the solver line; out of cards offers Back up / Play again / New deal (one Stuck row). Saves: `mfb.tp` (deal in progress, per device), `stats.tp` (deal, played, best, fastest, summit, peaks, stuck, hi), `stats.tpWins`, `stats.tpMiss`; all merged in `mergeStats`. `T.paid` is saved before stars are paid, so Undo can't pay twice. A win goes through `funReset(ctx)` and `winExtras({game:'tp'})` (goals, chest, album, postcards, wanderlust, trophies, letters, milestones) and the shared `#win` card via `winSkin('tp')`; `nextNote(n,'tp')` mixes in `TP_NOTES` and skips mahjong-only lines (`MJ_ONLY`). Rows carry `g:'tp'` and `funLine` writes "TriPeaks deal N". `msValue('wins')` = `stats.wins + stats.tpWins`; `stats.wins` itself stays Mahjong only. TriPeaks sources were built from scratchpad tp/*.js (now inlined).
-- Bloom Grid (Dec 22 2026): the third game, picture logic (nonograms; never call it Picross) in a garden greenhouse. `#gp` layer
-  (`gpShow`/`gpHide`, `gpUp`, `body.gpOn`, `gpView` garden or puzzle; `gpGarden`/`gpGardenRender`, `gpOpen`, `gpLayout`, `gpBuild`,
-  `gpRender`), hub card `#hmGp` (`#home.three` compacts three cards). 25 original pictures in 4 beds (Seed Tray 5x5, Herb Patch 8x8,
-  Rose Garden 10x10, The Greenhouse 12x12; a bed opens after 4 in the one before); every picture must have one answer reachable by
-  line logic alone (`gpLogic`; check new ones with scratchpad gp/solver.js). Plant/Mark switch, drag paints along the first axis
-  (pointer capture, `touch-action:none`), a wrong plant wilts into a mark and only costs the no-wilt bonus (no loss), free Undo (40),
-  Hint clears a wrong mark or fills a forced square. Stars 300/800/1,500/2,400 by size, +40% with no wilts; replays pay 25% and skip
-  the win path. Saves: `mfb.gp.<id>` (per puzzle, per device), `mfb.gpCur`, `stats.gpWins`, `stats.gp` (solved {id:date}, perfect,
-  bigPerfect, played, best per size...), merged in `mergeStats`. `Q.paid` is saved before paying. Wins use `funReset`, `winExtras({game:'gp'})`,
-  `winSkin('gp')`, `nextNote(n,'gp')` with `GP_NOTES`; rows read "Bloom Grid: Rose (10x10)". `msValue('wins')` = wins + tpWins + gpWins.
-  Look: glass panes, watercolor blooms from `GP_DEFS` gradients (no filters), plant-marker column clues, seed-tag row clues, Fraunces font.
-- Storm Sweeper (Dec 23 2026; shipped as "Leaf Sweep" in .82, renamed in .83; code keeps the `lf` prefix): the fourth game, minesweeper-style logic in a fall storm yard (rake leaf piles, skip hidden puddles; a hit
-  is a "splash"). Root layer is `#lfRoot` (NOT `#lf`: an SVG gradient already has id="lf"); `lfShow`/`lfHide`, `lfUp`, `body.lfOn`,
-  `lfView` picker (`#lfPick`) or yard; `lfRake`, `lfOpenFrom`, `lfChord`, `lfFlag`, `lfSplash`, `lfHitCard`, `lfUndoHit`, `lfRestart`,
-  `lfHint`, `lfWinNow`, `lfWinCard`. Hub card `#hmLf`; `#home.four` lays the four game cards out 2x2. Levels: Drizzle 8x8/10, Downpour
-  9x12/18, Thunderstorm 10x14/28 (3 wins open the next); stars 400/900/1,600, +40% with no splashes (`LF_CLEAN`). Puddles are placed after
-  the first tap (it and its neighbors stay dry) and re-rolled until `lfSolvable` clears the yard with no guessing (single clue, clue pairs,
-  global count; 1.5s cap, then a repair fallback); check generator changes with scratchpad ms2/t_gen.js. A splash is never a loss: free
-  "Undo that tap" (`LF_FREE_UNDOS`, Infinity) or "Start this yard again"; one Splash row per yard. Long-press (350ms) flags and never rakes. Flags are a bold red pennant (`LF_STAKE`) on a slate tile with the leaves faded (`.lfc.h.f`) so they read at a glance.
-  Saves: `mfb.lf` (yard in progress, per device), `mfb.lfLv`, `stats.lfWins`, `stats.lf` (n, played, clean, bigClean, splash, hits, hints,
-  w per level, best per level...), merged in `mergeStats`; `LF.paid` saved before paying. Shared path: `funReset`, `winExtras({game:'lf'})`,
-  `winSkin('lf')`, `nextNote(n,'lf')` with `LF_NOTES`; rows read "Storm Sweeper: Drizzle 8x8" (`LF_NAME`). `msValue('wins')` counts all four games.
-  Look: slate/plum storm sky, two rain layers, rare soft lightning (opacity), farmhouse and pumpkins, fence-framed yard, Caprasimo font;
-  at the win the clouds part and a rainbow rises. Sources were built from scratchpad ms2/*.js (now inlined).
+- Beth's Games + TriPeaks (Dec 22 2026): the home page (`#home`) is a game picker: `#hmGo` Mahjong, `#hmTp` TriPeaks, filled by `hubFill`/`hubArt`; `settings.lastGame` puts the last game on top (`.fav`). Mahjong's header has a home button (`#mjHome`, first in `.hleft`); TriPeaks has `#tpHome`. TriPeaks lives in `#tp` (full-screen layer, z 12000; `tpShow`/`tpHide`, `body.tpOn`, `tpUp`) with a Flagstaff log cabin look (night sky, San Francisco Peaks over the three card peaks, pines, `tpWoodsSVG` cabin, log porch; Zilla Slab ranks, buffalo-plaid backs). Rules: 28-card layout (3/6/9/10), 24-card deck, +-1 rank with K-A wrap. Scoring: min(100, 5 x streak) per card, +100 per peak, +200 clear, +25 per deck card left, x feel mult (Easy Trail 1, Ridge Walk 1.25, Summit 1.6). `tpDeal(n)` is seeded by deal number and built around a clean path (`tpCleanDeal`: a removal order the covers allow plus a +-1 rank walk from the pile card, so all 28 clear without a draw; the other 23 cards are the deck); random no-draw play finds it about 3% of the time (`tpCleanPlayout`). Winning with no draws is a Clean sweep: `TP_SWEEP` (500 x mult), `stats.tp.sweeps`, the Trailblazer trophy, ", clean sweep" in the form row; the first draw shows a gentle note (`cleanHi`, 3 times) and `cleanTold` announces it once. Undo is free; Hint follows the clean path while it is open (`tpCleanFrom`), else the solver line; out of cards offers Back up / Play again / New deal (one Stuck row). Saves: `mfb.tp` (deal in progress, per device), `stats.tp` (deal, played, best, fastest, summit, peaks, stuck, hi), `stats.tpWins`, `stats.tpMiss`; all merged in `mergeStats`. `T.paid` is saved before stars are paid, so Undo can't pay twice. A win goes through `funReset(ctx)` and `winExtras({game:'tp'})` (goals, chest, album, postcards, wanderlust, trophies, letters, milestones) and the shared `#win` card via `winSkin('tp')`; `nextNote(n,'tp')` mixes in `TP_NOTES` and skips mahjong-only lines (`MJ_ONLY`). Rows carry `g:'tp'` and `funLine` writes "TriPeaks deal N". `msValue('wins')` counts every game's wins (retired ones too); `stats.wins` itself stays Mahjong only. TriPeaks sources were built from scratchpad tp/*.js (now inlined).
+- Bloom Grid and Storm Sweeper were removed in Dec 2026 (Beth didn't take to them): no code, layers, hub cards, fonts, notes or
+  trophies are left. Kept on purpose: `stats.gpWins`, `stats.lfWins`, `stats.gp`, `stats.lf` still merge in `mergeStats` (so a pasted
+  code never drops them) and still count in `msValue('wins')`; old `g:'gp'`/`g:'lf'` rows still format in `funLine`, the Fun tracker
+  and the CSV as plain "Bloom Grid"/"Storm Sweeper" labels; earned gp/lf trophies stay in `stats.trophies` (just not listed). On load
+  the `mfb.gp.*`, `mfb.gpCur`, `mfb.lf`, `mfb.lfLv` keys are removed and a `settings.lastGame` of 'gp'/'lf' falls back to 'mj'.
+- Klondike (Dec 24 2026): the third game, standard Klondike solitaire on a Sonoran desert night ("Solitaire under the desert stars").
+  Layer `#kl` (`klShow`/`klHide`, `klUp`, `body.klOn`; header `#klHome`, `#klDealT`, `#klFeelT`, `#klMenuB`; ledge tools `#klUndo`,
+  `#klHint`, `#klModeB` (flips Draw 1/3), `#klPengB`), overlays `#klMenu` (`.klPick` Draw 1 / Draw 3 picker, New deal, Play again,
+  How to play, Options, Beth's Games), `#klHow`, `#klStuck`. Hub card `#hmKl` (with a NEW tag until she plays). Rules: 7 columns,
+  build down alternating colors, only a King (or King-led run) in an empty column, foundations by suit (cards can come back down),
+  Draw 1 (default) or Draw 3, unlimited passes; each mode keeps its own deal (`klDeals`, `klMode`). Position P = {cols, dn (face-down
+  counts), fd (counts), T (talon: waste then stock in draw order), p (cards drawn)}; card c: rank c%13, suit c/13 (S H D C).
+  Every deal is winnable: `klSolve` (DFS, safe auto-foundation moves, move ordering, transposition keys, node cap and `until` time cap)
+  must prove a deal before it is used. `KL_PRE` precomputes deals 1-3000 per mode (one char each: reroll a and feel, base 62); past that
+  `klMake` searches at runtime (max ~260ms at 4x CPU throttle; the next deal is prefetched). Feel comes from solver effort (`KL_EASE`):
+  Sunset Stroll x1, Canyon Trail x1.25, Starlit Climb x1.6 (`KL_FEEL`, wanderlust 1/2/3); deals 1-3 are always Sunset Strolls. Check
+  generator or solver changes with scratchpad kl/t_gen.js (proves and replays deals) and kl/t_perf.js (4x throttle).
+  Play: tap sends a card to its foundation when safe, else the best column; drag uses pointer events (`touch-action:none`, a press
+  under 10px is a tap); tapping the deck draws, tapping the empty deck turns the waste over; once everything is face up and the stock is
+  empty, `klAutoFinish` flies the rest home. Undo is free and unlimited (counted). Hint follows a solver line (`klLineFrom`, cached by
+  position in `klSol`, time capped); with no way through, `klStuckCard` says so gently and offers Back up to a winning spot (`klRewind`),
+  Undo, Play again, New deal (one Stuck row per deal). No timers on screen. Cards are persistent elements (`klEls`) moved with
+  transforms; face-down cards fan tighter than face-up, long columns squeeze to stay above the ledge; the Draw 3 fan stays clear of
+  the foundations. Stars: `KL_BASE` (1,000 Draw 1 / 1,500 Draw 3) + `KL_NOHINT` (200) + `KL_FEWUNDO` (150, 3 undos or fewer), x feel.
+  `K.paid` is saved before paying. Saves: `mfb.kl` ({m, d:{1,3}} deals in progress, per device), `stats.klWins`, `stats.kl` (hi, played,
+  clean, climbs, stuck, deal/w/best/fewest per mode), merged in `mergeStats` (counts max, best time and fewest moves min). Shared path:
+  `funReset(klFunCtx())`, `winExtras({game:'kl'})`, `winSkin('kl')` ("Moves", "Was this deal fun?", `#klWinArt`), `nextNote(n,'kl')` with
+  `KL_NOTES`; rows read "Klondike deal 12 (Draw 1)". Trophies kl1, kl25, kl3, klStar; weekly recap line; title card and openPing name it.
+  Look: indigo-to-violet sky, opacity twinkles, moon, Milky Way, string lights, mesa ridge and saguaros, a coyote that yips now and then,
+  shooting stars and brighter stars at the win (`#kl.starry`); cards on a Navajo-inspired (generic geometric, no sacred symbols)
+  terracotta/turquoise/sand blanket, desert backs, sun/moon/star court panels, Rye heading font (non-blocking). Footer Waddles gets a
+  straw hat and lantern when his own hat/hold slot is free (`klPengRefresh`). Sources: scratchpad kl/*.js, kl.css, kl.html, built by kl/patch.py.
+- Home page: built for 4 games (`#home.four`, `.n3`/`.n4` from the visible card count in `hubFill`). With 3 the favorite spans the top
+  row; a fourth `.hmGame` button drops into the 2x2 grid with no other change.
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
