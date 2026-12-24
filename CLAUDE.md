@@ -237,6 +237,22 @@ A single-file web game (`index.html`) for Beth, hosted on GitHub Pages from the 
   straw hat and lantern when his own hat/hold slot is free (`klPengRefresh`). Sources: scratchpad kl/*.js, kl.css, kl.html, built by kl/patch.py.
 - Home page: built for 4 games (`#home.four`, `.n3`/`.n4` from the visible card count in `hubFill`). With 3 the favorite spans the top
   row; a fourth `.hmGame` button drops into the 2x2 grid with no other change.
+- Word Nook (Dec 2026): the word game (letter wheel, swipe to spell into a little crossword; never call it Wordscapes) in a cozy
+  library window seat. `#wd` layer z 12000 (`wdShow`/`wdHide`, `wdUp`, `body.wdOn`, `wdHome`), hub card `#hmWd` (appended at runtime;
+  4 cards = `#home.four.n4`). Levels: 450 precomputed in `WD_LV` ("letters:word{x}{y}{a|d},...", 15 chapters x 30 in `WD_CH`, each
+  with time of day, rain and lamp colors), dictionary `WD_DICT_ENC` (front-coded, 3,722 common words; bonus words are every dict word
+  spelled from the wheel that isn't in the grid). After 450, `wdIdx` re-reads the second half. Built offline by scratchpad wd/gen/build.js
+  (SCOWL via wordlist-english + SUBTLEX-US frequencies, blocklist in gen/block.js); check any change with wd/gen/validate.js
+  (letter counts, connected, no illegal adjacencies, every run is a placed word, unique). Play: pointer capture, `touch-action:none`,
+  ribbon segments are transform-only (`wdSegTo`), release submits (`wdSubmit`/`wdFind`/`wdBonus`). Gentle economy: 3 free hints to start,
+  Letter = 1 hint or 100 stars, Word = 2 hints or 300 stars (tap-again confirm), bonus jar every `WD_JAR` (5) = +1 hint, +5 stars per
+  bonus word, chapter end +500 stars and +2 hints, +25% with no hints. No losing. Saves: `mfb.wd`, `stats.wd`, `stats.wdWins`
+  (merged in `mergeStats`); `WD.paid` saved before paying. Shared path: `funReset`, `winExtras({game:'wd'})`, `winSkin('wd')`,
+  `nextNote(n,'wd')` with `WD_NOTES`; rows read "Word Nook level 12" with the chapter name. `msValue('wins')` adds wdWins.
+  Trophies wd1/wd50/wdShelf/wdJar. Look: window with rain columns (HTML, transform/opacity), shelves, wall sconce, knit blanket,
+  mug steam, wooden letter blocks, library-card squares with a stamp, Alegreya font, Waddles in reading glasses with a book
+  (`WD_GLASSES`/`WD_BOOK` via pengSVG overrides unless she wears eyes/hold items). The `wd` prefix is shared with Waddles' gradient
+  ids (wdBody, wdCream, wdEye...): never add an element with one of those ids. Sources: scratchpad wd/*.js (now inlined).
 - The repo is public. Don't commit anything private (the text-message export never goes in here).
 - The "beat X% of Vita Mahjong players" numbers are a built-in benchmark, not real data. The real
   comparisons are her personal records in `recordGame`.
